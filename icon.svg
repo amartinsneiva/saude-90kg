@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <circle cx="256" cy="256" r="185" fill="none" stroke="#10b981" stroke-width="28"/>
+  <circle cx="256" cy="256" r="120" fill="rgba(16,185,129,0.15)"/>
+  <text x="256" y="250" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="96">90kg</text>
+  <text x="256" y="315" text-anchor="middle" fill="#10b981" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" font-size="38">SAÚDE</text>
+</svg>

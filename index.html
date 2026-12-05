@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Saúde 90kg">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Saúde 90kg — Command Center</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-alt: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.15);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.15);
+    --info: #38bdf8;
+    --info-soft: rgba(56, 189, 248, 0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  h1 { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .badge-goal { background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; }
+  select, input, button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; font-size: 0.9rem; }
+  button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #06281e; border: none; }
+  .btn-mode-active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { background: var(--card); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; color: var(--muted); white-space: nowrap; font-size: 0.85rem; }
+  .tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (min-width: 768px) { .grid-kpi { grid-template-columns: repeat(3, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+  .kpi-title { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 1.3rem; font-weight: 700; margin: 3px 0; }
+  .kpi-sub { font-size: 0.75rem; color: var(--muted); }
+  .bar { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .bar-fill { height: 100%; background: var(--accent); transition: width 0.25s; }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-fill.danger { background: var(--danger); }
+  .bar-fill.info { background: var(--info); }
+  .alerts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .alert { padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; border-left: 4px solid; }
+  .alert.warn { background: var(--warn-soft); border-color: var(--warn); color: #fde68a; }
+  .alert.danger { background: var(--danger-soft); border-color: var(--danger); color: #fecaca; }
+  .alert.ok { background: var(--accent-soft); border-color: var(--accent); color: #a7f3d0; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+  .section h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .quick-btn { text-align: left; padding: 10px; background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 2px; }
+  .quick-btn strong { font-size: 0.84rem; color: var(--text); }
+  .quick-btn span { font-size: 0.73rem; color: var(--muted); }
+  .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  @media (min-width: 768px) { .form-row { grid-template-columns: repeat(4, 1fr); } }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .del-btn { background: transparent; border: none; color: var(--danger); padding: 4px 8px; font-size: 0.9rem; }
+  .supp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+  .supp-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--card-alt); border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
+  .supp-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+  svg.chart { width: 100%; height: 210px; background: #0f172a; border-radius: 10px; padding: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>🎯 Saúde & Emagrecimento <span class="badge-goal">Meta: 90,0 kg (104,4 kg)</span></h1>
+    </div>
+    <div class="controls">
+      <input type="date" id="datePicker" value="2026-12-05">
+      <button id="modeToggle" onclick="toggleMode()">Modo: Padrão (50g G)</button>
+      <button onclick="exportCSV()">CSV</button>
+      <button onclick="exportJSON()">JSON</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('diario', this)">🍽️ Diário & Água</button>
+    <button class="tab" onclick="switchTab('suplementos', this)">💊 Suplementos</button>
+    <button class="tab" onclick="switchTab('biometria', this)">📉 Biometria 90kg</button>
+    <button class="tab" onclick="switchTab('catalogo', this)">📋 Alimentos</button>
+  </div>
+
+  <!-- TAB 1: DIARIO -->
+  <div id="tab-diario" class="panel active">
+    <div id="alertsBox" class="alerts"></div>
+
+    <div class="grid-kpi">
+      <div class="kpi">
+        <div class="kpi-title">Calorias</div>
+        <div class="kpi-val" id="kpiKcal">0 kcal</div>
+        <div class="kpi-sub" id="kpiKcalSub">Meta: 1.850</div>
+        <div class="bar"><div class="bar-fill" id="barKcal" style="width:0%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Proteínas</div>
+        <div class="kpi-val" id="kpiProt">0,0 g</div>
+        <div class="kpi-sub" id="kpiProtSub">Meta: 150 g</div>
+        <div class="bar"><div class="bar-fill" id="barProt" style="width:0%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Carboidratos</div>
+        <div class="kpi-val" id="kpiCarb">0,0 g</div>
+        <div class="kpi-sub" id="kpiCarbSub">Meta: 160 g</div>
+        <div class="bar"><div class="bar-fill" id="barCarb" style="width:0%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Gorduras (Biliar)</div>
+        <div class="kpi-val" id="kpiFat">0,0 g</div>
+        <div class="kpi-sub" id="kpiFatSub">Teto: 50 g</div>
+        <div class="bar"><div class="bar-fill" id="barFat" style="width:0%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Fibras</div>
+        <div class="kpi-val" id="kpiFib">0,0 g</div>
+        <div class="kpi-sub" id="kpiFibSub">Meta: 30 g</div>
+        <div class="bar"><div class="bar-fill" id="barFib" style="width:0%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Hidratação</div>
+        <div class="kpi-val" id="kpiWater">0 mL</div>
+        <div class="kpi-sub" id="kpiWaterSub">Meta: 3.650 mL</div>
+        <div class="bar"><div class="bar-fill info" id="barWater" style="width:0%"></div></div>
+        <div style="display:flex;gap:4px;margin-top:8px;">
+          <button style="padding:5px 8px;font-size:0.75rem;flex:1;" onclick="addWater(250)">+250</button>
+          <button style="padding:5px 8px;font-size:0.75rem;flex:1;" onclick="addWater(500)">+500</button>
+          <button style="padding:5px 8px;font-size:0.75rem;" onclick="addWater(-250)">-250</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>⚡ Lançamento Rápido</h2>
+      <div class="quick-grid" id="quickGrid"></div>
+
+      <h2 style="margin-top:14px;">➕ Novo Registro Manual</h2>
+      <div class="form-row">
+        <select id="inMeal" style="grid-column: span 2;">
+          <option>Café da Manhã</option>
+          <option>Almoço</option>
+          <option>Lanche da Tarde</option>
+          <option>Jantar</option>
+          <option>Ceia</option>
+          <option>Suplementação</option>
+        </select>
+        <input type="text" id="inDesc" placeholder="Descrição do alimento..." style="grid-column: span 2;">
+        <input type="number" id="inKcal" placeholder="kcal" step="1">
+        <input type="number" id="inProt" placeholder="Prot (g)" step="0.1">
+        <input type="number" id="inCarb" placeholder="Carb (g)" step="0.1">
+        <input type="number" id="inFat" placeholder="Gord (g)" step="0.1">
+        <input type="number" id="inFib" placeholder="Fibra (g)" step="0.1">
+        <button class="btn-primary" onclick="addManualMeal()" style="grid-column: span 2;">Adicionar Refeição</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>📋 Registros do Dia</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Refeição</th>
+              <th>Descrição</th>
+              <th class="num">kcal</th>
+              <th class="num">P</th>
+              <th class="num">C</th>
+              <th class="num">G</th>
+              <th class="num">Fib</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="mealsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SUPLEMENTOS -->
+  <div id="tab-suplementos" class="panel">
+    <div class="section">
+      <h2>💊 Checklist Diário</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Marcar <strong>TRUE Magnésio + Inositol (7g)</strong> soma automaticamente 5 kcal, 1,2g carb e 350mg Mg.</p>
+      <div class="supp-grid" id="suppGrid"></div>
+    </div>
+    <div class="section">
+      <h2>🔬 Micronutrientes Estimados</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nutriente</th>
+              <th class="num">Dieta</th>
+              <th class="num">Supl.</th>
+              <th class="num">Total</th>
+              <th class="num">IDR</th>
+              <th class="num">%</th>
+            </tr>
+          </thead>
+          <tbody id="microTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BIOMETRIA -->
+  <div id="tab-biometria" class="panel">
+    <div class="grid-kpi">
+      <div class="kpi">
+        <div class="kpi-title">Inicial (09/11)</div>
+        <div class="kpi-val">107,0 kg</div>
+        <div class="kpi-sub">IMC ~33,8</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Peso Atual</div>
+        <div class="kpi-val" id="bioCurrentW">104,4 kg</div>
+        <div class="kpi-sub" id="bioDeltaW">-2,6 kg (-2,4%)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Para Meta 90 kg</div>
+        <div class="kpi-val" id="bioRemW">14,4 kg</div>
+        <div class="kpi-sub" id="bioPctGoal">15,3% concluído</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Bioimpedância</div>
+        <div class="kpi-val">29,9% Gord.</div>
+        <div class="kpi-sub">M. Magra: 73,7 kg</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>📈 Curva de Peso (kg)</h2>
+      <svg id="weightChart" class="chart" viewBox="0 0 800 210"></svg>
+    </div>
+
+    <div class="section">
+      <h2>➕ Nova Pesagem / Apple Health</h2>
+      <div class="form-row">
+        <input type="date" id="bioDate" value="2026-12-05">
+        <input type="number" id="bioWeight" placeholder="Peso (kg)" step="0.1">
+        <input type="number" id="bioFatPct" placeholder="% Gordura" step="0.1">
+        <input type="number" id="bioLean" placeholder="M. Magra (kg)" step="0.1">
+        <input type="text" id="bioSleep" placeholder="Sono (7h 45m)">
+        <input type="number" id="bioRhr" placeholder="FC Rep (bpm)">
+        <input type="number" id="bioHrv" placeholder="VFC (ms)" step="0.1">
+        <button class="btn-primary" onclick="addBiometry()">Salvar</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>📅 Histórico Consolidado</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th class="num">Peso</th>
+              <th class="num">%G</th>
+              <th>Sono</th>
+              <th class="num">FC</th>
+              <th class="num">VFC</th>
+              <th class="num">Água</th>
+              <th class="num">kcal</th>
+            </tr>
+          </thead>
+          <tbody id="bioTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CATALOGO -->
+  <div id="tab-catalogo" class="panel">
+    <div class="section">
+      <h2>📋 Rótulos & Itens Auditados</h2>
+      <input type="text" id="catSearch" placeholder="Buscar alimento..." oninput="renderCatalog()" style="width:100%;margin-bottom:10px;">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Alimento</th>
+              <th class="num">kcal</th>
+              <th class="num">P</th>
+              <th class="num">C</th>
+              <th class="num">G</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="catTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+const PRESETS = [
+  { meal: "Café da Manhã", desc: "2 fatias pão integral + 3 ovos", kcal: 345, prot: 23.4, carb: 23.5, fat: 17.1, fib: 3.5 },
+  { meal: "Café da Manhã", desc: "Café padrão completo (pão + 3 ovos + mamão c/ aveia e psyllium)", kcal: 465, prot: 25.5, carb: 48.0, fat: 17.5, fib: 9.8 },
+  { meal: "Café da Manhã", desc: "Suco verde Kuvings (500 mL puro)", kcal: 319, prot: 7.6, carb: 79.9, fat: 0.9, fib: 2.0 },
+  { meal: "Lanche da Tarde", desc: "Shake Iogurte Integral 200mL + 1 scoop Soy + 10g psyllium + 15g aveia", kcal: 327, prot: 36.4, carb: 29.7, fat: 9.6, fib: 10.1 },
+  { meal: "Lanche da Tarde", desc: "Shake Pré-Evento (1,5 scoop Soy + 7g psyllium c/ água)", kcal: 195, prot: 39.6, carb: 2.1, fat: 1.2, fib: 6.2 },
+  { meal: "Lanche da Tarde", desc: "YoPRO Morango 250g (15g proteína)", kcal: 148, prot: 15.0, carb: 16.0, fat: 2.5, fib: 0.0 },
+  { meal: "Almoço", desc: "Almoço Limpo (130g carne/peixe + feijão + legumes)", kcal: 434, prot: 36.8, carb: 34.8, fat: 15.6, fib: 5.7 },
+  { meal: "Jantar", desc: "Sanduíche natural integral c/ 2 col. pasta de atum", kcal: 212, prot: 21.3, carb: 23.0, fat: 3.3, fib: 3.4 },
+  { meal: "Lanche da Tarde", desc: "Biscoito de Milho Ruschel (1 un = 20g)", kcal: 89, prot: 1.7, carb: 15.8, fat: 2.2, fib: 0.4 },
+  { meal: "Lanche da Tarde", desc: "Mate caseiro c/ demerara (300 mL - 5 col/1,5L)", kcal: 48, prot: 0.0, carb: 12.0, fat: 0.0, fib: 0.0 },
+  { meal: "Jantar", desc: "Guaraná Antarctica Zero (350 mL)", kcal: 0, prot: 0.0, carb: 0.0, fat: 0.0, fib: 0.0 }
+];
+
+const SUPPLEMENTS = [
+  { id: "motilex", name: "Motilex HA", dose: "1 cápsula (07:00)" },
+  { id: "creatina", name: "Creatina DUX 100% Pura", dose: "5,0 g (manhã/pós-almoço)" },
+  { id: "dprev", name: "DPrev Vitamina D3", dose: "7.000 UI (c/ gordura)" },
+  { id: "bigens", name: "Bigens Complexo B Ultra", dose: "1 cápsula (pós-almoço)" },
+  { id: "trezete", name: "Trezete", dose: "1 comprimido (22:00)" },
+  { id: "magnesio", name: "TRUE Magnésio + Inositol", dose: "7g (23:00 — 350mg Mg)" }
+];
+
+const INITIAL_DATA = {
+  mode: "padrao",
+  days: {
+    "2026-12-01": { water: 2500, supps: ["motilex","creatina","dprev","bigens","trezete","magnesio"], meals: [{ meal: "Consolidado", desc: "Fechamento 01/12/2026", kcal: 1678, prot: 126.6, carb: 152.0, fat: 48.0, fib: 26.5 }] },
+    "2026-12-02": { water: 1750, supps: ["motilex","trezete"], meals: [{ meal: "Consolidado", desc: "Fechamento 02/12 (Inclui evento noturno)", kcal: 3875, prot: 147.6, carb: 387.5, fat: 83.4, fib: 24.0 }] },
+    "2026-12-03": { water: 500, supps: ["motilex","trezete","magnesio"], meals: [
+      { meal: "Almoço", desc: "Carne moída, arroz, feijão, brócolis e chuchu", kcal: 537, prot: 44.6, carb: 49.3, fat: 17.6, fib: 15.1 },
+      { meal: "Lanche da Tarde", desc: "6 biscoitos de milho Ruschel (120g)", kcal: 534, prot: 10.3, carb: 94.8, fat: 13.2, fib: 2.3 },
+      { meal: "Jantar", desc: "Sanduíche natural de atum + Guaraná Zero", kcal: 429, prot: 37.4, carb: 38.0, fat: 13.5, fib: 5.5 },
+      { meal: "Suplementação", desc: "TRUE Magnésio + Inositol (7g)", kcal: 5, prot: 0.0, carb: 1.2, fat: 0.0, fib: 0.0 }
+    ]},
+    "2026-12-04": { water: 750, supps: ["motilex","creatina","bigens","trezete","magnesio"], meals: [
+      { meal: "Café da Manhã", desc: "500 mL Suco verde Kuvings", kcal: 319, prot: 7.6, carb: 79.9, fat: 0.9, fib: 2.0 },
+      { meal: "Almoço", desc: "Carne moída (130g), batata-doce e purê de abóbora", kcal: 434, prot: 36.8, carb: 34.8, fat: 15.6, fib: 5.7 },
+      { meal: "Lanche da Tarde", desc: "3 fatias pão integral + Queijo Minas + Catupiry", kcal: 433, prot: 22.0, carb: 33.0, fat: 22.3, fib: 4.8 },
+      { meal: "Jantar", desc: "Sanduíche natural integral c/ pasta de atum", kcal: 212, prot: 21.3, carb: 23.0, fat: 3.3, fib: 3.4 },
+      { meal: "Suplementação", desc: "TRUE Magnésio + Inositol (7g)", kcal: 5, prot: 0.0, carb: 1.2, fat: 0.0, fib: 0.0 }
+    ]},
+    "2026-12-05": { water: 0, supps: ["motilex"], meals: [
+      { meal: "Café da Manhã", desc: "2 fatias pão integral + 3 ovos", kcal: 345, prot: 23.4, carb: 23.5, fat: 17.1, fib: 3.5 },
+      { meal: "Lanche da Tarde", desc: "200mL iogurte integral + 1 scoop Soy Protein + 10g psyllium + 15g aveia", kcal: 327, prot: 36.4, carb: 29.7, fat: 9.6, fib: 10.1 }
+    ]}
+  },
+  biometry: [
+    { date: "2026-11-09", weight: 107.0, fatPct: null, lean: null, sleep: "—", rhr: 70, hrv: 24.0, water: 2500, kcal: 1850 },
+    { date: "2026-11-20", weight: 105.0, fatPct: null, lean: null, sleep: "7h 15m", rhr: 62, hrv: 31.0, water: 3000, kcal: 1720 },
+    { date: "2026-11-23", weight: 105.2, fatPct: 29.9, lean: 73.7, sleep: "7h 40m", rhr: 58, hrv: 35.2, water: 3200, kcal: 1253 },
+    { date: "2026-12-02", weight: 104.4, fatPct: null, lean: null, sleep: "7h 38m", rhr: 59, hrv: 36.0, water: 1750, kcal: 3875 },
+    { date: "2026-12-03", weight: null, fatPct: null, lean: null, sleep: "4h 09m", rhr: 53, hrv: 27.6, water: 500, kcal: 1505 },
+    { date: "2026-12-04", weight: null, fatPct: null, lean: null, sleep: "8h 05m", rhr: 55, hrv: 44.6, water: 750, kcal: 1403 },
+    { date: "2026-12-05", weight: null, fatPct: null, lean: null, sleep: "5h 44m", rhr: 47, hrv: 36.8, water: 0, kcal: 672 }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem("saude90kg_pwa_v1")) || INITIAL_DATA;
+
+function saveState() { localStorage.setItem("saude90kg_pwa_v1", JSON.stringify(state)); }
+function getDay(dt) { if (!state.days[dt]) state.days[dt] = { water: 0, supps: [], meals: [] }; return state.days[dt]; }
+function getTargets() {
+  return state.mode === "compensacao"
+    ? { kcal: 1650, prot: 150, carb: 140, fat: 40, fib: 30, water: 3900 }
+    : { kcal: 1850, prot: 150, carb: 160, fat: 50, fib: 30, water: 3650 };
+}
+function toggleMode() { state.mode = state.mode === "padrao" ? "compensacao" : "padrao"; saveState(); renderAll(); }
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-" + id).classList.add("active");
+  if (id === "biometria") drawChart();
+}
+function addWater(ml) { const d = getDay(document.getElementById("datePicker").value); d.water = Math.max(0, (d.water || 0) + ml); saveState(); renderAll(); }
+function addPreset(i) { const d = getDay(document.getElementById("datePicker").value); d.meals.push({ ...PRESETS[i] }); saveState(); renderAll(); }
+function addManualMeal() {
+  const desc = document.getElementById("inDesc").value.trim();
+  if (!desc) return;
+  const d = getDay(document.getElementById("datePicker").value);
+  d.meals.push({
+    meal: document.getElementById("inMeal").value, desc,
+    kcal: Number(document.getElementById("inKcal").value) || 0,
+    prot: Number(document.getElementById("inProt").value) || 0,
+    carb: Number(document.getElementById("inCarb").value) || 0,
+    fat: Number(document.getElementById("inFat").value) || 0,
+    fib: Number(document.getElementById("inFib").value) || 0
+  });
+  ["inDesc","inKcal","inProt","inCarb","inFat","inFib"].forEach(id => document.getElementById(id).value = "");
+  saveState(); renderAll();
+}
+function deleteMeal(i) { getDay(document.getElementById("datePicker").value).meals.splice(i, 1); saveState(); renderAll(); }
+function toggleSupp(id) {
+  const d = getDay(document.getElementById("datePicker").value);
+  const idx = d.supps.indexOf(id);
+  if (idx >= 0) {
+    d.supps.splice(idx, 1);
+    if (id === "magnesio") d.meals = d.meals.filter(m => !m.desc.includes("TRUE Magnésio"));
+  } else {
+    d.supps.push(id);
+    if (id === "magnesio" && !d.meals.some(m => m.desc.includes("TRUE Magnésio"))) {
+      d.meals.push({ meal: "Suplementação", desc: "TRUE Magnésio + Inositol (7g)", kcal: 5, prot: 0.0, carb: 1.2, fat: 0.0, fib: 0.0 });
+    }
+  }
+  saveState(); renderAll();
+}
+function addBiometry() {
+  const date = document.getElementById("bioDate").value;
+  if (!date) return;
+  const d = getDay(date);
+  const rec = {
+    date,
+    weight: parseFloat(document.getElementById("bioWeight").value) || null,
+    fatPct: parseFloat(document.getElementById("bioFatPct").value) || null,
+    lean: parseFloat(document.getElementById("bioLean").value) || null,
+    sleep: document.getElementById("bioSleep").value || "—",
+    rhr: parseInt(document.getElementById("bioRhr").value) || null,
+    hrv: parseFloat(document.getElementById("bioHrv").value) || null,
+    water: d.water || 0,
+    kcal: d.meals.reduce((s, m) => s + m.kcal, 0)
+  };
+  const idx = state.biometry.findIndex(b => b.date === date);
+  if (idx >= 0) state.biometry[idx] = { ...state.biometry[idx], ...rec };
+  else state.biometry.push(rec);
+  state.biometry.sort((a, b) => a.date.localeCompare(b.date));
+  saveState(); renderAll();
+}
+function renderAll() {
+  const dateStr = document.getElementById("datePicker").value;
+  const d = getDay(dateStr);
+  const t = getTargets();
+  const modeBtn = document.getElementById("modeToggle");
+  if (state.mode === "compensacao") { modeBtn.textContent = "Modo: Compensação (40g G)"; modeBtn.classList.add("btn-mode-active"); }
+  else { modeBtn.textContent = "Modo: Padrão (50g G)"; modeBtn.classList.remove("btn-mode-active"); }
+
+  const tot = d.meals.reduce((a, m) => ({ kcal: a.kcal + m.kcal, prot: a.prot + m.prot, carb: a.carb + m.carb, fat: a.fat + m.fat, fib: a.fib + m.fib }), { kcal: 0, prot: 0, carb: 0, fat: 0, fib: 0 });
+  document.getElementById("kpiKcal").textContent = `${Math.round(tot.kcal)} kcal`;
+  document.getElementById("kpiKcalSub").textContent = `Saldo: ${Math.round(t.kcal - tot.kcal)} kcal`;
+  setBar("barKcal", tot.kcal / t.kcal * 100, tot.kcal > t.kcal ? "danger" : "");
+
+  document.getElementById("kpiProt").textContent = `${tot.prot.toFixed(1)} g`;
+  document.getElementById("kpiProtSub").textContent = `Faltam ${Math.max(0, t.prot - tot.prot).toFixed(1)} g`;
+  setBar("barProt", tot.prot / t.prot * 100, tot.prot < t.prot * 0.6 ? "warn" : "");
+
+  document.getElementById("kpiCarb").textContent = `${tot.carb.toFixed(1)} g`;
+  document.getElementById("kpiCarbSub").textContent = `Saldo ${(t.carb - tot.carb).toFixed(1)} g`;
+  setBar("barCarb", tot.carb / t.carb * 100, tot.carb > t.carb ? "danger" : "");
+
+  document.getElementById("kpiFat").textContent = `${tot.fat.toFixed(1)} g`;
+  document.getElementById("kpiFatSub").textContent = `Livre ${(t.fat - tot.fat).toFixed(1)} / ${t.fat}g`;
+  setBar("barFat", tot.fat / t.fat * 100, tot.fat > t.fat ? "danger" : tot.fat > t.fat * 0.8 ? "warn" : "");
+
+  document.getElementById("kpiFib").textContent = `${tot.fib.toFixed(1)} g`;
+  document.getElementById("kpiFibSub").textContent = `Meta: ${t.fib} g`;
+  setBar("barFib", tot.fib / t.fib * 100, "");
+
+  document.getElementById("kpiWater").textContent = `${d.water || 0} mL`;
+  document.getElementById("kpiWaterSub").textContent = `Meta: ${t.water} mL`;
+  setBar("barWater", (d.water || 0) / t.water * 100, "info");
+
+  const alerts = [];
+  if (tot.fat > t.fat) alerts.push({ type: "danger", msg: `⚠️ Teto biliar ultrapassado (${tot.fat.toFixed(1)}g / ${t.fat}g). Zere gorduras extras.` });
+  else if (tot.fat > t.fat * 0.8) alerts.push({ type: "warn", msg: `⚡ Atenção biliar: restam ${(t.fat - tot.fat).toFixed(1)}g de gordura livre.` });
+  if (tot.kcal > 0 && tot.prot < t.prot * 0.65) alerts.push({ type: "warn", msg: `🥩 Faltam ${(t.prot - tot.prot).toFixed(1)}g de proteína. Priorize Soy Protein ou carnes magras.` });
+  if ((d.water || 0) < t.water * 0.5) alerts.push({ type: "warn", msg: `💧 Água baixa (${d.water || 0} mL). Reforce a hidratação.` });
+  if (!alerts.length && tot.kcal > 0) alerts.push({ type: "ok", msg: `✅ Metas e teto biliar sob controle!` });
+  document.getElementById("alertsBox").innerHTML = alerts.map(a => `<div class="alert ${a.type}">${a.msg}</div>`).join("");
+
+  document.getElementById("quickGrid").innerHTML = PRESETS.map((p, i) => `<button class="quick-btn" onclick="addPreset(${i})"><strong>+ ${p.desc.split("(")[0].trim()}</strong><span>${p.kcal} kcal • ${p.prot}g P • ${p.carb}g C • ${p.fat}g G</span></button>`).join("");
+  document.getElementById("mealsTable").innerHTML = d.meals.length ? d.meals.map((m, i) => `<tr><td>${m.meal}</td><td>${m.desc}</td><td class="num">${Math.round(m.kcal)}</td><td class="num">${m.prot.toFixed(1)}</td><td class="num">${m.carb.toFixed(1)}</td><td class="num">${m.fat.toFixed(1)}</td><td class="num">${m.fib.toFixed(1)}</td><td class="num"><button class="del-btn" onclick="deleteMeal(${i})">✕</button></td></tr>`).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Nenhum registro nesta data.</td></tr>`;
+
+  document.getElementById("suppGrid").innerHTML = SUPPLEMENTS.map(s => {
+    const chk = d.supps.includes(s.id);
+    return `<div class="supp-item ${chk ? "checked" : ""}" onclick="toggleSupp('${s.id}')"><div><div style="font-weight:600;font-size:0.88rem;">${s.name}</div><div style="font-size:0.75rem;color:var(--muted);">${s.dose}</div></div><div style="font-size:1.1rem;">${chk ? "✅" : "⬜"}</div></div>`;
+  }).join("");
+
+  const hasB = d.supps.includes("bigens"), hasMg = d.supps.includes("magnesio");
+  const micros = [
+    { name: "Magnésio (mg)", food: Math.round(tot.kcal * 0.16), supp: hasMg ? 350 : 0, idr: 420 },
+    { name: "Vitamina C (mg)", food: d.meals.some(m => m.desc.toLowerCase().includes("kuvings")) ? 126.5 : Math.round(tot.fib * 2.5), supp: hasB ? 90 : 0, idr: 90 },
+    { name: "Zinco (mg)", food: Number((tot.prot * 0.11).toFixed(1)), supp: hasB ? 14 : 0, idr: 11 },
+    { name: "Vitamina B12 (mcg)", food: Number((tot.prot * 0.04).toFixed(2)), supp: hasB ? 9.9 : 0, idr: 2.4 }
+  ];
+  document.getElementById("microTable").innerHTML = micros.map(mc => {
+    const sum = mc.food + mc.supp, pct = Math.round(sum / mc.idr * 100);
+    return `<tr><td>${mc.name}</td><td class="num">${mc.food}</td><td class="num">${mc.supp}</td><td class="num"><strong>${Number.isInteger(sum)?sum:sum.toFixed(1)}</strong></td><td class="num">${mc.idr}</td><td class="num" style="color:${pct>=100?"var(--accent)":"var(--warn)"}">${pct}%</td></tr>`;
+  }).join("");
+
+  const weights = state.biometry.filter(b => b.weight);
+  const lastW = weights.length ? weights[weights.length - 1].weight : 104.4;
+  document.getElementById("bioCurrentW").textContent = `${lastW.toFixed(1)} kg`;
+  document.getElementById("bioDeltaW").textContent = `${(lastW - 107.0).toFixed(1)} kg (${((lastW - 107.0)/107.0*100).toFixed(1)}%)`;
+  document.getElementById("bioRemW").textContent = `${(lastW - 90.0).toFixed(1)} kg`;
+  document.getElementById("bioPctGoal").textContent = `${(((107.0 - lastW)/17.0)*100).toFixed(1)}% concluído`;
+
+  document.getElementById("bioTable").innerHTML = [...state.biometry].reverse().map(b => {
+    const dayObj = state.days[b.date];
+    const dayKcal = dayObj && dayObj.meals.length ? dayObj.meals.reduce((s, m) => s + m.kcal, 0) : b.kcal;
+    const dayWater = dayObj && dayObj.water ? dayObj.water : b.water;
+    return `<tr><td>${b.date.slice(5)}</td><td class="num">${b.weight ? b.weight.toFixed(1) : "—"}</td><td class="num">${b.fatPct ? b.fatPct.toFixed(1)+"%" : "—"}</td><td>${b.sleep || "—"}</td><td class="num">${b.rhr || "—"}</td><td class="num">${b.hrv ? b.hrv.toFixed(1) : "—"}</td><td class="num">${dayWater || 0}</td><td class="num">${Math.round(dayKcal || 0)}</td></tr>`;
+  }).join("");
+
+  renderCatalog(); drawChart();
+}
+function setBar(id, pct, cls) { const el = document.getElementById(id); el.style.width = Math.min(100, Math.max(0, pct)) + "%"; el.className = "bar-fill " + (cls || ""); }
+function renderCatalog() {
+  const q = (document.getElementById("catSearch").value || "").toLowerCase();
+  document.getElementById("catTable").innerHTML = PRESETS.filter(p => p.desc.toLowerCase().includes(q)).map(p => {
+    const idx = PRESETS.indexOf(p);
+    return `<tr><td>${p.desc}</td><td class="num">${p.kcal}</td><td class="num">${p.prot}</td><td class="num">${p.carb}</td><td class="num">${p.fat}</td><td class="num"><button class="btn-primary" style="padding:4px 8px;font-size:0.75rem;" onclick="addPreset(${idx})">+</button></td></tr>`;
+  }).join("");
+}
+function drawChart() {
+  const svg = document.getElementById("weightChart");
+  const pts = state.biometry.filter(b => b.weight);
+  if (pts.length < 2) return;
+  const minW = 88, maxW = 109, w = 760, h = 170, padX = 40, padY = 20;
+  const coords = pts.map((p, i) => ({ x: padX + (i / (pts.length - 1)) * (w - padX * 2), y: padY + ((maxW - p.weight) / (maxW - minW)) * (h - padY * 2), label: `${p.date.slice(5)}: ${p.weight}kg` }));
+  const goalY = padY + ((maxW - 90) / (maxW - minW)) * (h - padY * 2);
+  svg.innerHTML = `<line x1="${padX}" y1="${goalY}" x2="${w-padX}" y2="${goalY}" stroke="#10b981" stroke-dasharray="5,5" stroke-width="1.5"/><text x="${w-padX-85}" y="${goalY-6}" fill="#10b981" font-size="11">Meta: 90,0 kg</text><path d="${coords.map((c,i)=>`${i===0?"M":"L"} ${c.x} ${c.y}`).join(" ")}" fill="none" stroke="#38bdf8" stroke-width="3"/>${coords.map(c=>`<circle cx="${c.x}" cy="${c.y}" r="5" fill="#38bdf8"/><text x="${c.x-24}" y="${c.y-10}" fill="#f8fafc" font-size="11">${c.label}</text>`).join("")}`;
+}
+function exportCSV() {
+  let rows = ["Data,Refeicao,Descricao,Calorias,Proteinas,Carboidratos,Gorduras,Fibras,Agua_mL"];
+  Object.keys(state.days).sort().forEach(dt => { const d = state.days[dt]; d.meals.forEach(m => rows.push(`"${dt}","${m.meal}","${m.desc.replace(/"/g,'""')}",${m.kcal},${m.prot},${m.carb},${m.fat},${m.fib},${d.water||0}`)); });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" })); a.download = "saude_90kg.csv"; a.click();
+}
+function exportJSON() {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "saude_90kg_backup.json"; a.click();
+}
+document.getElementById("datePicker").addEventListener("change", renderAll);
+renderAll();
+</script>
+</body>
+</html>
