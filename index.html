@@ -32,12 +32,16 @@
   .badge-goal { background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   select, input, button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; }
-  button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+  button { cursor: pointer; font-weight: 600; transition: 0.15s; -webkit-tap-highlight-color: transparent; }
   button:hover { background: var(--card-alt); }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: #06281e; border: none; }
   .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
-  .btn-info { background: var(--info-soft); border-color: var(--info); color: var(--info); }
+  .btn-sync { background: linear-gradient(135deg, #10b981, #0ea5e9); color: #041e17; border: none; font-weight: 700; }
   .btn-mode-active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .sync-pill { font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; background: var(--card-alt); border: 1px solid var(--border); color: var(--muted); }
+  .sync-pill.ok { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .sync-pill.err { border-color: var(--danger); color: #fca5a5; background: var(--danger-soft); }
   .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .tab { background: var(--card); border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; color: var(--muted); white-space: nowrap; }
   .tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
@@ -70,12 +74,12 @@
   th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .del-btn { background: transparent; border: none; color: var(--danger); padding: 2px 6px; font-size: 0.85rem; }
+  .del-btn { background: transparent; border: none; color: var(--danger); padding: 4px 8px; font-size: 0.9rem; }
   .supp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
   .supp-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--card-alt); border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
   .supp-item.checked { border-color: var(--accent); background: var(--accent-soft); }
   svg.chart { width: 100%; height: 220px; background: #0f172a; border-radius: 8px; padding: 10px; }
-  .sync-status { font-size: 0.82rem; padding: 8px 12px; border-radius: 8px; background: var(--card-alt); color: var(--muted); margin-top: 10px; }
+  .sync-status { font-size: 0.82rem; padding: 10px 12px; border-radius: 8px; background: var(--card-alt); color: var(--muted); margin-top: 10px; word-break: break-word; }
   @media (max-width: 640px) {
     h1 { font-size: 1.2rem; }
     .kpi-val { font-size: 1.25rem; }
@@ -87,13 +91,15 @@
   <header>
     <div>
       <h1>🎯 Projeto Saúde & Emagrecimento <span class="badge-goal">Meta: 90,0 kg (Atual: 104,4 kg)</span></h1>
-      <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Controle Metabólico, Teto Biliar, Hidratação & Biometria Apple Health / Relaxmedic</div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;">
+        <span style="font-size:0.82rem;color:var(--muted);">Controle Metabólico, Teto Biliar & Hidratação</span>
+        <span id="headerSyncPill" class="sync-pill">Nuvem: aguardando</span>
+      </div>
     </div>
     <div class="controls">
       <input type="date" id="datePicker">
       <button id="modeToggle" onclick="toggleMode()">Modo: Padrão (50g Gordura)</button>
-      <button class="btn-info" onclick="pullFromSheets()">⬇️ Baixar</button>
-      <button class="btn-primary" onclick="pushDayToSheets()">⬆️ Enviar</button>
+      <button id="syncBtn" class="btn-sync" onclick="syncAllBidirectional()">🔄 Sincronizar</button>
     </div>
   </header>
 
@@ -317,17 +323,16 @@
   <!-- TAB 5: NUVEM SHEETS -->
   <div id="tab-nuvem" class="panel">
     <div class="section">
-      <h2>☁️ Sincronização com Google Sheets</h2>
-      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Conecte seu Web App do Google Apps Script para ler e gravar automaticamente sua planilha oficial em tempo real com merge bidirecional seguro.</p>
+      <h2>☁️ Sincronização Unificada com Google Sheets</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">O botão <strong>🔄 Sincronizar</strong> baixa automaticamente os dados da planilha, faz o merge inteligente com os lançamentos do iPhone (sem duplicar e respeitando exclusões) e grava o consolidado de volta na nuvem.</p>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <label style="font-size:0.8rem;color:var(--muted);">URL do Web App (Google Apps Script)</label>
+        <label style="font-size:0.8rem;color:var(--muted);">URL do Web App (Google Apps Script — deve terminar em <code>/exec</code>)</label>
         <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec">
         <label style="font-size:0.8rem;color:var(--muted);">Token de Segurança</label>
         <input type="text" id="sheetsToken" value="SAUDE90KG_ALEXANDRE_2026">
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
           <button class="btn-primary" onclick="saveSheetsConfig()">Salvar Configuração</button>
-          <button class="btn-info" onclick="pullFromSheets()">⬇️ Baixar da Planilha</button>
-          <button onclick="pushDayToSheets()">⬆️ Enviar Dia Selecionado</button>
+          <button class="btn-sync" onclick="syncAllBidirectional()">🔄 Sincronizar Agora</button>
           <button onclick="exportCSV()">Exportar CSV</button>
           <button onclick="exportJSON()">Backup JSON</button>
         </div>
@@ -362,21 +367,23 @@ const SUPPLEMENTS = [
 ];
 
 const INITIAL_DATA = {
-  mode: "padrao",
+  mode: "compensacao",
   days: {
     "2026-12-01": {
       water: 2500,
       supps: ["motilex", "creatina", "dprev", "bigens", "trezete", "magnesio"],
       meals: [
         { meal: "Consolidado", desc: "Fechamento alimentar consolidado 01/12/2026", kcal: 1678, prot: 126.6, carb: 152.0, fat: 48.0, fib: 26.5 }
-      ]
+      ],
+      deletedKeys: []
     },
     "2026-12-02": {
       water: 1750,
       supps: ["motilex", "trezete"],
       meals: [
         { meal: "Consolidado", desc: "Fechamento 02/12 (Inclui evento noturno: vinho Clarea, 4 cervejas, biscoitos Ruschel, ovos)", kcal: 3875, prot: 147.6, carb: 387.5, fat: 83.4, fib: 24.0 }
-      ]
+      ],
+      deletedKeys: []
     },
     "2026-12-03": {
       water: 500,
@@ -386,7 +393,8 @@ const INITIAL_DATA = {
         { meal: "Lanche da Tarde", desc: "6 biscoitos de milho Ruschel (120g)", kcal: 534, prot: 10.3, carb: 94.8, fat: 13.2, fib: 2.3 },
         { meal: "Jantar", desc: "Sanduíche natural de atum c/ iogurte, mostarda, azeitona, batata palha e rúcula + Guaraná Zero", kcal: 429, prot: 37.4, carb: 38.0, fat: 13.5, fib: 5.5 },
         { meal: "Suplementação", desc: "TRUE Magnésio + Inositol Relief 3.0 (7g - 23h)", kcal: 5, prot: 0.0, carb: 1.2, fat: 0.0, fib: 0.0 }
-      ]
+      ],
+      deletedKeys: []
     },
     "2026-12-04": {
       water: 750,
@@ -397,7 +405,8 @@ const INITIAL_DATA = {
         { meal: "Lanche da Tarde", desc: "3 fatias pão integral + Queijo Minas Padrão Pedra Selada (45g) + Catupiry (35g)", kcal: 433, prot: 22.0, carb: 33.0, fat: 22.3, fib: 4.8 },
         { meal: "Jantar", desc: "Sanduíche natural pão forma integral c/ 2 col. cheias de pasta de atum", kcal: 212, prot: 21.3, carb: 23.0, fat: 3.3, fib: 3.4 },
         { meal: "Suplementação", desc: "TRUE Magnésio + Inositol Relief 3.0 (7g - 23h)", kcal: 5, prot: 0.0, carb: 1.2, fat: 0.0, fib: 0.0 }
-      ]
+      ],
+      deletedKeys: []
     },
     "2026-12-05": {
       water: 1250,
@@ -408,7 +417,8 @@ const INITIAL_DATA = {
         { meal: "Almoço", desc: "Feijoada completa + 1 lata Guaraná Zero", kcal: 842, prot: 31.5, carb: 107.3, fat: 31.2, fib: 15.3 },
         { meal: "Lanche / Suco", desc: "Suco natural de laranja, manga e limão (300 mL)", kcal: 201, prot: 3.1, carb: 50.4, fat: 0.7, fib: 3.7 },
         { meal: "Jantar", desc: "Tilápia grelhada com molho de camarão, legumes refogados, salada de pepino + 1 taça vinho branco Bojador", kcal: 670, prot: 70.6, carb: 19.0, fat: 20.6, fib: 5.4 }
-      ]
+      ],
+      deletedKeys: []
     }
   },
   biometry: [
@@ -437,37 +447,9 @@ function sanitizeMeals(list) {
   return (list || []).filter(m => !isBadTotalRow(m));
 }
 
-let state = JSON.parse(localStorage.getItem("saude90kg_v1")) || INITIAL_DATA;
-
-// Limpa automaticamente eventuais linhas de totalização antigas salvas no localStorage
-Object.keys(state.days || {}).forEach(dt => {
-  if (state.days[dt] && Array.isArray(state.days[dt].meals)) {
-    state.days[dt].meals = sanitizeMeals(state.days[dt].meals);
-  }
-});
-
-function getTodayLocalISO() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
 function normalizeMealKey(m) {
-  const cleanDesc = String(m.desc || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 22);
-  return `${String(m.meal || "").toLowerCase().trim()}|${cleanDesc}|${Math.round(Number(m.kcal) || 0)}`;
-}
-
-function mergeMealsLists(baseList, incomingList) {
-  const merged = sanitizeMeals(baseList);
-  sanitizeMeals(incomingList).forEach(m => {
-    const k = normalizeMealKey(m);
-    if (!merged.some(ex => normalizeMealKey(ex) === k)) {
-      merged.push(m);
-    }
-  });
-  return merged;
+  const cleanDesc = String(m.desc || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
+  return `${String(m.meal \vert{}\vert{} "").toLowerCase().trim()}\vert{}${cleanDesc}|${Math.round(Number(m.kcal) \vert{}\vert{} 0)}`; }  function mergeDayData(localDay, remoteDay) { const local = localDay \vert{}\vert{} { water: 0, supps: [], meals: [], deletedKeys: [] }; const remote = remoteDay \vert{}\vert{} { water: 0, supps: [], meals: [] }; const deletedSet = new Set(local.deletedKeys \vert{}\vert{} []);  const mergedMeals = []; const seenKeys = new Set();  // 1. Mantém primeiro os registros locais válidos sanitizeMeals(local.meals).forEach(m => { const k = normalizeMealKey(m); if (!seenKeys.has(k)) { seenKeys.add(k); mergedMeals.push({ meal: m.meal \vert{}\vert{} "Refeição", desc: m.desc \vert{}\vert{} "", kcal: Number(m.kcal) \vert{}\vert{} 0, prot: Number(m.prot) \vert{}\vert{} 0, carb: Number(m.carb) \vert{}\vert{} 0, fat: Number(m.fat) \vert{}\vert{} 0, fib: Number(m.fib) \vert{}\vert{} 0 }); } });  // 2. Mescla itens vindos da planilha que não existam localmente e não tenham sido excluídos pelo usuário sanitizeMeals(remote.meals).forEach(m => { const k = normalizeMealKey(m); if (!seenKeys.has(k) && !deletedSet.has(k)) { seenKeys.add(k); mergedMeals.push({ meal: m.meal \vert{}\vert{} "Refeição", desc: m.desc \vert{}\vert{} "", kcal: Number(m.kcal) \vert{}\vert{} 0, prot: Number(m.prot) \vert{}\vert{} 0, carb: Number(m.carb) \vert{}\vert{} 0, fat: Number(m.fat) \vert{}\vert{} 0, fib: Number(m.fib) \vert{}\vert{} 0 }); } });  return { water: Math.max(Number(local.water) \vert{}\vert{} 0, Number(remote.water) \vert{}\vert{} 0), supps: Array.from(new Set([...(local.supps \vert{}\vert{} []), ...(remote.supps \vert{}\vert{} [])])), meals: mergedMeals, deletedKeys: Array.from(deletedSet) }; }  let state = JSON.parse(localStorage.getItem("saude90kg_v1")) \vert{}\vert{} INITIAL_DATA;  Object.keys(state.days \vert{}\vert{} {}).forEach(dt => { if (state.days[dt]) { state.days[dt].meals = sanitizeMeals(state.days[dt].meals); if (!Array.isArray(state.days[dt].deletedKeys)) state.days[dt].deletedKeys = []; } });  function getTodayLocalISO() { const now = new Date(); const y = now.getFullYear(); const m = String(now.getMonth() + 1).padStart(2, "0"); const d = String(now.getDate()).padStart(2, "0"); return `${y}-${m}-${d}`;
 }
 
 function saveState() {
@@ -476,9 +458,10 @@ function saveState() {
 
 function getDay(dateStr) {
   if (!state.days[dateStr]) {
-    state.days[dateStr] = { water: 0, supps: [], meals: [] };
+    state.days[dateStr] = { water: 0, supps: [], meals: [], deletedKeys: [] };
   }
   state.days[dateStr].meals = sanitizeMeals(state.days[dateStr].meals);
+  if (!Array.isArray(state.days[dateStr].deletedKeys)) state.days[dateStr].deletedKeys = [];
   return state.days[dateStr];
 }
 
@@ -512,6 +495,8 @@ function addWater(ml) {
 function addPreset(idx) {
   const p = PRESETS[idx];
   const d = getDay(document.getElementById("datePicker").value);
+  const k = normalizeMealKey(p);
+  d.deletedKeys = (d.deletedKeys || []).filter(x => x !== k);
   d.meals.push({ ...p });
   saveState();
   renderAll();
@@ -522,7 +507,7 @@ function addManualMeal() {
   const desc = document.getElementById("inDesc").value.trim();
   if (!desc) return;
   const d = getDay(document.getElementById("datePicker").value);
-  d.meals.push({
+  const item = {
     meal,
     desc,
     kcal: Number(document.getElementById("inKcal").value) || 0,
@@ -530,7 +515,10 @@ function addManualMeal() {
     carb: Number(document.getElementById("inCarb").value) || 0,
     fat: Number(document.getElementById("inFat").value) || 0,
     fib: Number(document.getElementById("inFib").value) || 0
-  });
+  };
+  const k = normalizeMealKey(item);
+  d.deletedKeys = (d.deletedKeys || []).filter(x => x !== k);
+  d.meals.push(item);
   ["inDesc", "inKcal", "inProt", "inCarb", "inFat", "inFib"].forEach(id => document.getElementById(id).value = "");
   saveState();
   renderAll();
@@ -538,6 +526,11 @@ function addManualMeal() {
 
 function deleteMeal(idx) {
   const d = getDay(document.getElementById("datePicker").value);
+  const removed = d.meals[idx];
+  if (removed) {
+    const k = normalizeMealKey(removed);
+    if (!d.deletedKeys.includes(k)) d.deletedKeys.push(k);
+  }
   d.meals.splice(idx, 1);
   saveState();
   renderAll();
@@ -587,41 +580,55 @@ function saveSheetsConfig() {
   const token = document.getElementById("sheetsToken").value.trim();
   localStorage.setItem("saude90kg_sheets_url", url);
   localStorage.setItem("saude90kg_sheets_token", token);
-  setSyncStatus("Configuração salva no navegador.");
+  setSyncStatus("Configuração salva no navegador.", "ok");
 }
 
-function setSyncStatus(msg) {
+function setSyncStatus(msg, stateType = "") {
   const el = document.getElementById("syncStatus");
+  const pill = document.getElementById("headerSyncPill");
   if (el) el.textContent = "Status: " + msg;
+  if (pill) {
+    pill.textContent = msg;
+    pill.className = "sync-pill " + (stateType || "");
+  }
 }
 
-async function pullFromSheets(silent = false) {
+async function syncAllBidirectional(silent = false) {
   const url = (document.getElementById("sheetsUrl")?.value || localStorage.getItem("saude90kg_sheets_url") || "").trim();
   const token = (document.getElementById("sheetsToken")?.value || localStorage.getItem("saude90kg_sheets_token") || "SAUDE90KG_ALEXANDRE_2026").trim();
+
   if (!url) {
-    if (!silent) alert("Configure a URL do Google Apps Script na aba 'Nuvem Sheets' primeiro.");
+    setSyncStatus("Falta configurar URL do Apps Script", "err");
+    if (!silent) {
+      alert("Cole a URL do Web App do Google Apps Script na aba '⚙️ Nuvem Sheets' e clique em Salvar Configuração.");
+    }
     return;
   }
-  setSyncStatus("Baixando e mesclando dados da planilha...");
+
+  const syncBtn = document.getElementById("syncBtn");
+  if (syncBtn) {
+    syncBtn.disabled = true;
+    syncBtn.textContent = "⏳ Sincronizando...";
+  }
+  setSyncStatus("1/2 Lendo planilha...");
+
   try {
-    const res = await fetch(`${url}?action=pull&token=${encodeURIComponent(token)}`);
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || "Erro desconhecido");
-    if (data.days) {
-      Object.keys(data.days).forEach(dt => {
-        const remote = data.days[dt];
-        const local = state.days[dt] || { water: 0, supps: [], meals: [] };
-        state.days[dt] = {
-          water: Math.max(local.water || 0, remote.water || 0),
-          supps: Array.from(new Set([...(local.supps || []), ...(remote.supps || [])])),
-          meals: mergeMealsLists(remote.meals || [], local.meals || [])
-        };
+    // ETAPA 1: PULL (GET com cache-buster para evitar resposta antiga no iOS Safari)
+    const pullUrl = `${url}?action=pull&token=${encodeURIComponent(token)}&t=${Date.now()}`; const resPull = await fetch(pullUrl, { method: "GET", cache: "no-store", redirect: "follow" }); if (!resPull.ok) throw new Error(`HTTP ${resPull.status} ao ler planilha`);
+    const dataPull = await resPull.json();
+    if (!dataPull.ok) throw new Error(dataPull.error || "Erro de autenticação no GET");
+
+    // ETAPA 2: MERGE LOCAL (Planilha + iPhone)
+    if (dataPull.days) {
+      Object.keys(dataPull.days).forEach(dt => {
+        state.days[dt] = mergeDayData(state.days[dt], dataPull.days[dt]);
       });
     }
-    if (Array.isArray(data.biometry) && data.biometry.length > 0) {
+
+    if (Array.isArray(dataPull.biometry) && dataPull.biometry.length > 0) {
       const map = {};
       state.biometry.forEach(b => map[b.date] = b);
-      data.biometry.forEach(b => {
+      dataPull.biometry.forEach(b => {
         map[b.date] = {
           ...(map[b.date] || {}),
           ...b,
@@ -632,57 +639,29 @@ async function pullFromSheets(silent = false) {
       });
       state.biometry = Object.values(map).sort((a, b) => a.date.localeCompare(b.date));
     }
+
     saveState();
     renderAll();
-    setSyncStatus("Sincronizado da planilha às " + new Date().toLocaleTimeString("pt-BR"));
-  } catch (err) {
-    setSyncStatus("Erro ao baixar: " + err.message);
-    if (!silent) alert("Erro ao baixar da planilha: " + err.message);
-  }
-}
 
-async function pushDayToSheets() {
-  const url = (document.getElementById("sheetsUrl")?.value || localStorage.getItem("saude90kg_sheets_url") || "").trim();
-  const token = (document.getElementById("sheetsToken")?.value || localStorage.getItem("saude90kg_sheets_token") || "SAUDE90KG_ALEXANDRE_2026").trim();
-  if (!url) {
-    alert("Configure a URL do Google Apps Script na aba 'Nuvem Sheets' primeiro.");
-    return;
-  }
-  const dateStr = document.getElementById("datePicker").value;
-  const d = getDay(dateStr);
-  const names = SUPPLEMENTS.filter(s => d.supps.includes(s.id)).map(s => s.name);
-  const suppsText = names.length
-    ? `${names.join(", ")} - Tomados (${names.length === SUPPLEMENTS.length ? "completos" : "parcial"})`
-    : "—";
+    // ETAPA 3: PUSH DO DIA ATUAL CONSOLIDADO (POST text/plain evita preflight CORS no iOS)
+    const dateStr = document.getElementById("datePicker").value;
+    const mergedDay = getDay(dateStr);
+    const names = SUPPLEMENTS.filter(s => mergedDay.supps.includes(s.id)).map(s => s.name);
+    const suppsText = names.length
+      ? `\${names.join(", ")} - Tomados (${names.length === SUPPLEMENTS.length ? "completos" : "parcial"})` : "—";  setSyncStatus("2/2 Gravando merge..."); const resPush = await fetch(url, { method: "POST", cache: "no-store", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token, action: "sync_day", date: dateStr, dateBR: dateStr.split("-").reverse().join("/"), forceReplace: true, day: { water: mergedDay.water, supps: mergedDay.supps, meals: mergedDay.meals }, suppsText }) });  if (!resPush.ok) throw new Error(`HTTP ${resPush.status} ao gravar na planilha`);
+    const dataPush = await resPush.json();
+    if (!dataPush.ok) throw new Error(dataPush.error || "Erro ao salvar no POST");
 
-  setSyncStatus(`Sincronizando ${dateStr} com merge na nuvem...`);
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        token,
-        action: "sync_day",
-        date: dateStr,
-        day: d,
-        suppsText
-      })
-    });
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || "Erro ao gravar");
-    if (data.mergedDay) {
-      state.days[dateStr] = {
-        water: Math.max(d.water || 0, data.mergedDay.water || 0),
-        supps: Array.from(new Set([...(d.supps || []), ...(data.mergedDay.supps || [])])),
-        meals: sanitizeMeals(data.mergedDay.meals || d.meals)
-      };
-      saveState();
-      renderAll();
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    setSyncStatus(`Sincronizado às ${hora}`, "ok"); } catch (err) { setSyncStatus(`Erro: ${err.message}`, "err");
+    if (!silent) {
+      alert("Falha na sincronização: " + err.message + "\n\nVerifique na aba '⚙️ Nuvem Sheets' se a URL termina em /exec e se o Apps Script está implantado como 'Qualquer pessoa'.");
     }
-    setSyncStatus(`Dia ${dateStr} sincronizado (merge concluído) às ` + new Date().toLocaleTimeString("pt-BR"));
-  } catch (err) {
-    setSyncStatus("Erro ao enviar: " + err.message);
-    alert("Erro ao enviar para planilha: " + err.message);
+  } finally {
+    if (syncBtn) {
+      syncBtn.disabled = false;
+      syncBtn.textContent = "🔄 Sincronizar";
+    }
   }
 }
 
@@ -708,43 +687,31 @@ function renderAll() {
     fib: acc.fib + m.fib
   }), { kcal: 0, prot: 0, carb: 0, fat: 0, fib: 0 });
 
-  document.getElementById("kpiKcal").textContent = `${Math.round(tot.kcal)} kcal`;
-  document.getElementById("kpiKcalSub").textContent = `Meta: ${t.kcal} kcal (Restam ${Math.round(t.kcal - tot.kcal)})`;
-  setBar("barKcal", tot.kcal / t.kcal * 100, tot.kcal > t.kcal ? "danger" : "");
-
-  document.getElementById("kpiProt").textContent = `${tot.prot.toFixed(1)} g`;
-  document.getElementById("kpiProtSub").textContent = `Meta: ${t.prot} g (Faltam ${Math.max(0, t.prot - tot.prot).toFixed(1)} g)`;
+  document.getElementById("kpiKcal").textContent = `${Math.round(tot.kcal)} kcal`; document.getElementById("kpiKcalSub").textContent = `Meta: ${t.kcal} kcal (Restam ${Math.round(t.kcal - tot.kcal)})`; setBar("barKcal", tot.kcal / t.kcal * 100, tot.kcal > t.kcal ? "danger" : "");  document.getElementById("kpiProt").textContent = `${tot.prot.toFixed(1)} g`;
+  document.getElementById("kpiProtSub").textContent = `Meta: ${t.prot} g (Faltam${Math.max(0, t.prot - tot.prot).toFixed(1)} g)`;
   setBar("barProt", tot.prot / t.prot * 100, tot.prot < t.prot * 0.6 ? "warn" : "");
 
-  document.getElementById("kpiCarb").textContent = `${tot.carb.toFixed(1)} g`;
-  document.getElementById("kpiCarbSub").textContent = `Meta: ${t.carb} g (Saldo ${(t.carb - tot.carb).toFixed(1)} g)`;
-  setBar("barCarb", tot.carb / t.carb * 100, tot.carb > t.carb ? "danger" : tot.carb > t.carb * 0.85 ? "warn" : "");
-
-  document.getElementById("kpiFat").textContent = `${tot.fat.toFixed(1)} g`;
-  document.getElementById("kpiFatSub").textContent = `Teto Biliar: ${t.fat} g (Livre ${(t.fat - tot.fat).toFixed(1)} g)`;
+  document.getElementById("kpiCarb").textContent = `${tot.carb.toFixed(1)} g`; document.getElementById("kpiCarbSub").textContent = `Meta: ${t.carb} g (Saldo ${(t.carb - tot.carb).toFixed(1)} g)`; setBar("barCarb", tot.carb / t.carb * 100, tot.carb > t.carb ? "danger" : tot.carb > t.carb * 0.85 ? "warn" : "");  document.getElementById("kpiFat").textContent = `${tot.fat.toFixed(1)} g`;
+  document.getElementById("kpiFatSub").textContent = `Teto Biliar: ${t.fat} g (Livre${(t.fat - tot.fat).toFixed(1)} g)`;
   setBar("barFat", tot.fat / t.fat * 100, tot.fat > t.fat ? "danger" : tot.fat > t.fat * 0.8 ? "warn" : "");
 
-  document.getElementById("kpiFib").textContent = `${tot.fib.toFixed(1)} g`;
-  document.getElementById("kpiFibSub").textContent = `Meta: ${t.fib} g (Faltam ${Math.max(0, t.fib - tot.fib).toFixed(1)} g)`;
-  setBar("barFib", tot.fib / t.fib * 100, "");
-
-  document.getElementById("kpiWater").textContent = `${d.water || 0} mL`;
-  document.getElementById("kpiWaterSub").textContent = `Meta: ${t.water} mL (Faltam ${Math.max(0, t.water - (d.water || 0))} mL)`;
+  document.getElementById("kpiFib").textContent = `${tot.fib.toFixed(1)} g`; document.getElementById("kpiFibSub").textContent = `Meta: ${t.fib} g (Faltam ${Math.max(0, t.fib - tot.fib).toFixed(1)} g)`; setBar("barFib", tot.fib / t.fib * 100, "");  document.getElementById("kpiWater").textContent = `${d.water || 0} mL`;
+  document.getElementById("kpiWaterSub").textContent = `Meta: ${t.water} mL (Faltam${Math.max(0, t.water - (d.water || 0))} mL)`;
   setBar("barWater", (d.water || 0) / t.water * 100, "info");
 
   const alerts = [];
   if (tot.fat > t.fat) alerts.push({ type: "danger", msg: `⚠️ Teto biliar ultrapassado (${tot.fat.toFixed(1)}g / ${t.fat}g). Zere gorduras extras até dormir.` });
-  else if (tot.fat > t.fat * 0.85) alerts.push({ type: "warn", msg: `⚡ Atenção ao teto biliar: restam apenas ${(t.fat - tot.fat).toFixed(1)}g de gordura livre hoje.` });
-  if (tot.carb > t.carb) alerts.push({ type: "warn", msg: `🍞 Carboidratos ${(tot.carb - t.carb).toFixed(1)}g acima da meta (${tot.carb.toFixed(1)}g / ${t.carb}g). Priorize proteínas magras.` });
-  if (tot.kcal > 0 && tot.prot < t.prot * 0.65) alerts.push({ type: "warn", msg: `🥩 Faltam ${(t.prot - tot.prot).toFixed(1)}g de proteína. Sugestão: 1,5 a 2 scoops de Soy Protein com água + psyllium.` });
-  if ((d.water || 0) < t.water * 0.5) alerts.push({ type: "warn", msg: `💧 Hidratação baixa (${d.water || 0} mL de ${t.water} mL). Reforce o consumo de água pura ou com limão.` });
+  else if (tot.fat > t.fat * 0.85) alerts.push({ type: "warn", msg: `⚡ Atenção ao teto biliar: restam apenas \${(t.fat - tot.fat).toFixed(1)}g de gordura livre hoje.` });
+  if (tot.carb > t.carb) alerts.push({ type: "warn", msg: `🍞 Carboidratos \${(tot.carb - t.carb).toFixed(1)}g acima da meta (${tot.carb.toFixed(1)}g / ${t.carb}g). Priorize proteínas magras.` });
+  if (tot.kcal > 0 && tot.prot < t.prot * 0.65) alerts.push({ type: "warn", msg: `🥩 Faltam \${(t.prot - tot.prot).toFixed(1)}g de proteína. Sugestão: 1,5 a 2 scoops de Soy Protein com água + psyllium.` });
+  if ((d.water || 0) < t.water * 0.5) alerts.push({ type: "warn", msg: `💧 Hidratação baixa (${d.water \vert{}\vert{} 0} mL de${t.water} mL). Reforce o consumo de água pura ou com limão.` });
   if (alerts.length === 0 && tot.kcal > 0) alerts.push({ type: "ok", msg: `✅ Excelente controle metabólico hoje! Calorias, carboidratos e teto biliar dentro do planejado.` });
 
   document.getElementById("alertsBox").innerHTML = alerts.map(a => `<div class="alert ${a.type}">${a.msg}</div>`).join("");
 
   document.getElementById("quickGrid").innerHTML = PRESETS.map((p, i) => `
-    <button class="quick-btn" onclick="addPreset(${i})">
-      <strong>+ ${p.desc.split("(")[0].trim()}</strong>
+    <button class="quick-btn" onclick="addPreset(\${i})">
+      <strong>+ \${p.desc.split("(")[0].trim()}</strong>
       <span>${p.kcal} kcal • ${p.prot}g P • ${p.carb}g C • ${p.fat}g G</span>
     </button>
   `).join("");
@@ -753,14 +720,14 @@ function renderAll() {
     ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Nenhum alimento lançado para esta data ainda.</td></tr>`
     : d.meals.map((m, i) => `
       <tr>
-        <td>${m.meal}</td>
-        <td>${m.desc}</td>
-        <td class="num">${Math.round(m.kcal)}</td>
-        <td class="num">${m.prot.toFixed(1)}</td>
-        <td class="num">${m.carb.toFixed(1)}</td>
-        <td class="num">${m.fat.toFixed(1)}</td>
-        <td class="num">${m.fib.toFixed(1)}</td>
-        <td class="num"><button class="del-btn" onclick="deleteMeal(${i})">✕</button></td>
+        <td>\${m.meal}</td>
+        <td>\${m.desc}</td>
+        <td class="num">\${Math.round(m.kcal)}</td>
+        <td class="num">\${m.prot.toFixed(1)}</td>
+        <td class="num">\${m.carb.toFixed(1)}</td>
+        <td class="num">\${m.fat.toFixed(1)}</td>
+        <td class="num">\${m.fib.toFixed(1)}</td>
+        <td class="num"><button class="del-btn" onclick="deleteMeal(\${i})">✕</button></td>
       </tr>
     `).join("");
 
@@ -768,10 +735,10 @@ function renderAll() {
     const chk = d.supps.includes(s.id);
     return `<div class="supp-item ${chk ? "checked" : ""}" onclick="toggleSupp('${s.id}')">
       <div>
-        <div style="font-weight:600;font-size:0.9rem;">${s.name}</div>
-        <div style="font-size:0.78rem;color:var(--muted);">${s.dose}</div>
+        <div style="font-weight:600;font-size:0.9rem;">\${s.name}</div>
+        <div style="font-size:0.78rem;color:var(--muted);">\${s.dose}</div>
       </div>
-      <div style="font-size:1.2rem;">${chk ? "✅" : "⬜"}</div>
+      <div style="font-size:1.2rem;">\${chk ? "✅" : "⬜"}</div>
     </div>`;
   }).join("");
 
@@ -791,132 +758,9 @@ function renderAll() {
     const sum = mc.food + mc.supp;
     const pct = Math.round(sum / mc.idr * 100);
     return `<tr>
-      <td>${mc.name}</td>
-      <td class="num">${mc.food}</td>
-      <td class="num">${mc.supp}</td>
-      <td class="num"><strong>${typeof sum === "number" && !Number.isInteger(sum) ? sum.toFixed(1) : sum}</strong></td>
-      <td class="num">${mc.idr}</td>
-      <td class="num" style="color:${pct >= 100 ? "var(--accent)" : "var(--warn)"}">${pct}%</td>
-    </tr>`;
-  }).join("");
-
-  const weights = state.biometry.filter(b => b.weight);
-  const lastW = weights.length ? weights[weights.length - 1].weight : 104.4;
-  document.getElementById("bioCurrentW").textContent = `${lastW.toFixed(1)} kg`;
-  document.getElementById("bioDeltaW").textContent = `${(lastW - 107.0).toFixed(1)} kg (${((lastW - 107.0)/107.0*100).toFixed(1)}%) desde o início`;
-  document.getElementById("bioRemW").textContent = `${(lastW - 90.0).toFixed(1)} kg`;
-  document.getElementById("bioPctGoal").textContent = `${(((107.0 - lastW)/17.0)*100).toFixed(1)}% do caminho concluído`;
-
-  document.getElementById("bioTable").innerHTML = [...state.biometry].reverse().map(b => {
-    const dayObj = state.days[b.date];
-    const dayKcal = dayObj && dayObj.meals.length ? dayObj.meals.reduce((s, m) => s + m.kcal, 0) : b.kcal;
-    const dayWater = dayObj && dayObj.water ? dayObj.water : b.water;
-    return `<tr>
-      <td>${b.date}</td>
-      <td class="num">${b.weight ? b.weight.toFixed(1) + " kg" : "—"}</td>
-      <td class="num">${b.fatPct ? b.fatPct.toFixed(1) + "%" : "—"}</td>
-      <td class="num">${b.lean ? b.lean.toFixed(1) + " kg" : "—"}</td>
-      <td>${b.sleep || "—"}</td>
-      <td class="num">${b.rhr || "—"}</td>
-      <td class="num">${b.hrv ? b.hrv.toFixed(1) : "—"}</td>
-      <td class="num">${dayWater || 0}</td>
-      <td class="num">${Math.round(dayKcal || 0)}</td>
-    </tr>`;
-  }).join("");
-
-  saveState();
-  renderCatalog();
-  drawChart();
-}
-
-function setBar(id, pct, cls) {
-  const el = document.getElementById(id);
-  el.style.width = Math.min(100, Math.max(0, pct)) + "%";
-  el.className = "bar-fill " + (cls || "");
-}
-
-function renderCatalog() {
-  const q = (document.getElementById("catSearch").value || "").toLowerCase();
-  const filtered = PRESETS.filter(p => p.desc.toLowerCase().includes(q));
-  document.getElementById("catTable").innerHTML = filtered.map(p => {
-    const realIdx = PRESETS.indexOf(p);
-    return `<tr>
-      <td>${p.desc}</td>
-      <td>${p.meal}</td>
-      <td class="num">${p.kcal}</td>
-      <td class="num">${p.prot.toFixed(1)}</td>
-      <td class="num">${p.carb.toFixed(1)}</td>
-      <td class="num">${p.fat.toFixed(1)}</td>
-      <td class="num">${p.fib.toFixed(1)}</td>
-      <td class="num"><button class="btn-primary" style="padding:4px 8px;font-size:0.78rem;" onclick="addPreset(${realIdx})">+ Lançar</button></td>
-    </tr>`;
-  }).join("");
-}
-
-function drawChart() {
-  const svg = document.getElementById("weightChart");
-  const pts = state.biometry.filter(b => b.weight);
-  if (pts.length < 2) return;
-  const minW = 88, maxW = 109;
-  const w = 760, h = 180, padX = 40, padY = 20;
-  const coords = pts.map((p, i) => {
-    const x = padX + (i / (pts.length - 1)) * (w - padX * 2);
-    const y = padY + ((maxW - p.weight) / (maxW - minW)) * (h - padY * 2);
-    return { x, y, label: `${p.date.slice(5)}: ${p.weight}kg` };
-  });
-  const goalY = padY + ((maxW - 90) / (maxW - minW)) * (h - padY * 2);
-  const pathD = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x} ${c.y}`).join(" ");
-
-  svg.innerHTML = `
-    <line x1="${padX}" y1="${goalY}" x2="${w - padX}" y2="${goalY}" stroke="#10b981" stroke-dasharray="5,5" stroke-width="1.5"/>
-    <text x="${w - padX - 85}" y="${goalY - 6}" fill="#10b981" font-size="11">Meta: 90,0 kg</text>
-    <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="3"/>
-    ${coords.map(c => `
-      <circle cx="${c.x}" cy="${c.y}" r="5" fill="#38bdf8"/>
-      <text x="${c.x - 24}" y="${c.y - 10}" fill="#f8fafc" font-size="11">${c.label}</text>
-    `).join("")}
-  `;
-}
-
-function exportCSV() {
-  let rows = ["Data,Refeicao,Descricao,Calorias,Proteinas,Carboidratos,Gorduras,Fibras,Agua_mL"];
-  Object.keys(state.days).sort().forEach(dt => {
-    const d = state.days[dt];
-    d.meals.forEach(m => {
-      rows.push(`"${dt}","${m.meal}","${m.desc.replace(/"/g, '""')}",${m.kcal},${m.prot},${m.carb},${m.fat},${m.fib},${d.water || 0}`);
-    });
-  });
-  downloadFile("projeto_saude_90kg_export.csv", rows.join("\n"), "text/csv;charset=utf-8;");
-}
-
-function exportJSON() {
-  downloadFile("projeto_saude_90kg_backup.json", JSON.stringify(state, null, 2), "application/json");
-}
-
-function downloadFile(filename, content, mime) {
-  const blob = new Blob([content], { type: mime });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-}
-
-// Inicialização com data local corrente e auto-sync silencioso ao abrir
-const todayISO = getTodayLocalISO();
-document.getElementById("datePicker").value = todayISO;
-if (document.getElementById("bioDate")) {
-  document.getElementById("bioDate").value = todayISO;
-}
-const savedUrl = localStorage.getItem("saude90kg_sheets_url");
-const savedToken = localStorage.getItem("saude90kg_sheets_token");
-if (savedUrl && document.getElementById("sheetsUrl")) document.getElementById("sheetsUrl").value = savedUrl;
-if (savedToken && document.getElementById("sheetsToken")) document.getElementById("sheetsToken").value = savedToken;
-
-document.getElementById("datePicker").addEventListener("change", renderAll);
-renderAll();
-if (savedUrl) {
-  pullFromSheets(true);
-}
-</script>
-</body>
-</html>
+      <td>\${mc.name}</td>
+      <td class="num">\${mc.food}</td>
+      <td class="num">\${mc.supp}</td>
+      <td class="num"><strong>\${typeof sum === "number" && !Number.isInteger(sum) ? sum.toFixed(1) : sum}</strong></td>
+      <td class="num">\${mc.idr}</td>
+      <td class="num" style="color:\${pct >= 100 ? "var(--accent)" : "var
