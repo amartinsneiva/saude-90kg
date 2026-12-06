@@ -46,18 +46,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
     .header-title h1 {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     .header-title span {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--accent-green);
       font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-refresh {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .btn-back {
@@ -67,8 +85,9 @@
       padding: 8px 12px;
       border-radius: 10px;
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     /* Navegação Principal de Abas */
@@ -144,6 +163,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-summary {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
     }
 
     /* Cards de Receita e Drink */
@@ -159,7 +186,7 @@
 
     .recipe-card.done {
       border-color: var(--accent-green);
-      opacity: 0.85;
+      opacity: 0.88;
     }
 
     .card-top {
@@ -220,6 +247,7 @@
       gap: 8px;
       border-top: 1px solid var(--border-color);
       padding-top: 10px;
+      flex-wrap: wrap;
     }
 
     .rating-group {
@@ -237,9 +265,23 @@
       cursor: pointer;
     }
 
-    .rate-btn.selected-gostei { background: rgba(16, 185, 129, 0.25); border-color: var(--accent-green); color: #fff; }
-    .rate-btn.selected-medio { background: rgba(245, 158, 11, 0.25); border-color: var(--accent-amber); color: #fff; }
-    .rate-btn.selected-nao { background: rgba(244, 63, 94, 0.25); border-color: var(--accent-rose); color: #fff; }
+    .rate-btn.selected-gostei {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--accent-green);
+      color: #fff;
+    }
+
+    .rate-btn.selected-medio {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: var(--accent-amber);
+      color: #fff;
+    }
+
+    .rate-btn.selected-nao {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: var(--accent-rose);
+      color: #fff;
+    }
 
     .btn-details {
       background: var(--accent-blue);
@@ -297,6 +339,7 @@
       justify-content: space-between;
       align-items: flex-start;
       margin-bottom: 14px;
+      gap: 12px;
     }
 
     .btn-close {
@@ -308,6 +351,7 @@
       border-radius: 50%;
       font-size: 1.1rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .modal-section-title {
@@ -363,7 +407,10 @@
       <h1>Receitas & Drinks</h1>
       <span id="weekLabel">Sincronizando cardápio...</span>
     </div>
-    <a href="index.html" class="btn-back">← Painel 90kg</a>
+    <div class="header-actions">
+      <button class="btn-refresh" onclick="fetchGastronomiaData(true)" title="Atualizar">↻</button>
+      <a href="index.html" class="btn-back">← Painel 90kg</a>
+    </div>
   </header>
 
   <!-- Abas Principais -->
@@ -382,7 +429,7 @@
   </main>
 
   <!-- Modal Detalhes da Receita -->
-  <div id="recipeModal" class="modal-overlay" onclick="closeModal(event)">
+  <div id="recipeModal" class="modal-overlay" onclick="closeModal()">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
@@ -403,7 +450,7 @@
 
   <script>
     // =========================================================================
-    // CONFIGURAÇÃO DA API (Substitua pela URL do seu Web App Google Apps Script)
+    // CONFIGURAÇÃO DA API (Cole aqui a URL do Web App gerado no Google Apps Script)
     // =========================================================================
     const GAS_API_URL = 'COLE_AQUI_A_URL_DO_SEU_GOOGLE_APPS_SCRIPT';
 
@@ -413,19 +460,25 @@
       data: null
     };
 
-    // Inicialização com cache local + atualização em segundo plano
     document.addEventListener('DOMContentLoaded', () => {
       const cached = localStorage.getItem('saude90kg_gastronomia');
       if (cached) {
         appState.data = JSON.parse(cached);
+        if (appState.data && appState.data.semana_ref) {
+          document.getElementById('weekLabel').textContent = `Semana ${appState.data.semana_ref} • Meta 90kg`;
+        }
         renderCurrentTab();
       }
-      fetchGastronomiaData();
+      fetchGastronomiaData(false);
     });
 
-    async function fetchGastronomiaData() {
-      if (GAS_API_URL.includes('COLE_AQUI')) {
-        document.getElementById('weekLabel').textContent = 'Configure a URL da API no código';
+    async function fetchGastronomiaData(showFeedback) {
+      if (!GAS_API_URL || GAS_API_URL.includes('COLE_AQUI')) {
+        document.getElementById('weekLabel').textContent = 'Configure GAS_API_URL no código';
+        if (!appState.data) {
+          document.getElementById('appContainer').innerHTML =
+            '<div class="loader">Insira a URL do seu Web App na constante <strong>GAS_API_URL</strong> para carregar os dados da planilha.</div>';
+        }
         return;
       }
 
@@ -437,6 +490,9 @@
           localStorage.setItem('saude90kg_gastronomia', JSON.stringify(json));
           document.getElementById('weekLabel').textContent = `Semana ${json.semana_ref} • Meta 90kg`;
           renderCurrentTab();
+          if (showFeedback) showToast('↻ Dados sincronizados!');
+        } else {
+          document.getElementById('weekLabel').textContent = 'Erro na API da planilha';
         }
       } catch (err) {
         console.error('Erro ao sincronizar:', err);
@@ -450,7 +506,7 @@
       btnEl.classList.add('active');
 
       const subFiltersEl = document.getElementById('subFilters');
-      
+
       if (tab === 'rotina') {
         subFiltersEl.style.display = 'none';
         appState.currentSubFilter = 'ALL';
@@ -461,6 +517,7 @@
           <button class="pill-btn active" onclick="setSubFilter('ALL', this)">Todos Top 10</button>
           <button class="pill-btn" onclick="setSubFilter('CHURRASCO', this)">🔥 Churrasco</button>
           <button class="pill-btn" onclick="setSubFilter('ALMOCO_FDS', this)">🍽️ Almoço FDS</button>
+          <button class="pill-btn" onclick="setSubFilter('ALMOCO_DIA_A_DIA', this)">🥗 Almoço Dia a Dia</button>
           <button class="pill-btn" onclick="setSubFilter('EVENTO_CASEIRO', this)">🏡 Evento Caseiro</button>
         `;
       } else if (tab === 'drinks') {
@@ -502,7 +559,6 @@
         return;
       }
 
-      // Agrupa por dia_semana
       const dias = {};
       grade.forEach(item => {
         if (!dias[item.dia_semana]) dias[item.dia_semana] = [];
@@ -511,18 +567,30 @@
 
       let html = '';
       for (const [dia, itens] of Object.entries(dias)) {
-        const dataFormatada = itens[0].data.split('-').reverse().slice(0, 2).join('/');
+        const dataFormatada = String(itens[0].data).split('-').reverse().slice(0, 2).join('/');
+        let totalKcal = 0;
+        let totalProt = 0;
+
+        itens.forEach(slot => {
+          if (slot.detalhes) {
+            totalKcal += Number(slot.detalhes.calorias || 0);
+            totalProt += Number(slot.detalhes.proteinas_g || 0);
+          }
+        });
+
         html += `<div class="day-group">
           <div class="day-header">
             <span>${dia} (${dataFormatada})</span>
+            <span class="day-summary">${totalKcal} kcal • ${totalProt}g Prot</span>
           </div>`;
 
         itens.forEach(slot => {
           if (!slot.detalhes) return;
           const r = slot.detalhes;
           const isDone = slot.status_execucao === 'CONCLUIDO';
+          const turnoLabel = slot.turno === 'DRINK_DIA' ? 'DRINK ZERO DO DIA' : slot.turno;
           html += buildRecipeCard(r, {
-            badgeText: slot.turno.replace('_', ' '),
+            badgeText: turnoLabel,
             badgeClass: 'badge-turno',
             showCheck: true,
             isDone: isDone,
@@ -537,9 +605,9 @@
     }
 
     function renderEventosTop10(container) {
-      let lista = appState.data.eventosTop10 || [];
+      let lista = (appState.data.eventosTop10 || []).slice(0, 10);
       if (appState.currentSubFilter !== 'ALL') {
-        lista = lista.filter(r => r.categoria === appState.currentSubFilter);
+        lista = lista.filter(r => r.categoria === appState.currentSubFilter).slice(0, 10);
       }
 
       if (lista.length === 0) {
@@ -547,8 +615,15 @@
         return;
       }
 
+      const nomesCategoria = {
+        CHURRASCO: 'CHURRASCO',
+        ALMOCO_FDS: 'ALMOÇO FDS',
+        ALMOCO_DIA_A_DIA: 'ALMOÇO DIA A DIA',
+        EVENTO_CASEIRO: 'EVENTO CASEIRO'
+      };
+
       container.innerHTML = lista.map((r, idx) => buildRecipeCard(r, {
-        badgeText: `#${r.rank_categoria || idx + 1} • ${r.categoria.replace('_', ' ')}`,
+        badgeText: `#${r.rank_categoria || idx + 1} • ${nomesCategoria[r.categoria] || r.categoria}`,
         badgeClass: 'badge-top10',
         showCheck: false
       })).join('');
@@ -588,9 +663,9 @@
           </div>
           <div class="card-actions">
             <div class="rating-group">
-              <button class="rate-btn ${av === 'GOSTEI' ? 'selected-gostei' : ''}" onclick="rateItem('${r.id}', 'GOSTEI')">👍</button>
-              <button class="rate-btn ${av === 'MAIS_OU_MENOS' ? 'selected-medio' : ''}" onclick="rateItem('${r.id}', 'MAIS_OU_MENOS')">😐</button>
-              <button class="rate-btn ${av === 'NAO_GOSTEI' ? 'selected-nao' : ''}" onclick="rateItem('${r.id}', 'NAO_GOSTEI')">👎</button>
+              <button class="rate-btn ${av === 'GOSTEI' ? 'selected-gostei' : ''}" onclick="rateItem('${r.id}', 'GOSTEI')" title="Gostei">👍</button>
+              <button class="rate-btn ${av === 'MAIS_OU_MENOS' ? 'selected-medio' : ''}" onclick="rateItem('${r.id}', 'MAIS_OU_MENOS')" title="Mais ou menos">😐</button>
+              <button class="rate-btn ${av === 'NAO_GOSTEI' ? 'selected-nao' : ''}" onclick="rateItem('${r.id}', 'NAO_GOSTEI')" title="Não gostei">👎</button>
             </div>
             <div style="display:flex; gap:6px;">
               ${opts.showCheck ? `
@@ -608,7 +683,7 @@
       const item = (appState.data.catalogoCompleto || []).find(r => r.id === id);
       if (!item) return;
 
-      document.getElementById('modalBadge').textContent = `${item.categoria.replace('_', ' ')} • ${item.tempo_preparo_min} MIN`;
+      document.getElementById('modalBadge').textContent = `${item.categoria.replace(/_/g, ' ')} • ${item.tempo_preparo_min} MIN`;
       document.getElementById('modalTitle').textContent = item.titulo;
       document.getElementById('modalMacros').innerHTML = `
         <span class="macro-item"><strong>${item.calorias}</strong> kcal</span>
@@ -631,7 +706,6 @@
     }
 
     async function rateItem(idReceita, avaliacao) {
-      // Atualização otimista na interface
       if (appState.data && appState.data.catalogoCompleto) {
         const target = appState.data.catalogoCompleto.find(r => r.id === idReceita);
         if (target) target.avaliacao = avaliacao;
@@ -640,10 +714,12 @@
       }
 
       showToast(
-        avaliacao === 'GOSTEI' ? '👍 Marcado como Favorito!' :
-        avaliacao === 'NAO_GOSTEI' ? '👎 Removido de futuras sugestões' :
-        '😐 Avaliação registrada'
+        avaliacao === 'GOSTEI' ? '👍 Marcado como Gostei!' :
+        avaliacao === 'NAO_GOSTEI' ? '👎 Marcado como Não gostei' :
+        '😐 Marcado como Mais ou menos'
       );
+
+      if (!GAS_API_URL || GAS_API_URL.includes('COLE_AQUI')) return;
 
       try {
         await fetch(GAS_API_URL, {
@@ -661,12 +737,13 @@
     }
 
     async function toggleCheck(data, turno, idReceita) {
-      // Atualização otimista
       const slot = (appState.data.gradeSemana || []).find(g => g.data === data && g.turno === turno);
       if (slot) slot.status_execucao = 'CONCLUIDO';
       localStorage.setItem('saude90kg_gastronomia', JSON.stringify(appState.data));
       renderCurrentTab();
       showToast('✓ Refeição concluída!');
+
+      if (!GAS_API_URL || GAS_API_URL.includes('COLE_AQUI')) return;
 
       try {
         await fetch(GAS_API_URL, {
