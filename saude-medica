@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acompanhamento Médico e Exames - Saúde 90kg</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5; }
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .title-wrap h1 { font-size: 1.45rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .title-wrap p { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .badge-ok { background: var(--primary-soft); color: var(--primary); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, input, select {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #052e16; border: none; }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--primary); }
+
+    .config-banner {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 10px;
+    }
+    .config-banner input { flex: 1; min-width: 260px; background: var(--bg); }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
+    .tab { background: var(--surface); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+    .tab.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+    .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .card-header h2 { font-size: 1.05rem; font-weight: 600; }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 18px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .filters input { flex: 1; min-width: 200px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(15, 23, 42, 0.45); }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .profile-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .profile-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .profile-item small { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 3px; }
+    .profile-item strong { font-size: 0.95rem; display: block; margin-bottom: 4px; }
+    .profile-item p { font-size: 0.82rem; color: var(--muted); }
+
+    .empty-state {
+      text-align: center; padding: 28px 16px; color: var(--muted);
+      background: rgba(15, 23, 42, 0.35); border: 1px dashed var(--border); border-radius: 10px;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #052e16;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>🩺 Acompanhamento Médico e Exames - Saúde 90kg <span class="badge badge-warn" id="syncBadge">Aguardando Planilha</span></h1>
+      <p>Leitura dinâmica da planilha no Google Drive — sem dados fixos embutidos no HTML</p>
+    </div>
+    <div class="actions">
+      <button onclick="syncWithSheets()" class="btn-primary">↻ Carregar / Sincronizar Planilha</button>
+      <label class="badge badge-info" style="cursor:pointer; padding:8px 12px; border-radius:8px; border:1px solid var(--border);">
+        📂 Importar CSV/JSON
+        <input type="file" id="fileImportInput" accept=".csv,.json" style="display:none;" onchange="handleFileImport(event)" />
+      </label>
+    </div>
+  </header>
+
+  <div class="config-banner">
+    <span style="font-size:0.84rem; color:var(--muted); font-weight:600;">URL Web App (Apps Script):</span>
+    <input type="url" id="webappUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <button onclick="saveWebAppUrl()">Salvar URL</button>
+    <span id="lastSyncLabel" style="font-size:0.78rem; color:var(--muted);">Nenhuma leitura realizada ainda</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Meta / Peso Registrado</div>
+      <div class="kpi-value" id="kpiPeso">—</div>
+      <div class="kpi-sub" id="kpiMetaSub">Carregado de Perfil_Clinico</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Medicação Contínua</div>
+      <div class="kpi-value" id="kpiMedicacao" style="font-size:1.05rem;">—</div>
+      <div class="kpi-sub" id="kpiMedicacaoSub">Carregado de Perfil_Clinico</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Exames & Laudos</div>
+      <div class="kpi-value" id="kpiTotalExames">0</div>
+      <div class="kpi-sub" id="kpiExamesAtencao">0 pontos de atenção</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Consultas / Periódicos</div>
+      <div class="kpi-value" id="kpiConsultasPeriodicos">0 / 0</div>
+      <div class="kpi-sub">Registros ativos na planilha</div>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="switchTab('exames', this)">🧪 Exames & Laudos</button>
+    <button class="tab" onclick="switchTab('perfil', this)">📋 Perfil Clínico</button>
+    <button class="tab" onclick="switchTab('consultas', this)">👨‍⚕️ Consultas Médicas</button>
+    <button class="tab" onclick="switchTab('periodicos', this)">📅 Exames Periódicos</button>
+    <button class="tab" onclick="switchTab('novo', this)">➕ Novo Registro</button>
+  </nav>
+
+  <!-- ABA 1: EXAMES & LAUDOS -->
+  <section id="panel-exames" class="panel active">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h2>Evolução de Biomarcadores</h2>
+          <select id="chartBiomarkerSelect" onchange="renderChart()"></select>
+        </div>
+        <canvas id="bioChart" height="170"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Pontos de Atenção e Pendências</h2>
+        </div>
+        <div id="attentionSummary" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Exames Laboratoriais e de Imagem (Exames_Laboratoriais)</h2>
+        <span class="badge badge-info" id="filteredCount">0 registros</span>
+      </div>
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="Buscar biomarcador, exame, laboratório ou observação..." oninput="renderExamsTable()" />
+        <select id="categoryFilter" onchange="renderExamsTable()">
+          <option value="">Todas as Categorias</option>
+        </select>
+        <select id="statusFilter" onchange="renderExamsTable()">
+          <option value="">Todos os Status</option>
+          <option value="Normal">Normal</option>
+          <option value="Atenção">Atenção</option>
+          <option value="Acima">Acima</option>
+          <option value="Abaixo">Abaixo</option>
+          <option value="Pendente">Pendente</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Categoria</th>
+              <th>Biomarcador / Exame</th>
+              <th class="num">Valor</th>
+              <th>Referência</th>
+              <th>Status</th>
+              <th>Laboratório & Observações</th>
+            </tr>
+          </thead>
+          <tbody id="examsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: PERFIL CLÍNICO -->
+  <section id="panel-perfil" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Perfil Clínico (Perfil_Clinico)</h2>
+      </div>
+      <div class="profile-list" id="profileContainer"></div>
+    </div>
+  </section>
+
+  <!-- ABA 3: CONSULTAS MÉDICAS -->
+  <section id="panel-consultas" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Consultas Médicas (Consultas_Medicas)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Especialidade</th>
+              <th>Médico / Local</th>
+              <th>Motivo / Diagnóstico</th>
+              <th>Conduta / Medicação</th>
+              <th>Retorno</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="consultasTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 4: EXAMES PERIÓDICOS -->
+  <section id="panel-periodicos" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Exames Periódicos (Exames_Periodicos)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Especialidade / Exame</th>
+              <th>Frequência</th>
+              <th>Última Realização</th>
+              <th>Próxima Prevista</th>
+              <th>Status</th>
+              <th>Observações Clínicas</th>
+            </tr>
+          </thead>
+          <tbody id="periodicosTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 5: NOVO REGISTRO -->
+  <section id="panel-novo" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Novo Exame (Grava na planilha e recarrega)</h2>
+      </div>
+      <form onsubmit="addExam(event)" class="form-grid">
+        <input type="date" id="exData" required />
+        <input type="text" id="exCat" placeholder="Categoria" required />
+        <input type="text" id="exBio" placeholder="Biomarcador / Exame" required />
+        <input type="text" id="exVal" placeholder="Valor / Resultado" required />
+        <input type="text" id="exUni" placeholder="Unidade" />
+        <input type="text" id="exMin" placeholder="Ref. Mínima" />
+        <input type="text" id="exMax" placeholder="Ref. Máxima" />
+        <select id="exStatus">
+          <option value="Normal">Normal</option>
+          <option value="Atenção">Atenção</option>
+          <option value="Acima">Acima</option>
+          <option value="Abaixo">Abaixo</option>
+          <option value="Pendente">Pendente</option>
+        </select>
+        <input type="text" id="exLab" placeholder="Laboratório" class="full" />
+        <input type="text" id="exObs" placeholder="Observações" class="full" />
+        <button type="submit" class="btn-primary full">Salvar na Planilha</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Nova Consulta Médica (Grava na planilha e recarrega)</h2>
+      </div>
+      <form onsubmit="addConsulta(event)" class="form-grid">
+        <input type="date" id="conData" required />
+        <input type="text" id="conEsp" placeholder="Especialidade" required />
+        <input type="text" id="conMed" placeholder="Médico" required />
+        <input type="text" id="conLocal" placeholder="Local / Clínica" />
+        <input type="text" id="conMot" placeholder="Motivo / Diagnóstico" required />
+        <input type="text" id="conCond" placeholder="Conduta / Medicação" class="full" />
+        <input type="date" id="conRet" />
+        <select id="conStatus">
+          <option value="Concluída">Concluída</option>
+          <option value="Agendada">Agendada</option>
+        </select>
+        <button type="submit" class="btn-primary full">Salvar Consulta na Planilha</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const URL_STORAGE_KEY = "saude90kg_medico_webapp_url";
+  const CACHE_STORAGE_KEY = "saude90kg_medico_dynamic_cache";
+
+  // Estado inicial vazio: os dados vêm da planilha do Google Drive via Apps Script (ou importação CSV/JSON)
+  let db = {
+    perfil: [],
+    exames: [],
+    consultas: [],
+    periodicos: []
+  };
+
+  let chartInstance = null;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2800);
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + tabId).classList.add("active");
+  }
+
+  function getWebAppUrl() {
+    return (document.getElementById("webappUrlInput").value || localStorage.getItem(URL_STORAGE_KEY) || "").trim();
+  }
+
+  function saveWebAppUrl() {
+    const url = document.getElementById("webappUrlInput").value.trim();
+    localStorage.setItem(URL_STORAGE_KEY, url);
+    showToast("URL do Web App salva.");
+    if (url) syncWithSheets();
+  }
+
+  function statusBadge(st) {
+    const s = (st || "").toLowerCase();
+    if (s.includes("normal") || s.includes("conclu") || s.includes("dia")) return `<span class="badge badge-ok">${st}</span>`;
+    if (s.includes("aten") || s.includes("pend") || s.includes("agend")) return `<span class="badge badge-warn">${st}</span>`;
+    if (s.includes("acima") || s.includes("abaixo") || s.includes("alter")) return `<span class="badge badge-danger">${st}</span>`;
+    return `<span class="badge badge-info">${st || "—"}</span>`;
+  }
+
+  function renderKPIs() {
+    const pesoItem = db.perfil.find(p => (p.parametro || "").toLowerCase().includes("peso"));
+    const metaItem = db.perfil.find(p => (p.parametro || "").toLowerCase().includes("meta"));
+    const medItem = db.perfil.find(p => (p.parametro || "").toLowerCase().includes("medicacao") || (p.parametro || "").toLowerCase().includes("medicação"));
+
+    document.getElementById("kpiPeso").textContent = pesoItem ? pesoItem.valor : "—";
+    document.getElementById("kpiMetaSub").textContent = metaItem ? `${metaItem.parametro}: ${metaItem.valor}` : "Sem dado em Perfil_Clinico";
+    document.getElementById("kpiMedicacao").textContent = medItem ? medItem.valor : "—";
+    document.getElementById("kpiMedicacaoSub").textContent = medItem ? (medItem.obs || "Uso contínuo") : "Sem dado em Perfil_Clinico";
+
+    document.getElementById("kpiTotalExames").textContent = db.exames.length;
+    const att = db.exames.filter(e => (e.status || "").toLowerCase() !== "normal").length;
+    document.getElementById("kpiExamesAtencao").textContent = `${att} com atenção / pendência / alteração`;
+    document.getElementById("kpiConsultasPeriodicos").textContent = `${db.consultas.length} / ${db.periodicos.length}`;
+  }
+
+  function renderProfile() {
+    const el = document.getElementById("profileContainer");
+    if (!db.perfil.length) {
+      el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhum registro carregado da aba <strong>Perfil_Clinico</strong>. Clique em <strong>Carregar / Sincronizar Planilha</strong>.</div>`;
+      return;
+    }
+    el.innerHTML = db.perfil.map(p => `
+      <div class="profile-item">
+        <small>${p.parametro || ""}</small>
+        <strong>${p.valor || "—"}</strong>
+        <p>${p.obs || ""}</p>
+      </div>
+    `).join("");
+  }
+
+  function renderAttentionSummary() {
+    const el = document.getElementById("attentionSummary");
+    const items = db.exames.filter(e => ["atenção", "atencao", "acima", "abaixo", "pendente"].some(k => (e.status || "").toLowerCase().includes(k)));
+    if (!items.length) {
+      el.innerHTML = `<div class="empty-state">Nenhum item de atenção ou pendência carregado.</div>`;
+      return;
+    }
+    el.innerHTML = items.slice(0, 6).map(i => `
+      <div style="background:var(--surface-alt); padding:9px 11px; border-radius:8px; border-left:3px solid var(--warn);">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <strong>${i.bio}</strong>
+          <span style="color:var(--muted); font-size:0.78rem;">${i.data}</span>
+        </div>
+        <div style="color:var(--muted); font-size:0.8rem; margin-top:2px;">${i.val} ${i.uni || ""} — ${i.obs || ""}</div>
+      </div>
+    `).join("");
+  }
+
+  function populateFilters() {
+    const cats = [...new Set(db.exames.map(e => e.cat).filter(Boolean))].sort();
+    const catSel = document.getElementById("categoryFilter");
+    const currCat = catSel.value;
+    catSel.innerHTML = `<option value="">Todas as Categorias</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+    if (cats.includes(currCat)) catSel.value = currCat;
+
+    const numericBios = [...new Set(db.exames.filter(e => !isNaN(parseFloat(String(e.val).replace(",", ".")))).map(e => e.bio).filter(Boolean))];
+    const bioSel = document.getElementById("chartBiomarkerSelect");
+    const currBio = bioSel.value;
+    bioSel.innerHTML = numericBios.length
+      ? numericBios.map(b => `<option value="${b}">${b}</option>`).join("")
+      : `<option value="">Sem série numérica</option>`;
+    if (numericBios.includes(currBio)) bioSel.value = currBio;
+  }
+
+  function renderExamsTable() {
+    const tbody = document.getElementById("examsTbody");
+    if (!db.exames.length) {
+      document.getElementById("filteredCount").textContent = "0 registros";
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">Sem dados carregados. Sincronize com a planilha <strong>Acompanhamento Médico e Exames - Saúde 90kg</strong>.</div></td></tr>`;
+      return;
+    }
+
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const cat = document.getElementById("categoryFilter").value;
+    const st = document.getElementById("statusFilter").value;
+
+    const filtered = db.exames
+      .filter(e => {
+        const matchText = !q || [e.bio, e.cat, e.lab, e.obs, e.val].join(" ").toLowerCase().includes(q);
+        const matchCat = !cat || e.cat === cat;
+        const matchSt = !st || (e.status || "").toLowerCase() === st.toLowerCase();
+        return matchText && matchCat && matchSt;
+      })
+      .sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+
+    document.getElementById("filteredCount").textContent = `${filtered.length} registros`;
+    tbody.innerHTML = filtered.map(e => `
+      <tr>
+        <td style="white-space:nowrap;">${e.data || "—"}</td>
+        <td><span style="color:var(--muted); font-size:0.8rem;">${e.cat || "—"}</span></td>
+        <td><strong>${e.bio || "—"}</strong></td>
+        <td class="num"><strong>${e.val || "—"}</strong> ${e.uni || ""}</td>
+        <td style="color:var(--muted); font-size:0.8rem;">${(e.min || e.max) ? `${e.min || "—"} – ${e.max || "—"}` : "—"}</td>
+        <td>${statusBadge(e.status)}</td>
+        <td>
+          <div style="font-size:0.8rem; color:var(--info);">${e.lab || ""}</div>
+          <div style="font-size:0.8rem; color:var(--muted);">${e.obs || ""}</div>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function renderConsultas() {
+    const tbody = document.getElementById("consultasTbody");
+    if (!db.consultas.length) {
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">Nenhuma consulta registrada na aba <strong>Consultas_Medicas</strong>.</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = [...db.consultas]
+      .sort((a, b) => (b.data || "").localeCompare(a.data || ""))
+      .map(c => `
+        <tr>
+          <td style="white-space:nowrap;">${c.data || "—"}</td>
+          <td><strong>${c.esp || "—"}</strong></td>
+          <td>${[c.med, c.local].filter(Boolean).join(" • ") || "—"}</td>
+          <td>${c.mot || c.diag || "—"}</td>
+          <td style="color:var(--muted);">${c.cond || "—"}</td>
+          <td>${c.ret || "—"}</td>
+          <td>${statusBadge(c.status)}</td>
+        </tr>
+      `).join("");
+  }
+
+  function renderPeriodicos() {
+    const tbody = document.getElementById("periodicosTbody");
+    if (!db.periodicos.length) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Nenhum exame periódico carregado da aba <strong>Exames_Periodicos</strong>.</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = db.periodicos.map(p => `
+      <tr>
+        <td><strong>${p.esp || "—"}</strong></td>
+        <td>${p.freq || "—"}</td>
+        <td>${p.ult || "—"}</td>
+        <td>${p.prox || "—"}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td style="color:var(--muted);">${p.obs || "—"}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderChart() {
+    const bio = document.getElementById("chartBiomarkerSelect").value;
+    const ctx = document.getElementById("bioChart").getContext("2d");
+    if (chartInstance) chartInstance.destroy();
+
+    const rows = db.exames
+      .filter(e => e.bio === bio && !isNaN(parseFloat(String(e.val).replace(",", "."))))
+      .sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+
+    if (!rows.length) return;
+
+    chartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: rows.map(r => r.data),
+        datasets: [{
+          label: `${bio} (${rows[0]?.uni || ""})`,
+          data: rows.map(r => parseFloat(String(r.val).replace(",", "."))),
+          borderColor: "#10b981",
+          backgroundColor: "rgba(16, 185, 129, 0.16)",
+          tension: 0.25,
+          fill: true,
+          pointRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: "#f8fafc" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "#334155" } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "#334155" } }
+        }
+      }
+    });
+  }
+
+  async function syncWithSheets() {
+    const url = getWebAppUrl();
+    const badge = document.getElementById("syncBadge");
+    if (!url) {
+      badge.className = "badge badge-warn";
+      badge.textContent = "Informe a URL do Apps Script";
+      showToast("Cole a URL do Web App do Google Apps Script para ler a planilha.");
+      return;
+    }
+
+    badge.className = "badge badge-info";
+    badge.textContent = "Lendo Planilha...";
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Resposta inválida do Web App");
+
+      db = {
+        perfil: Array.isArray(data.perfil) ? data.perfil : [],
+        exames: Array.isArray(data.exames) ? data.exames : [],
+        consultas: Array.isArray(data.consultas) ? data.consultas : [],
+        periodicos: Array.isArray(data.periodicos) ? data.periodicos : []
+      };
+      localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({ updatedAt: data.updatedAt || new Date().toISOString(), db }));
+      document.getElementById("lastSyncLabel").textContent = `Última leitura: ${new Date().toLocaleString("pt-BR")}`;
+      badge.className = "badge badge-ok";
+      badge.textContent = "Sincronizado com Drive";
+      refreshAll();
+      showToast("Planilha lida e populada com sucesso!");
+    } catch (err) {
+      badge.className = "badge badge-danger";
+      badge.textContent = "Erro na Sincronização";
+      showToast(`Erro ao ler planilha: ${err.message}`);
+    }
+  }
+
+  async function addExam(ev) {
+    ev.preventDefault();
+    const url = getWebAppUrl();
+    if (!url) {
+      showToast("Configure a URL do Web App antes de gravar na planilha.");
+      return;
+    }
+
+    const payload = {
+      data: document.getElementById("exData").value,
+      cat: document.getElementById("exCat").value,
+      bio: document.getElementById("exBio").value,
+      val: document.getElementById("exVal").value,
+      uni: document.getElementById("exUni").value,
+      min: document.getElementById("exMin").value,
+      max: document.getElementById("exMax").value,
+      status: document.getElementById("exStatus").value,
+      lab: document.getElementById("exLab").value,
+      obs: document.getElementById("exObs").value
+    };
+
+    try {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "addExam", payload })
+      });
+      ev.target.reset();
+      showToast("Exame enviado para a planilha! Atualizando leitura...");
+      setTimeout(syncWithSheets, 1200);
+    } catch (e) {
+      showToast("Falha ao enviar exame para a planilha.");
+    }
+  }
+
+  async function addConsulta(ev) {
+    ev.preventDefault();
+    const url = getWebAppUrl();
+    if (!url) {
+      showToast("Configure a URL do Web App antes de gravar na planilha.");
+      return;
+    }
+
+    const payload = {
+      data: document.getElementById("conData").value,
+      esp: document.getElementById("conEsp").value,
+      med: document.getElementById("conMed").value,
+      local: document.getElementById("conLocal").value,
+      mot: document.getElementById("conMot").value,
+      cond: document.getElementById("conCond").value,
+      ret: document.getElementById("conRet").value,
+      status: document.getElementById("conStatus").value
+    };
+
+    try {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "addConsulta", payload })
+      });
+      ev.target.reset();
+      showToast("Consulta enviada para a planilha! Atualizando leitura...");
+      setTimeout(syncWithSheets, 1200);
+    } catch (e) {
+      showToast("Falha ao enviar consulta para a planilha.");
+    }
+  }
+
+  function handleFileImport(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        if (file.name.endsWith(".json")) {
+          const parsed = JSON.parse(reader.result);
+          db = {
+            perfil: parsed.perfil || [],
+            exames: parsed.exames || [],
+            consultas: parsed.consultas || [],
+            periodicos: parsed.periodicos || []
+          };
+        } else {
+          // CSV simples exportado da aba Exames_Laboratoriais
+          const lines = reader.result.split(/
+?
+/).filter(Boolean);
+          const rows = lines.slice(1).map(line => line.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
+          db.exames = rows.filter(r => r.length >= 3).map(r => ({
+            data: r[0] || "", cat: r[1] || "", bio: r[2] || "", val: r[3] || "",
+            uni: r[4] || "", min: r[5] || "", max: r[6] || "", status: r[7] || "Normal",
+            lab: r[8] || "", obs: r.slice(9).join(", ") || ""
+          }));
+        }
+        refreshAll();
+        showToast(`Arquivo ${file.name} carregado na tela.`);
+      } catch (err) {
+        showToast("Erro ao ler arquivo importado.");
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function refreshAll() {
+    renderKPIs();
+    renderProfile();
+    populateFilters();
+    renderExamsTable();
+    renderAttentionSummary();
+    renderConsultas();
+    renderPeriodicos();
+    renderChart();
+  }
+
+  // Inicialização: restaura apenas URL salva e cache da última leitura da planilha (sem dados hardcoded)
+  const savedUrl = localStorage.getItem(URL_STORAGE_KEY) || "";
+  document.getElementById("webappUrlInput").value = savedUrl;
+
+  const cached = localStorage.getItem(CACHE_STORAGE_KEY);
+  if (cached) {
+    try {
+      const parsedCache = JSON.parse(cached);
+      db = parsedCache.db || db;
+      document.getElementById("lastSyncLabel").textContent = `Cache da planilha: ${new Date(parsedCache.updatedAt).toLocaleString("pt-BR")}`;
+      document.getElementById("syncBadge").className = "badge badge-ok";
+      document.getElementById("syncBadge").textContent = "Cache da Planilha";
+    } catch (_) {}
+  }
+
+  refreshAll();
+  if (savedUrl) syncWithSheets();
+</script>
+</body>
+</html>
