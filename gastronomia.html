@@ -1,884 +1,339 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Receitas & Drinks | Saúde 90kg</title>
-  <style>
-    :root {
-      --bg-primary: #0f172a;
-      --bg-card: #1e293b;
-      --bg-card-hover: #263348;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --accent-green: #10b981;
-      --accent-blue: #38bdf8;
-      --accent-amber: #f59e0b;
-      --accent-rose: #f43f5e;
-      --border-color: #334155;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      padding-bottom: 85px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Header */
-    header {
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .header-title h1 {
-      font-size: 1.18rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .header-title span {
-      font-size: 0.76rem;
-      color: var(--accent-green);
-      font-weight: 500;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-refresh {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-back {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      padding: 8px 12px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    /* Navegação Principal de Abas */
-    .main-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 14px 16px 8px 16px;
-      background: var(--bg-primary);
-    }
-
-    .tab-btn {
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-color);
-      padding: 10px 6px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: center;
-    }
-
-    .tab-btn.active {
-      background: var(--accent-green);
-      color: #06281e;
-      border-color: var(--accent-green);
-    }
-
-    /* Barra de Sincronismo Dominical / Próxima Semana */
-    .weekly-bar {
-      margin: 6px 16px 12px 16px;
-      padding: 10px 14px;
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .weekly-bar-text {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .btn-gen-week {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent-blue);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      padding: 7px 11px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Sub-filtros (Pílulas) */
-    .sub-filters {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 0 16px 14px 16px;
-      scrollbar-width: none;
-    }
-    .sub-filters::-webkit-scrollbar { display: none; }
-
-    .pill-btn {
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-color);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .pill-btn.active {
-      background: var(--accent-blue);
-      color: #082f49;
-      border-color: var(--accent-blue);
-      font-weight: 600;
-    }
-
-    /* Container de Conteúdo */
-    .container {
-      padding: 0 16px;
-    }
-
-    .day-group {
-      margin-bottom: 22px;
-    }
-
-    .day-header {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--accent-blue);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .day-summary {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    /* Cards de Receita e Drink */
-    .recipe-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
-      position: relative;
-      transition: transform 0.15s;
-    }
-
-    .recipe-card.done {
-      border-color: var(--accent-green);
-      opacity: 0.88;
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .badge-turno { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); }
-    .badge-top10 { background: rgba(245, 158, 11, 0.18); color: var(--accent-amber); }
-    .badge-zero { background: rgba(16, 185, 129, 0.18); color: var(--accent-green); }
-    .badge-alc { background: rgba(244, 63, 94, 0.18); color: var(--accent-rose); }
-
-    .recipe-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      line-height: 1.3;
-      margin-bottom: 8px;
-    }
-
-    /* Macros Grid */
-    .macros-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      background: rgba(15, 23, 42, 0.5);
-      padding: 8px 10px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-    }
-
-    .macro-item strong {
-      color: var(--text-primary);
-    }
-
-    .macro-prot strong {
-      color: var(--accent-green);
-    }
-
-    /* Barra de Ações e Avaliação */
-    .card-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-top: 1px solid var(--border-color);
-      padding-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .rating-group {
-      display: flex;
-      gap: 6px;
-    }
-
-    .rate-btn {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .rate-btn.selected-gostei {
-      background: rgba(16, 185, 129, 0.25);
-      border-color: var(--accent-green);
-      color: #fff;
-    }
-
-    .rate-btn.selected-medio {
-      background: rgba(245, 158, 11, 0.25);
-      border-color: var(--accent-amber);
-      color: #fff;
-    }
-
-    .rate-btn.selected-nao {
-      background: rgba(244, 63, 94, 0.25);
-      border-color: var(--accent-rose);
-      color: #fff;
-    }
-
-    .btn-details {
-      background: var(--accent-blue);
-      color: #082f49;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-check {
-      background: transparent;
-      border: 1px solid var(--accent-green);
-      color: var(--accent-green);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-check.checked {
-      background: var(--accent-green);
-      color: #06281e;
-    }
-
-    /* Modal de Preparo */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      z-index: 100;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal-overlay.open { display: flex; }
-
-    .modal-content {
-      background: var(--bg-card);
-      width: 100%;
-      max-width: 600px;
-      max-height: 85vh;
-      overflow-y: auto;
-      border-radius: 22px 22px 0 0;
-      padding: 22px 20px 34px 20px;
-      border-top: 1px solid var(--border-color);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 14px;
-      gap: 12px;
-    }
-
-    .btn-close {
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 1.1rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .modal-section-title {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent-green);
-      margin: 16px 0 8px 0;
-      font-weight: 700;
-    }
-
-    .modal-list {
-      padding-left: 18px;
-      color: var(--text-primary);
-      font-size: 0.92rem;
-      line-height: 1.55;
-    }
-
-    .modal-list li { margin-bottom: 6px; }
-
-    /* Toast de Feedback */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--accent-green);
-      color: #06281e;
-      padding: 10px 18px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-      z-index: 200;
-    }
-    .toast.show { opacity: 1; }
-
-    .loader {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Saúde 90kg — Gastronomia">
+<title>Receitas, Grade Semanal & Drinks — Projeto Saúde 90kg</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-alt: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.15);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.15);
+    --info: #38bdf8;
+    --info-soft: rgba(56, 189, 248, 0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  h1 { font-size: 1.4rem; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .badge-goal { background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, input, button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; }
+  button { cursor: pointer; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: 0.6; }
+  .btn-primary { background: var(--accent); color: #06281e; border: none; }
+  .btn-sync { background: linear-gradient(135deg, #10b981, #0ea5e9); color: #041e17; border: none; font-weight: 700; }
+  .sync-pill { font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; background: var(--card-alt); border: 1px solid var(--border); color: var(--muted); }
+  .sync-pill.ok { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .sync-pill.err { border-color: var(--danger); color: #fca5a5; background: var(--danger-soft); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .tab { background: var(--card); border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; color: var(--muted); white-space: nowrap; text-decoration: none; font-size: 0.9rem; font-weight: 600; display: inline-flex; align-items: center; }
+  .tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .sub-filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .pill { background: var(--card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; color: var(--muted); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+  .pill.active { background: var(--info-soft); border-color: var(--info); color: var(--info); }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  .section-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section h2 { font-size: 1.05rem; }
+  .day-group { margin-bottom: 20px; }
+  .day-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .day-title { font-weight: 700; color: var(--info); font-size: 0.98rem; }
+  .day-meta { font-size: 0.8rem; color: var(--muted); }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .item-card { background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .item-card.done { border-color: var(--accent); background: rgba(16, 185, 129, 0.08); }
+  .item-badges { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 700; }
+  .tag-turno { background: var(--info-soft); color: var(--info); padding: 3px 8px; border-radius: 6px; }
+  .tag-evento { background: var(--warn-soft); color: var(--warn); padding: 3px 8px; border-radius: 6px; }
+  .tag-zero { background: var(--accent-soft); color: var(--accent); padding: 3px 8px; border-radius: 6px; }
+  .tag-alc { background: var(--danger-soft); color: #fca5a5; padding: 3px 8px; border-radius: 6px; }
+  .item-title { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+  .macros-box { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: var(--muted); background: #0f172a; padding: 8px 10px; border-radius: 8px; }
+  .macros-box strong { color: var(--text); }
+  .macros-box .prot strong { color: var(--accent); }
+  .item-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .rate-group { display: flex; gap: 6px; }
+  .rate-btn { padding: 5px 9px; font-size: 0.82rem; border-radius: 8px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+  .rate-btn.active-gostei { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .rate-btn.active-medio { border-color: var(--warn); background: var(--warn-soft); color: var(--text); }
+  .rate-btn.active-nao { border-color: var(--danger); background: var(--danger-soft); color: var(--text); }
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 620px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 18px; }
+  .modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .modal-sec { margin-top: 14px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); font-weight: 700; }
+  .modal-list { padding-left: 18px; margin-top: 6px; font-size: 0.9rem; }
+  .modal-list li { margin-bottom: 6px; }
+  .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 0.9rem; }
+</style>
 </head>
 <body>
-
+<div class="container">
   <header>
-    <div class="header-title">
-      <h1>Receitas & Drinks</h1>
-      <span id="weekLabel">Sincronizando cardápio...</span>
+    <div>
+      <h1>👨‍🍳 Receitas, Grade Semanal & Drinks <span class="badge-goal">Projeto Saúde 90kg</span></h1>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;">
+        <span id="weekLabel" style="font-size:0.82rem;color:var(--muted);">Sincronizando cardápio...</span>
+        <span id="gastroSyncPill" class="sync-pill">Nuvem: aguardando</span>
+      </div>
     </div>
-    <div class="header-actions">
-      <button class="btn-refresh" onclick="fetchGastronomiaData(true)" title="Atualizar">↻</button>
-      <a href="index.html" class="btn-back">← Painel 90kg</a>
+    <div class="controls">
+      <a class="tab" href="index.html">← Voltar ao Painel</a>
+      <button id="btnSyncGastro" class="btn-sync" type="button">🔄 Sincronizar</button>
     </div>
   </header>
 
-  <!-- Abas Principais -->
-  <nav class="main-tabs">
-    <button class="tab-btn active" onclick="switchTab('rotina', this)">📅 Seg–Sex</button>
-    <button class="tab-btn" onclick="switchTab('eventos', this)">🏆 Top 10 Eventos</button>
-    <button class="tab-btn" onclick="switchTab('drinks', this)">🍹 Drinks</button>
-  </nav>
-
-  <!-- Barra de Geração Semanal (Seg-Sex) -->
-  <div id="weeklyActionBar" class="weekly-bar">
-    <span class="weekly-bar-text">Grade Seg–Sex (≤ 25 min • Alta proteína)</span>
-    <button class="btn-gen-week" onclick="gerarProximaGradeSemanal()">+ Gerar Próxima Semana</button>
+  <div class="tabs" id="gastroTabs">
+    <button class="tab active" type="button" data-gastro-tab="rotina">📅 Rotina (Seg–Sex)</button>
+    <button class="tab" type="button" data-gastro-tab="eventos">🏆 Top 10 Eventos</button>
+    <button class="tab" type="button" data-gastro-tab="drinks">🍹 Drinks</button>
   </div>
 
-  <!-- Sub-filtros Dinâmicos -->
-  <div id="subFilters" class="sub-filters" style="display: none;"></div>
+  <div id="subFiltersBar" class="sub-filters" style="display:none;"></div>
 
-  <!-- Área Principal -->
-  <main id="appContainer" class="container">
-    <div class="loader">Carregando receitas e metas nutricionais...</div>
-  </main>
-
-  <!-- Modal Detalhes da Receita -->
-  <div id="recipeModal" class="modal-overlay" onclick="closeModal()">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <span id="modalBadge" class="badge badge-turno">PREPARO</span>
-          <h2 id="modalTitle" style="margin-top: 6px; font-size: 1.15rem;">Título</h2>
-        </div>
-        <button class="btn-close" onclick="closeModal()">✕</button>
-      </div>
-      <div id="modalMacros" class="macros-row"></div>
-      <div class="modal-section-title">Ingredientes</div>
-      <ul id="modalIngredients" class="modal-list"></ul>
-      <div class="modal-section-title">Modo de Preparo</div>
-      <ol id="modalSteps" class="modal-list"></ol>
+  <div class="section" id="mainGastroSection">
+    <div class="section-top">
+      <h2 id="sectionHeading">Grade Semanal de Rotina (Seg–Sex)</h2>
+      <button id="btnNextWeek" class="btn-primary" type="button">+ Gerar Próxima Semana</button>
+    </div>
+    <div id="gastroContent">
+      <div class="empty-state">Carregando receitas e drinks da planilha...</div>
     </div>
   </div>
+</div>
 
-  <div id="toast" class="toast">Preferência salva!</div>
+<div id="prepModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-top">
+      <div>
+        <div id="modalTag" class="tag-turno" style="display:inline-block;margin-bottom:6px;">RECEITA</div>
+        <h2 id="modalTitle">Título</h2>
+      </div>
+      <button id="btnCloseModal" type="button">✕</button>
+    </div>
+    <div id="modalMacros" class="macros-box"></div>
+    <div class="modal-sec">Ingredientes</div>
+    <ul id="modalIng" class="modal-list"></ul>
+    <div class="modal-sec">Modo de Preparo</div>
+    <ol id="modalPrep" class="modal-list"></ol>
+  </div>
+</div>
 
-  <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw9CvItjtBhGW6owCsgAUltCmtaScBn_a9xlpmf2KPdsMckdtmQ7bWfrSjSF8cYf3zrPg/exec';
+<script>
+const GASTRO_API_URL = "https://script.google.com/macros/s/AKfycbw9CvItjtBhGW6owCsgAUltCmtaScBn_a9xlpmf2KPdsMckdtmQ7bWfrSjSF8cYf3zrPg/exec";
+const GASTRO_CACHE_KEY = "saude90kg_gastronomia_cache_v1";
 
-    let appState = {
-      currentTab: 'rotina',
-      currentSubFilter: 'ALL',
-      data: null
-    };
+let gastroState = {
+  tab: "rotina",
+  filter: "ALL",
+  payload: null
+};
 
-    document.addEventListener('DOMContentLoaded', () => {
-      const cached = localStorage.getItem('saude90kg_gastronomia');
-      if (cached) {
-        appState.data = JSON.parse(cached);
-        if (appState.data && appState.data.semana_ref) {
-          document.getElementById('weekLabel').textContent = `Semana ${appState.data.semana_ref} • Meta 90kg`;
-        }
-        renderCurrentTab();
+function setGastroStatus(msg, cls) {
+  const pill = document.getElementById("gastroSyncPill");
+  if (!pill) return;
+  pill.textContent = msg;
+  pill.className = "sync-pill " + (cls || "");
+}
+
+function saveGastroCache() {
+  try {
+    if (gastroState.payload) {
+      localStorage.setItem(GASTRO_CACHE_KEY, JSON.stringify(gastroState.payload));
+    }
+  } catch (e) {}
+}
+
+function loadGastroCache() {
+  try {
+    const raw = localStorage.getItem(GASTRO_CACHE_KEY);
+    if (raw) {
+      gastroState.payload = JSON.parse(raw);
+      if (gastroState.payload && gastroState.payload.semana_ref) {
+        document.getElementById("weekLabel").textContent = "Semana " + gastroState.payload.semana_ref + " • Meta 90kg";
       }
-      fetchGastronomiaData(false);
+      renderGastro();
+    }
+  } catch (e) {}
+}
+
+async function fetchGastronomia(showAlertOnError) {
+  const btn = document.getElementById("btnSyncGastro");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ Sincronizando...";
+  }
+  setGastroStatus("Lendo planilha...", "");
+
+  try {
+    const res = await fetch(GASTRO_API_URL + "?action=getDashboardGastronomia&t=" + Date.now(), {
+      method: "GET",
+      cache: "no-store",
+      redirect: "follow"
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data.status !== "success") throw new Error(data.message || "Falha na API");
+
+    gastroState.payload = data;
+    saveGastroCache();
+    document.getElementById("weekLabel").textContent = "Semana " + data.semana_ref + " • Meta 90kg";
+    setGastroStatus("Sincronizado", "ok");
+    renderGastro();
+  } catch (err) {
+    setGastroStatus("Erro: " + err.message, "err");
+    if (showAlertOnError) {
+      alert("Erro ao sincronizar Gastronomia: " + err.message);
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "🔄 Sincronizar";
+    }
+  }
+}
+
+function switchGastroTab(tabName, btnEl) {
+  gastroState.tab = tabName;
+  document.querySelectorAll("#gastroTabs .tab[data-gastro-tab]").forEach(function(b) {
+    b.classList.remove("active");
+  });
+  if (btnEl) btnEl.classList.add("active");
+
+  const subBar = document.getElementById("subFiltersBar");
+  const nextWeekBtn = document.getElementById("btnNextWeek");
+
+  if (tabName === "rotina") {
+    gastroState.filter = "ALL";
+    subBar.style.display = "none";
+    nextWeekBtn.style.display = "inline-flex";
+    document.getElementById("sectionHeading").textContent = "Grade Semanal de Rotina (Seg–Sex)";
+  } else if (tabName === "eventos") {
+    gastroState.filter = "ALL";
+    nextWeekBtn.style.display = "none";
+    subBar.style.display = "flex";
+    document.getElementById("sectionHeading").textContent = "Top 10 Receitas para Eventos";
+    subBar.innerHTML = [
+      ["ALL", "Todos Top 10"],
+      ["CHURRASCO", "🔥 Churrasco"],
+      ["ALMOCO_FDS", "🍽️ Almoço FDS"],
+      ["ALMOCO_DIA_A_DIA", "🥗 Almoço Dia a Dia"],
+      ["EVENTO_CASEIRO", "🏡 Evento Caseiro"]
+    ].map(function(pair, idx) {
+      return '<button type="button" class="pill ' + (idx === 0 ? "active" : "") + '" data-subfilter="' + pair[0] + '">' + pair[1] + '</button>';
+    }).join("");
+  } else {
+    gastroState.filter = "ZERO";
+    nextWeekBtn.style.display = "none";
+    subBar.style.display = "flex";
+    document.getElementById("sectionHeading").textContent = "Drinks & Mixologia";
+    subBar.innerHTML = [
+      ["ZERO", "🌿 Dia a Dia (Zero Álcool)"],
+      ["ALCOOLICO", "🍸 Eventos (Alcoólicos)"]
+    ].map(function(pair, idx) {
+      return '<button type="button" class="pill ' + (idx === 0 ? "active" : "") + '" data-subfilter="' + pair[0] + '">' + pair[1] + '</button>';
+    }).join("");
+  }
+
+  renderGastro();
+}
+
+function renderGastro() {
+  const container = document.getElementById("gastroContent");
+  const p = gastroState.payload;
+  if (!p) {
+    container.innerHTML = '<div class="empty-state">Nenhum dado carregado ainda. Clique em 🔄 Sincronizar.</div>';
+    return;
+  }
+
+  if (gastroState.tab === "rotina") {
+    renderRotina(container, p.gradeSemana || []);
+  } else if (gastroState.tab === "eventos") {
+    let list = (p.eventosTop10 || []).slice(0, 10);
+    if (gastroState.filter !== "ALL") {
+      list = list.filter(function(r) { return r.categoria === gastroState.filter; }).slice(0, 10);
+    }
+    renderCatalogCards(container, list, "evento");
+  } else {
+    const list = gastroState.filter === "ZERO" ? (p.drinksZero || []) : (p.drinksAlcoolicos || []);
+    renderCatalogCards(container, list, gastroState.filter === "ZERO" ? "zero" : "alc");
+  }
+}
+
+function renderRotina(container, grade) {
+  if (!grade.length) {
+    container.innerHTML = '<div class="empty-state">Nenhuma refeição na grade da semana.</div>';
+    return;
+  }
+
+  const diasMap = {};
+  grade.forEach(function(item) {
+    const k = item.dia_semana || item.data;
+    if (!diasMap[k]) diasMap[k] = [];
+    diasMap[k].push(item);
+  });
+
+  container.innerHTML = Object.keys(diasMap).map(function(dia) {
+    const items = diasMap[dia];
+    const dataFmt = String(items[0].data || "").split("-").reverse().slice(0, 2).join("/");
+    let kcalDay = 0;
+    let protDay = 0;
+    items.forEach(function(slot) {
+      if (slot.detalhes) {
+        kcalDay += Number(slot.detalhes.calorias || 0);
+        protDay += Number(slot.detalhes.proteinas_g || 0);
+      }
     });
 
-    async function fetchGastronomiaData(showFeedback) {
-      try {
-        const res = await fetch(`${GAS_API_URL}?action=getDashboardGastronomia`);
-        const json = await res.json();
-        if (json.status === 'success') {
-          appState.data = json;
-          localStorage.setItem('saude90kg_gastronomia', JSON.stringify(json));
-          document.getElementById('weekLabel').textContent = `Semana ${json.semana_ref} • Meta 90kg`;
-          renderCurrentTab();
-          if (showFeedback) showToast('↻ Dados sincronizados!');
-        } else {
-          document.getElementById('weekLabel').textContent = 'Erro na API da planilha';
-          if (!appState.data) {
-            document.getElementById('appContainer').innerHTML =
-              `<div class="loader">${json.message || 'Não foi possível carregar os dados da planilha.'}</div>`;
-          }
-        }
-      } catch (err) {
-        console.error('Erro ao sincronizar:', err);
-        document.getElementById('weekLabel').textContent = 'Modo Offline (Cache local)';
-      }
-    }
+    const cardsHtml = items.map(function(slot) {
+      const r = slot.detalhes;
+      if (!r) return "";
+      const done = slot.status_execucao === "CONCLUIDO";
+      const av = r.avaliacao || "PENDENTE";
+      const turnoLabel = slot.turno === "DRINK_DIA" ? "DRINK ZERO DO DIA" : slot.turno;
 
-    function switchTab(tab, btnEl) {
-      appState.currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btnEl.classList.add('active');
+      return '<div class="item-card ' + (done ? "done" : "") + '">' +
+        '<div>' +
+          '<div class="item-badges">' +
+            '<span class="tag-turno">' + turnoLabel + '</span>' +
+            '<span>⏱️ ' + (r.tempo_preparo_min || 15) + ' min</span>' +
+          '</div>' +
+          '<div class="item-title" style="margin-top:8px;">' + r.titulo + '</div>' +
+          '<div class="macros-box" style="margin-top:8px;">' +
+            '<span><strong>' + r.calorias + '</strong> kcal</span>' +
+            '<span class="prot"><strong>' + r.proteinas_g + 'g</strong> Prot</span>' +
+            '<span><strong>' + r.carboidratos_g + 'g</strong> Carb</span>' +
+            '<span><strong>' + r.gorduras_g + 'g</strong> Gord</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<div class="rate-group">' +
+            '<button type="button" class="rate-btn ' + (av === "GOSTEI" ? "active-gostei" : "") + '" data-rate="' + r.id + '" data-val="GOSTEI">👍</button>' +
+            '<button type="button" class="rate-btn ' + (av === "MAIS_OU_MENOS" ? "active-medio" : "") + '" data-rate="' + r.id + '" data-val="MAIS_OU_MENOS">😐</button>' +
+            '<button type="button" class="rate-btn ' + (av === "NAO_GOSTEI" ? "active-nao" : "") + '" data-rate="' + r.id + '" data-val="NAO_GOSTEI">👎</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" class="rate-btn ' + (done ? "active-gostei" : "") + '" data-check-date="' + slot.data + '" data-check-turno="' + slot.turno + '" data-check-id="' + r.id + '">' + (done ? "✓ Feito" : "Concluir") + '</button>' +
+            '<button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.8rem;" data-open-modal="' + r.id + '">Preparo</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
 
-      const subFiltersEl = document.getElementById('subFilters');
-      const weeklyBarEl = document.getElementById('weeklyActionBar');
-
-      if (tab === 'rotina') {
-        weeklyBarEl.style.display = 'flex';
-        subFiltersEl.style.display = 'none';
-        appState.currentSubFilter = 'ALL';
-      } else if (tab === 'eventos') {
-        weeklyBarEl.style.display = 'none';
-        subFiltersEl.style.display = 'flex';
-        appState.currentSubFilter = 'ALL';
-        subFiltersEl.innerHTML = `
-          <button class="pill-btn active" onclick="setSubFilter('ALL', this)">Todos Top 10</button>
-          <button class="pill-btn" onclick="setSubFilter('CHURRASCO', this)">🔥 Churrasco</button>
-          <button class="pill-btn" onclick="setSubFilter('ALMOCO_FDS', this)">🍽️ Almoço FDS</button>
-          <button class="pill-btn" onclick="setSubFilter('ALMOCO_DIA_A_DIA', this)">🥗 Almoço Dia a Dia</button>
-          <button class="pill-btn" onclick="setSubFilter('EVENTO_CASEIRO', this)">🏡 Evento Caseiro</button>
-        `;
-      } else if (tab === 'drinks') {
-        weeklyBarEl.style.display = 'none';
-        subFiltersEl.style.display = 'flex';
-        appState.currentSubFilter = 'ZERO';
-        subFiltersEl.innerHTML = `
-          <button class="pill-btn active" onclick="setSubFilter('ZERO', this)">🌿 Dia a Dia (Zero Álcool)</button>
-          <button class="pill-btn" onclick="setSubFilter('ALCOOLICO', this)">🍸 Eventos (Alcoólicos)</button>
-        `;
-      }
-
-      renderCurrentTab();
-    }
-
-    function setSubFilter(filter, btnEl) {
-      appState.currentSubFilter = filter;
-      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-      btnEl.classList.add('active');
-      renderCurrentTab();
-    }
-
-    function renderCurrentTab() {
-      const container = document.getElementById('appContainer');
-      if (!appState.data) return;
-
-      if (appState.currentTab === 'rotina') {
-        renderRotinaSemanal(container);
-      } else if (appState.currentTab === 'eventos') {
-        renderEventosTop10(container);
-      } else if (appState.currentTab === 'drinks') {
-        renderDrinks(container);
-      }
-    }
-
-    function renderRotinaSemanal(container) {
-      const grade = appState.data.gradeSemana || [];
-      if (grade.length === 0) {
-        container.innerHTML = '<div class="loader">Nenhuma programação cadastrada para esta semana.</div>';
-        return;
-      }
-
-      const dias = {};
-      grade.forEach(item => {
-        if (!dias[item.dia_semana]) dias[item.dia_semana] = [];
-        dias[item.dia_semana].push(item);
-      });
-
-      let html = '';
-      for (const [dia, itens] of Object.entries(dias)) {
-        const dataFormatada = String(itens[0].data).split('-').reverse().slice(0, 2).join('/');
-        let totalKcal = 0;
-        let totalProt = 0;
-
-        itens.forEach(slot => {
-          if (slot.detalhes) {
-            totalKcal += Number(slot.detalhes.calorias || 0);
-            totalProt += Number(slot.detalhes.proteinas_g || 0);
-          }
-        });
-
-        html += `<div class="day-group">
-          <div class="day-header">
-            <span>${dia} (${dataFormatada})</span>
-            <span class="day-summary">${totalKcal} kcal • ${totalProt}g Prot</span>
-          </div>`;
-
-        itens.forEach(slot => {
-          if (!slot.detalhes) return;
-          const r = slot.detalhes;
-          const isDone = slot.status_execucao === 'CONCLUIDO';
-          const turnoLabel = slot.turno === 'DRINK_DIA' ? 'DRINK ZERO DO DIA' : slot.turno;
-          html += buildRecipeCard(r, {
-            badgeText: turnoLabel,
-            badgeClass: 'badge-turno',
-            showCheck: true,
-            isDone: isDone,
-            slotData: slot.data,
-            slotTurno: slot.turno
-          });
-        });
-
-        html += `</div>`;
-      }
-      container.innerHTML = html;
-    }
-
-    function renderEventosTop10(container) {
-      let lista = (appState.data.eventosTop10 || []).slice(0, 10);
-      if (appState.currentSubFilter !== 'ALL') {
-        lista = lista.filter(r => r.categoria === appState.currentSubFilter).slice(0, 10);
-      }
-
-      if (lista.length === 0) {
-        container.innerHTML = '<div class="loader">Nenhuma receita encontrada nesta categoria.</div>';
-        return;
-      }
-
-      const nomesCategoria = {
-        CHURRASCO: 'CHURRASCO',
-        ALMOCO_FDS: 'ALMOÇO FDS',
-        ALMOCO_DIA_A_DIA: 'ALMOÇO DIA A DIA',
-        EVENTO_CASEIRO: 'EVENTO CASEIRO'
-      };
-
-      container.innerHTML = lista.map((r, idx) => buildRecipeCard(r, {
-        badgeText: `#${r.rank_categoria || idx + 1} • ${nomesCategoria[r.categoria] || r.categoria}`,
-        badgeClass: 'badge-top10',
-        showCheck: false
-      })).join('');
-    }
-
-    function renderDrinks(container) {
-      const lista = appState.currentSubFilter === 'ZERO'
-        ? (appState.data.drinksZero || [])
-        : (appState.data.drinksAlcoolicos || []);
-
-      if (lista.length === 0) {
-        container.innerHTML = '<div class="loader">Nenhum drink cadastrado nesta seção.</div>';
-        return;
-      }
-
-      container.innerHTML = lista.map(r => buildRecipeCard(r, {
-        badgeText: appState.currentSubFilter === 'ZERO' ? 'ZERO ÁLCOOL • EMAGRECIMENTO' : 'COQUETELARIA EVENTO',
-        badgeClass: appState.currentSubFilter === 'ZERO' ? 'badge-zero' : 'badge-alc',
-        showCheck: false
-      })).join('');
-    }
-
-    function buildRecipeCard(r, opts) {
-      const av = r.avaliacao || 'PENDENTE';
-      return `
-        <div class="recipe-card ${opts.isDone ? 'done' : ''}">
-          <div class="card-top">
-            <span class="badge ${opts.badgeClass}">${opts.badgeText}</span>
-            <span style="font-size: 0.75rem; color: var(--text-secondary);">⏱️ ${r.tempo_preparo_min} min</span>
-          </div>
-          <div class="recipe-title">${r.titulo}</div>
-          <div class="macros-row">
-            <span class="macro-item"><strong>${r.calorias}</strong> kcal</span>
-            <span class="macro-item macro-prot"><strong>${r.proteinas_g}g</strong> Prot</span>
-            <span class="macro-item"><strong>${r.carboidratos_g}g</strong> Carb</span>
-            <span class="macro-item"><strong>${r.gorduras_g}g</strong> Gord</span>
-          </div>
-          <div class="card-actions">
-            <div class="rating-group">
-              <button class="rate-btn ${av === 'GOSTEI' ? 'selected-gostei' : ''}" onclick="rateItem('${r.id}', 'GOSTEI')" title="Gostei">👍</button>
-              <button class="rate-btn ${av === 'MAIS_OU_MENOS' ? 'selected-medio' : ''}" onclick="rateItem('${r.id}', 'MAIS_OU_MENOS')" title="Mais ou menos">😐</button>
-              <button class="rate-btn ${av === 'NAO_GOSTEI' ? 'selected-nao' : ''}" onclick="rateItem('${r.id}', 'NAO_GOSTEI')" title="Não gostei">👎</button>
-            </div>
-            <div style="display:flex; gap:6px;">
-              ${opts.showCheck ? `
-                <button class="btn-check ${opts.isDone ? 'checked' : ''}" onclick="toggleCheck('${opts.slotData}', '${opts.slotTurno}', '${r.id}')">
-                  ${opts.isDone ? '✓ Feito' : 'Concluir'}
-                </button>` : ''}
-              <button class="btn-details" onclick="openModal('${r.id}')">Preparo</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function openModal(id) {
-      const item = (appState.data.catalogoCompleto || []).find(r => r.id === id);
-      if (!item) return;
-
-      document.getElementById('modalBadge').textContent = `${item.categoria.replace(/_/g, ' ')} • ${item.tempo_preparo_min} MIN`;
-      document.getElementById('modalTitle').textContent = item.titulo;
-      document.getElementById('modalMacros').innerHTML = `
-        <span class="macro-item"><strong>${item.calorias}</strong> kcal</span>
-        <span class="macro-item macro-prot"><strong>${item.proteinas_g}g</strong> Prot</span>
-        <span class="macro-item"><strong>${item.carboidratos_g}g</strong> Carb</span>
-        <span class="macro-item"><strong>${item.gorduras_g}g</strong> Gord</span>
-      `;
-
-      document.getElementById('modalIngredients').innerHTML = (item.ingredientes || [])
-        .map(ing => `<li>${ing}</li>`).join('');
-
-      document.getElementById('modalSteps').innerHTML = (item.preparo || [])
-        .map(step => `<li>${step}</li>`).join('');
-
-      document.getElementById('recipeModal').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('recipeModal').classList.remove('open');
-    }
-
-    async function rateItem(idReceita, avaliacao) {
-      if (appState.data && appState.data.catalogoCompleto) {
-        const target = appState.data.catalogoCompleto.find(r => r.id === idReceita);
-        if (target) target.avaliacao = avaliacao;
-        localStorage.setItem('saude90kg_gastronomia', JSON.stringify(appState.data));
-        renderCurrentTab();
-      }
-
-      showToast(
-        avaliacao === 'GOSTEI' ? '👍 Marcado como Gostei!' :
-        avaliacao === 'NAO_GOSTEI' ? '👎 Marcado como Não gostei' :
-        '😐 Marcado como Mais ou menos'
-      );
-
-      try {
-        await fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'avaliarReceita',
-            id_receita: idReceita,
-            avaliacao: avaliacao,
-            incrementar_uso: false
-          })
-        });
-      } catch (e) {
-        console.error('Erro ao salvar avaliação:', e);
-      }
-    }
-
-    async function toggleCheck(data, turno, idReceita) {
-      const slot = (appState.data.gradeSemana || []).find(g => g.data === data && g.turno === turno);
-      if (slot) slot.status_execucao = 'CONCLUIDO';
-      localStorage.setItem('saude90kg_gastronomia', JSON.stringify(appState.data));
-      renderCurrentTab();
-      showToast('✓ Refeição concluída!');
-
-      try {
-        await fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'concluirRefeicaoGrade',
-            data: data,
-            turno: turno,
-            id_receita: idReceita
-          })
-        });
-      } catch (e) {
-        console.error('Erro ao concluir refeição:', e);
-      }
-    }
-
-    async function gerarProximaGradeSemanal() {
-      if (!appState.data || !appState.data.catalogoCompleto) {
-        showToast('Aguarde carregar o catálogo primeiro');
-        return;
-      }
-
-      const validasRotina = appState.data.catalogoCompleto.filter(
-        r => r.tipo === 'RECEITA_ROTINA' && r.avaliacao !== 'NAO_GOSTEI'
-      );
-      const drinksZero = (appState.data.drinksZero && appState.data.drinksZero.length > 0)
-        ? appState.data.drinksZero
-        : [{ id: 'DRK-001' }];
-
-      const favoritas = validasRotina.filter(r => r.avaliacao === 'GOSTEI');
-      const poolPratos = favoritas.concat(validasRotina);
-      if (poolPratos.length === 0) {
-        showToast('Nenhuma receita disponível para gerar grade');
-        return;
-      }
-
-      // Calcula a próxima segunda-feira a partir da última data da grade atual ou de hoje
-      let baseDate = new Date();
-      const gradeAtual = appState.data.gradeSemana || [];
-      if (gradeAtual.length > 0) {
-        const lastIso = String(gradeAtual[gradeAtual.length - 1].data).substring(0, 10);
-        const parts = lastIso.split('-').map(Number);
-        if (parts.length === 3) {
-          baseDate = new Date(parts[0], parts[1] - 1, parts[2] + 3); // Avança de sexta para segunda
-        }
-      } else {
-        const day = baseDate.getDay();
-        const diffToMonday = day === 0 ? 1 : (8 - day);
-        baseDate.setDate(baseDate.getDate() + diffToMonday);
-      }
-
-      const nomesDias = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira'];
-      const semanaRef = `2026-W${String(getIsoWeekNumber(baseDate)).padStart(2, '0')}`;
-      const novosItens = [];
-      let pratoIdx = 0;
-      let drinkIdx = 0;
-
-      for (let d = 0; d < 5; d++) {
-        const dt = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + d);
-        const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-        const almoco = poolPratos[pratoIdx % poolPratos.length];
-        pratoIdx++;
-        const jantar = poolPratos[pratoIdx % poolPratos.length];
-        pratoIdx++;
-        const drink = drinksZero[drinkIdx % drinksZero.length];
-        drinkIdx++;
-
-        novosItens.push({ semana_ref: semanaRef, data: iso, dia_semana: nomesDias[d], turno: 'ALMOCO', id_receita: almoco.id });
-        novosItens.push({ semana_ref: semanaRef, data: iso, dia_semana: nomesDias[d], turno: 'JANTAR', id_receita: jantar.id });
-        novosItens.push({ semana_ref: semanaRef, data: iso, dia_semana: nomesDias[d], turno: 'DRINK_DIA', id_receita: drink.id });
-      }
-
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'salvarNovaGradeSemanal',
-            itens: novosItens
-          })
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          showToast(`📅 Grade ${semanaRef} salva na planilha!`);
-          await fetchGastronomiaData(false);
-        } else {
-          showToast('Erro ao salvar nova grade');
-        }
-      } catch (e) {
-        console.error('Erro ao gerar grade:', e);
-        showToast('Falha de conexão ao salvar grade');
-      }
-    }
-
-    function getIsoWeekNumber(date) {
-      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-      const dayNum = d.getUTCDay() || 7;
-      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2400);
-    }
-  </script>
-</body>
-</html>
+    return '<div class="day-group">' +
+      '<div class="day-header">' +
+        '<span class="day-title">' + dia + (dataFmt ? " (" + dataFmt + ")" : "") + '</span>' +
+        '<span class="day-
