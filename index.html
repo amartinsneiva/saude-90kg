@@ -422,7 +422,29 @@ const INITIAL_DATA = {
   ]
 };
 
+function isBadTotalRow(m) {
+  const mealStr = String(m && m.meal || "").toUpperCase();
+  const descStr = String(m && m.desc || "").toUpperCase();
+  return (
+    mealStr.includes("TOTAL") ||
+    mealStr.includes("REFEIÇ") ||
+    descStr.includes("CONSOLIDADO APP + CHAT") ||
+    descStr.includes("TOTAL DO DIA")
+  );
+}
+
+function sanitizeMeals(list) {
+  return (list || []).filter(m => !isBadTotalRow(m));
+}
+
 let state = JSON.parse(localStorage.getItem("saude90kg_v1")) || INITIAL_DATA;
+
+// Limpa automaticamente eventuais linhas de totalização antigas salvas no localStorage
+Object.keys(state.days || {}).forEach(dt => {
+  if (state.days[dt] && Array.isArray(state.days[dt].meals)) {
+    state.days[dt].meals = sanitizeMeals(state.days[dt].meals);
+  }
+});
 
 function getTodayLocalISO() {
   const now = new Date();
@@ -438,8 +460,8 @@ function normalizeMealKey(m) {
 }
 
 function mergeMealsLists(baseList, incomingList) {
-  const merged = [...(baseList || [])];
-  (incomingList || []).forEach(m => {
+  const merged = sanitizeMeals(baseList);
+  sanitizeMeals(incomingList).forEach(m => {
     const k = normalizeMealKey(m);
     if (!merged.some(ex => normalizeMealKey(ex) === k)) {
       merged.push(m);
@@ -456,6 +478,7 @@ function getDay(dateStr) {
   if (!state.days[dateStr]) {
     state.days[dateStr] = { water: 0, supps: [], meals: [] };
   }
+  state.days[dateStr].meals = sanitizeMeals(state.days[dateStr].meals);
   return state.days[dateStr];
 }
 
@@ -651,7 +674,7 @@ async function pushDayToSheets() {
       state.days[dateStr] = {
         water: Math.max(d.water || 0, data.mergedDay.water || 0),
         supps: Array.from(new Set([...(d.supps || []), ...(data.mergedDay.supps || [])])),
-        meals: data.mergedDay.meals || d.meals
+        meals: sanitizeMeals(data.mergedDay.meals || d.meals)
       };
       saveState();
       renderAll();
@@ -801,6 +824,7 @@ function renderAll() {
     </tr>`;
   }).join("");
 
+  saveState();
   renderCatalog();
   drawChart();
 }
