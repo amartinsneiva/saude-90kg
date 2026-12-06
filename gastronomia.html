@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"> 
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -314,14 +314,13 @@ function ensureCompleteWeekGrade(payload) {
     ? payload.drinksZero
     : (rotinaPool.length ? [rotinaPool[0]] : []);
 
-  // Determina a segunda-feira de referência da semana
   let mondayDate = null;
   for (let i = 0; i < rawGrade.length; i++) {
     const iso = String(rawGrade[i].data || "").substring(0, 10);
     const parts = iso.split("-").map(Number);
     if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
       const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-      const dayOfWeek = dt.getDay(); // 0=Dom, 1=Seg...
+      const dayOfWeek = dt.getDay();
       const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
       mondayDate = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + diffToMonday);
       break;
@@ -337,7 +336,6 @@ function ensureCompleteWeekGrade(payload) {
 
   const semRef = payload.semana_ref || ("2026-W" + String(mondayDate.getDate()).padStart(2, "0"));
 
-  // Enriquecer itens existentes da planilha com detalhes do catálogo caso venham faltando
   const enrichedExisting = rawGrade.map(function(slot) {
     const dayKey = normalizeWeekdayKey(slot.dia_semana, slot.data);
     const recId = slot.id_receita || (slot.detalhes && slot.detalhes.id);
@@ -367,7 +365,6 @@ function ensureCompleteWeekGrade(payload) {
     }
   });
 
-  // Se algum dia (ex.: Quinta ou Sexta) não tiver registros na planilha, preenche automaticamente
   let rIdx = 0;
   let dIdx = 0;
   const finalGrade = [];
@@ -827,3 +824,202 @@ function printSingleRecipe(id) {
       '<h1>👨‍🍳 ' + escapeHtml(item.titulo) + '</h1>' +
       '<div class="print-meta">Projeto Saúde 90kg • Categoria: <strong>' + escapeHtml(catLabel) + '</strong> • Tempo de preparo: <strong>' + (item.tempo_preparo_min || 15) + ' min</strong></div>' +
     '</div>' +
+    '<div class="print-macros">' +
+      '<span><strong>Calorias:</strong> ' + item.calorias + ' kcal</span>' +
+      '<span><strong>Proteínas:</strong> ' + item.proteinas_g + ' g</span>' +
+      '<span><strong>Carboidratos:</strong> ' + item.carboidratos_g + ' g</span>' +
+      '<span><strong>Gorduras:</strong> ' + item.gorduras_g + ' g</span>' +
+    '</div>' +
+    '<div class="print-sec-title">Ingredientes</div>' +
+    '<ul class="print-checklist">' + ingHtml + '</ul>' +
+    '<div class="print-sec-title">Modo de Preparo</div>' +
+    '<ol class="print-list">' + prepHtml + '</ol>';
+
+  window.print();
+}
+
+function openPrepModal(id) {
+  const cat = (gastroState.payload && gastroState.payload.catalogoCompleto) || [];
+  const item = cat.find(function(r) { return String(r.id) === String(id); });
+  if (!item) return;
+
+  gastroState.modalRecipeId = item.id;
+  document.getElementById("modalTag").textContent = String(item.categoria || "RECEITA").replace(/_/g, " ") + " • " + (item.tempo_preparo_min || 10) + " MIN";
+  document.getElementById("modalTitle").textContent = item.titulo;
+  document.getElementById("modalMacros").innerHTML =
+    '<span><strong>' + item.calorias + '</strong> kcal</span>' +
+    '<span class="prot"><strong>' + item.proteinas_g + 'g</strong> Prot</span>' +
+    '<span><strong>' + item.carboidratos_g + 'g</strong> Carb</span>' +
+    '<span><strong>' + item.gorduras_g + 'g</strong> Gord</span>';
+
+  document.getElementById("modalIng").innerHTML = (item.ingredientes || []).map(function(x) { return "<li>" + x + "</li>"; }).join("");
+  document.getElementById("modalPrep").innerHTML = (item.preparo || []).map(function(x) { return "<li>" + x + "</li>"; }).join("");
+  document.getElementById("prepModal").classList.add("open");
+}
+
+function closePrepModal() {
+  document.getElementById("prepModal").classList.remove("open");
+}
+
+async function sendRating(idReceita, avaliacao) {
+  if (gastroState.payload && Array.isArray(gastroState.payload.catalogoCompleto)) {
+    const found = gastroState.payload.catalogoCompleto.find(function(r) { return String(r.id) === String(idReceita); });
+    if (found) found.avaliacao = avaliacao;
+    saveGastroCache();
+    renderGastro();
+  }
+
+  try {
+    await fetch(GASTRO_API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "avaliarReceita", id_receita: idReceita, avaliacao: avaliacao, incrementar_uso: false })
+    });
+  } catch (e) {}
+}
+
+async function sendMealDone(dataStr, turnoStr, idReceita) {
+  if (gastroState.payload && Array.isArray(gastroState.payload.gradeSemana)) {
+    gastroState.payload.gradeSemana.forEach(function(g) {
+      if (String(g.data).substring(0, 10) === String(dataStr) && String(g.turno) === String(turnoStr)) {
+        g.status_execucao = "CONCLUIDO";
+      }
+    });
+    saveGastroCache();
+    renderGastro();
+  }
+
+  try {
+    await fetch(GASTRO_API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "concluirRefeicaoGrade", data: dataStr, turno: turnoStr, id_receita: idReceita })
+    });
+  } catch (e) {}
+}
+
+async function createNextWeekGrade() {
+  const p = gastroState.payload;
+  if (!p || !Array.isArray(p.catalogoCompleto)) {
+    alert("Sincronize os dados antes de gerar a próxima semana.");
+    return;
+  }
+
+  const validRotina = p.catalogoCompleto.filter(function(r) {
+    return r.tipo === "RECEITA_ROTINA" && r.avaliacao !== "NAO_GOSTEI";
+  });
+  const favs = validRotina.filter(function(r) { return r.avaliacao === "GOSTEI"; });
+  const pool = favs.concat(validRotina);
+  const drinks = (p.drinksZero && p.drinksZero.length) ? p.drinksZero : [{ id: "DRK-001" }];
+
+  if (!pool.length) {
+    alert("Nenhuma receita de rotina disponível.");
+    return;
+  }
+
+  let startMonday = new Date();
+  const gradeAtual = p.gradeSemana || [];
+  if (gradeAtual.length) {
+    const lastIso = String(gradeAtual[gradeAtual.length - 1].data).substring(0, 10);
+    const parts = lastIso.split("-").map(Number);
+    if (parts.length === 3) {
+      startMonday = new Date(parts[0], parts[1] - 1, parts[2] + 3);
+    }
+  } else {
+    const wd = startMonday.getDay();
+    startMonday.setDate(startMonday.getDate() + (wd === 0 ? 1 : 8 - wd));
+  }
+
+  const diasNomes = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira"];
+  const semRef = "2026-W" + String(startMonday.getDate()).padStart(2, "0");
+  const itens = [];
+  let rIdx = 0;
+  let dIdx = 0;
+
+  for (let i = 0; i < 5; i++) {
+    const dt = new Date(startMonday.getFullYear(), startMonday.getMonth(), startMonday.getDate() + i);
+    const iso = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    const almoco = pool[rIdx++ % pool.length];
+    const jantar = pool[rIdx++ % pool.length];
+    const drink = drinks[dIdx++ % drinks.length];
+
+    itens.push({ semana_ref: semRef, data: iso, dia_semana: diasNomes[i], turno: "ALMOCO", id_receita: almoco.id });
+    itens.push({ semana_ref: semRef, data: iso, dia_semana: diasNomes[i], turno: "JANTAR", id_receita: jantar.id });
+    itens.push({ semana_ref: semRef, data: iso, dia_semana: diasNomes[i], turno: "DRINK_DIA", id_receita: drink.id });
+  }
+
+  try {
+    const res = await fetch(GASTRO_API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "salvarNovaGradeSemanal", itens: itens })
+    });
+    const out = await res.json();
+    if (out.status === "success") {
+      await fetchGastronomia(false);
+      alert("Próxima semana (" + semRef + ") gerada e salva na planilha!");
+    } else {
+      alert("Erro ao salvar grade: " + (out.message || ""));
+    }
+  } catch (e) {
+    alert("Falha de comunicação ao gerar próxima semana.");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  loadGastroCache();
+  fetchGastronomia(false);
+
+  document.getElementById("btnSyncGastro").addEventListener("click", function() { fetchGastronomia(true); });
+  document.getElementById("btnPrintRotina").addEventListener("click", printRotinaShoppingList);
+  document.getElementById("btnNextWeek").addEventListener("click", createNextWeekGrade);
+  document.getElementById("btnPrintModalRecipe").addEventListener("click", function() {
+    if (gastroState.modalRecipeId) printSingleRecipe(gastroState.modalRecipeId);
+  });
+  document.getElementById("btnCloseModal").addEventListener("click", closePrepModal);
+  document.getElementById("prepModal").addEventListener("click", function(e) {
+    if (e.target === this) closePrepModal();
+  });
+
+  document.getElementById("gastroTabs").addEventListener("click", function(e) {
+    const btn = e.target.closest("[data-gastro-tab]");
+    if (btn) switchGastroTab(btn.dataset.gastroTab, btn);
+  });
+
+  document.getElementById("subFiltersBar").addEventListener("click", function(e) {
+    const pill = e.target.closest("[data-subfilter]");
+    if (!pill) return;
+    document.querySelectorAll("#subFiltersBar .pill").forEach(function(p) { p.classList.remove("active"); });
+    pill.classList.add("active");
+    gastroState.filter = pill.dataset.subfilter;
+    renderGastro();
+  });
+
+  document.body.addEventListener("click", function(e) {
+    const printBtn = e.target.closest("[data-print-recipe]");
+    if (printBtn) {
+      printSingleRecipe(printBtn.dataset.printRecipe);
+      return;
+    }
+    const openBtn = e.target.closest("[data-open-modal]");
+    if (openBtn) {
+      openPrepModal(openBtn.dataset.openModal);
+      return;
+    }
+    const rateBtn = e.target.closest("[data-rate]");
+    if (rateBtn) {
+      sendRating(rateBtn.dataset.rate, rateBtn.dataset.val);
+      return;
+    }
+    const chkBtn = e.target.closest("[data-check-date]");
+    if (chkBtn) {
+      sendMealDone(chkBtn.dataset.checkDate, chkBtn.dataset.checkTurno, chkBtn.dataset.checkId);
+    }
+  });
+});
+</script>
+</body>
+</html>
