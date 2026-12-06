@@ -77,6 +77,38 @@
   .supp-item.checked { border-color: var(--accent); background: var(--accent-soft); }
   svg.chart { width: 100%; height: 220px; background: #0f172a; border-radius: 8px; padding: 10px; }
   .sync-status { font-size: 0.82rem; padding: 10px 12px; border-radius: 8px; background: var(--card-alt); color: var(--muted); margin-top: 10px; word-break: break-word; }
+  /* Estilo Pasta de Menu (Folder Tab) para Gastronomia */
+  .folder-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-top: 3px solid #f43f5e;
+    border-radius: 6px 12px 8px 8px;
+    padding: 7px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .folder-link::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: -1px;
+    width: 34px;
+    height: 5px;
+    background: #f43f5e;
+    border-radius: 5px 5px 0 0;
+  }
+  .folder-link:active {
+    transform: translateY(1px);
+  }
 </style>
 </head>
 <body>
@@ -92,8 +124,16 @@
     <div class="controls">
       <input type="date" id="datePicker">
       <button id="modeToggle" type="button">Modo: Padrão (50g Gordura)</button>
-      <button id="syncBtn" class="btn-sync" type="button">🔄 Sincronizar</button>
-    </div>
+      <div style="display:flex;align-items:center;gap:10px;width:100%;">
+        <button id="syncBtn" class="btn-sync" type="button">🔄 Sincronizar</button>
+        <a href="gastronomia.html" class="folder-link" title="Abrir pasta Gastronomia">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Gastronomia</span>
+        </a>
+      </div>
+    </div>    
     <div class="tabs" id="tabsBar">
       <a class="tab" href="gastronomia.html" style="text-decoration:none;display:inline-flex;align-items:center;">🍷 Gastronomia</a>
     </div>
