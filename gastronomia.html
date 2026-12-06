@@ -35,6 +35,7 @@
   button { cursor: pointer; font-weight: 600; -webkit-tap-highlight-color: transparent; }
   button:disabled { opacity: 0.6; }
   .btn-primary { background: var(--accent); color: #06281e; border: none; }
+  .btn-secondary { background: var(--card-alt); color: var(--text); border: 1px solid var(--border); }
   .btn-sync { background: linear-gradient(135deg, #10b981, #0ea5e9); color: #041e17; border: none; font-weight: 700; }
   .sync-pill { font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; background: var(--card-alt); border: 1px solid var(--border); color: var(--muted); }
   .sync-pill.ok { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
@@ -47,6 +48,7 @@
   .pill.active { background: var(--info-soft); border-color: var(--info); color: var(--info); }
   .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
   .section-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .section h2 { font-size: 1.05rem; }
   .day-group { margin-bottom: 20px; }
   .day-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
@@ -78,6 +80,97 @@
   .modal-list { padding-left: 18px; margin-top: 6px; font-size: 0.9rem; }
   .modal-list li { margin-bottom: 6px; }
   .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 0.9rem; }
+
+  /* Área exclusiva para impressão limpa */
+  #printArea { display: none; }
+
+  @media print {
+    body {
+      background: #ffffff !important;
+      color: #111827 !important;
+      padding: 0 !important;
+    }
+    .container, .modal-backdrop {
+      display: none !important;
+    }
+    #printArea {
+      display: block !important;
+      background: #ffffff !important;
+      color: #111827 !important;
+      padding: 12px 16px;
+      font-size: 11pt;
+      line-height: 1.45;
+    }
+    .print-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .print-header h1 {
+      font-size: 16pt;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .print-meta {
+      font-size: 9.5pt;
+      color: #475569;
+    }
+    .print-macros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 10pt;
+    }
+    .print-sec-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #065f46;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin: 14px 0 8px 0;
+    }
+    .print-checklist {
+      list-style: none;
+      padding: 0;
+      columns: 2;
+      column-gap: 24px;
+    }
+    .print-checklist li {
+      break-inside: avoid;
+      padding: 4px 0;
+      border-bottom: 1px dotted #e2e8f0;
+      font-size: 10.5pt;
+    }
+    .print-box-check {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid #334155;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .print-list {
+      padding-left: 20px;
+    }
+    .print-list li {
+      margin-bottom: 5px;
+    }
+    .print-dishes-summary {
+      font-size: 9.5pt;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -107,7 +200,10 @@
   <div class="section" id="mainGastroSection">
     <div class="section-top">
       <h2 id="sectionHeading">Grade Semanal de Rotina (Seg–Sex)</h2>
-      <button id="btnNextWeek" class="btn-primary" type="button">+ Gerar Próxima Semana</button>
+      <div class="section-actions">
+        <button id="btnPrintRotina" class="btn-secondary" type="button">🖨️ Imprimir Lista de Compras</button>
+        <button id="btnNextWeek" class="btn-primary" type="button">+ Gerar Próxima Semana</button>
+      </div>
     </div>
     <div id="gastroContent">
       <div class="empty-state">Carregando receitas e drinks da planilha...</div>
@@ -122,7 +218,10 @@
         <div id="modalTag" class="tag-turno" style="display:inline-block;margin-bottom:6px;">RECEITA</div>
         <h2 id="modalTitle">Título</h2>
       </div>
-      <button id="btnCloseModal" type="button">✕</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button id="btnPrintModalRecipe" class="btn-secondary" type="button" style="padding:6px 10px;font-size:0.82rem;">🖨️ Imprimir</button>
+        <button id="btnCloseModal" type="button">✕</button>
+      </div>
     </div>
     <div id="modalMacros" class="macros-box"></div>
     <div class="modal-sec">Ingredientes</div>
@@ -132,6 +231,9 @@
   </div>
 </div>
 
+<!-- Container oculto na tela e visível apenas na impressão -->
+<div id="printArea"></div>
+
 <script>
 const GASTRO_API_URL = "https://script.google.com/macros/s/AKfycbw9CvItjtBhGW6owCsgAUltCmtaScBn_a9xlpmf2KPdsMckdtmQ7bWfrSjSF8cYf3zrPg/exec";
 const GASTRO_CACHE_KEY = "saude90kg_gastronomia_cache_v1";
@@ -139,7 +241,8 @@ const GASTRO_CACHE_KEY = "saude90kg_gastronomia_cache_v1";
 let gastroState = {
   tab: "rotina",
   filter: "ALL",
-  payload: null
+  payload: null,
+  modalRecipeId: null
 };
 
 function setGastroStatus(msg, cls) {
@@ -221,15 +324,18 @@ function switchGastroTab(tabName, btnEl) {
 
   const subBar = document.getElementById("subFiltersBar");
   const nextWeekBtn = document.getElementById("btnNextWeek");
+  const printRotinaBtn = document.getElementById("btnPrintRotina");
 
   if (tabName === "rotina") {
     gastroState.filter = "ALL";
     subBar.style.display = "none";
     nextWeekBtn.style.display = "inline-flex";
+    printRotinaBtn.style.display = "inline-flex";
     document.getElementById("sectionHeading").textContent = "Grade Semanal de Rotina (Seg–Sex)";
   } else if (tabName === "eventos") {
     gastroState.filter = "ALL";
     nextWeekBtn.style.display = "none";
+    printRotinaBtn.style.display = "none";
     subBar.style.display = "flex";
     document.getElementById("sectionHeading").textContent = "Top 10 Receitas para Eventos";
     subBar.innerHTML = [
@@ -244,6 +350,7 @@ function switchGastroTab(tabName, btnEl) {
   } else {
     gastroState.filter = "ZERO";
     nextWeekBtn.style.display = "none";
+    printRotinaBtn.style.display = "none";
     subBar.style.display = "flex";
     document.getElementById("sectionHeading").textContent = "Drinks & Mixologia";
     subBar.innerHTML = [
@@ -363,6 +470,10 @@ function renderCatalogCards(container, list, badgeKind) {
       ? "#" + (r.rank_categoria || idx + 1) + " • " + String(r.categoria || "EVENTO").replace(/_/g, " ")
       : (badgeKind === "zero" ? "ZERO ÁLCOOL" : "ALCOÓLICO");
 
+    const printRecipeBtn = badgeKind === "evento"
+      ? '<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.8rem;" data-print-recipe="' + r.id + '">🖨️ Imprimir</button>'
+      : '';
+
     return '<div class="item-card">' +
       '<div>' +
         '<div class="item-badges">' +
@@ -383,10 +494,169 @@ function renderCatalogCards(container, list, badgeKind) {
           '<button type="button" class="rate-btn ' + (av === "MAIS_OU_MENOS" ? "active-medio" : "") + '" data-rate="' + r.id + '" data-val="MAIS_OU_MENOS">😐</button>' +
           '<button type="button" class="rate-btn ' + (av === "NAO_GOSTEI" ? "active-nao" : "") + '" data-rate="' + r.id + '" data-val="NAO_GOSTEI">👎</button>' +
         '</div>' +
-        '<button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.8rem;" data-open-modal="' + r.id + '">Preparo</button>' +
+        '<div style="display:flex;gap:6px;">' +
+          printRecipeBtn +
+          '<button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.8rem;" data-open-modal="' + r.id + '">Preparo</button>' +
+        '</div>' +
       '</div>' +
     '</div>';
   }).join("") + '</div>';
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function parseIngredientLine(raw) {
+  const clean = String(raw || "").trim();
+  // Tenta extrair quantidade + unidade no início (ex: "200g de patinho", "2 colheres de azeite", "1/2 limão")
+  const match = clean.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|unid(?:ade)?s?|fatias?|col(?:heres?)?(?:\s+de\s+(?:sopa|chá))?|xíc(?:aras?)?|dentes?|ramos?|folhas?|lata?s?|potes?|scoops?)?\s*(?:de\s+)?(.+)$/i);
+  if (match) {
+    const qty = parseFloat(match[1].replace(",", "."));
+    const unitRaw = (match[2] || "un").toLowerCase().trim();
+    const itemName = match[3].trim();
+    return {
+      key: itemName.toLowerCase() + "|" + unitRaw,
+      name: itemName,
+      unit: unitRaw,
+      qty: isNaN(qty) ? null : qty,
+      raw: clean
+    };
+  }
+  return {
+    key: clean.toLowerCase() + "|raw",
+    name: clean,
+    unit: "",
+    qty: null,
+    raw: clean
+  };
+}
+
+function consolidateWeeklyIngredients(grade) {
+  const map = {};
+  const dishesSet = new Set();
+
+  (grade || []).forEach(function(slot) {
+    const r = slot.detalhes;
+    if (!r) return;
+    dishesSet.add(r.titulo);
+    (r.ingredientes || []).forEach(function(ing) {
+      const parsed = parseIngredientLine(ing);
+      if (!map[parsed.key]) {
+        map[parsed.key] = {
+          name: parsed.name,
+          unit: parsed.unit,
+          totalQty: parsed.qty,
+          count: 1,
+          samples: [parsed.raw]
+        };
+      } else {
+        map[parsed.key].count += 1;
+        if (parsed.qty !== null && map[parsed.key].totalQty !== null) {
+          map[parsed.key].totalQty = Number((map[parsed.key].totalQty + parsed.qty).toFixed(2));
+        } else {
+          map[parsed.key].totalQty = null;
+          if (map[parsed.key].samples.indexOf(parsed.raw) === -1) {
+            map[parsed.key].samples.push(parsed.raw);
+          }
+        }
+      }
+    });
+  });
+
+  const consolidated = Object.values(map).map(function(entry) {
+    if (entry.totalQty !== null) {
+      const qtyFmt = String(entry.totalQty).replace(".", ",");
+      const unitDisp = entry.unit === "un" ? (entry.totalQty > 1 ? "unids." : "unid.") : entry.unit;
+      return qtyFmt + " " + unitDisp + " de " + entry.name;
+    }
+    if (entry.count > 1 && entry.samples.length === 1) {
+      return entry.samples[0] + " (" + entry.count + "x na semana)";
+    }
+    return entry.samples.join(" + ");
+  });
+
+  consolidated.sort(function(a, b) {
+    return a.localeCompare(b, "pt-BR", { sensitivity: "base" });
+  });
+
+  return {
+    ingredients: consolidated,
+    dishes: Array.from(dishesSet)
+  };
+}
+
+function printRotinaShoppingList() {
+  const p = gastroState.payload;
+  const grade = (p && p.gradeSemana) || [];
+  if (!grade.length) {
+    alert("Nenhuma receita carregada na grade semanal para gerar a lista de compras.");
+    return;
+  }
+
+  const result = consolidateWeeklyIngredients(grade);
+  const semanaRef = (p && p.semana_ref) ? p.semana_ref : "Atual";
+  const hojeFmt = new Date().toLocaleDateString("pt-BR");
+
+  const dishesHtml = result.dishes.map(function(d) {
+    return "<span>• " + escapeHtml(d) + "</span>";
+  }).join(" &nbsp; ");
+
+  const listHtml = result.ingredients.map(function(item) {
+    return '<li><span class="print-box-check"></span>' + escapeHtml(item) + '</li>';
+  }).join("");
+
+  const printArea = document.getElementById("printArea");
+  printArea.innerHTML =
+    '<div class="print-header">' +
+      '<h1>🛒 Lista de Compras Consolidada — Rotina Semanal</h1>' +
+      '<div class="print-meta">Projeto Saúde & Emagrecimento 90kg • Semana: <strong>' + escapeHtml(semanaRef) + '</strong> • Gerado em ' + escapeHtml(hojeFmt) + '</div>' +
+    '</div>' +
+    '<div class="print-dishes-summary"><strong>Cardápio contemplado (' + result.dishes.length + ' preparos):</strong><br>' + dishesHtml + '</div>' +
+    '<div class="print-sec-title">Ingredientes Consolidados (' + result.ingredients.length + ' itens)</div>' +
+    '<ul class="print-checklist">' + listHtml + '</ul>';
+
+  window.print();
+}
+
+function printSingleRecipe(id) {
+  const cat = (gastroState.payload && gastroState.payload.catalogoCompleto) || [];
+  const item = cat.find(function(r) { return String(r.id) === String(id); });
+  if (!item) {
+    alert("Receita não encontrada para impressão.");
+    return;
+  }
+
+  const catLabel = String(item.categoria || "RECEITA").replace(/_/g, " ");
+  const ingHtml = (item.ingredientes || []).map(function(x) {
+    return '<li><span class="print-box-check"></span>' + escapeHtml(x) + '</li>';
+  }).join("");
+  const prepHtml = (item.preparo || []).map(function(x) {
+    return '<li>' + escapeHtml(x) + '</li>';
+  }).join("");
+
+  const printArea = document.getElementById("printArea");
+  printArea.innerHTML =
+    '<div class="print-header">' +
+      '<h1>👨‍🍳 ' + escapeHtml(item.titulo) + '</h1>' +
+      '<div class="print-meta">Projeto Saúde 90kg • Categoria: <strong>' + escapeHtml(catLabel) + '</strong> • Tempo de preparo: <strong>' + (item.tempo_preparo_min || 15) + ' min</strong></div>' +
+    '</div>' +
+    '<div class="print-macros">' +
+      '<span><strong>Calorias:</strong> ' + item.calorias + ' kcal</span>' +
+      '<span><strong>Proteínas:</strong> ' + item.proteinas_g + ' g</span>' +
+      '<span><strong>Carboidratos:</strong> ' + item.carboidratos_g + ' g</span>' +
+      '<span><strong>Gorduras:</strong> ' + item.gorduras_g + ' g</span>' +
+    '</div>' +
+    '<div class="print-sec-title">Ingredientes</div>' +
+    '<ul class="print-checklist">' + ingHtml + '</ul>' +
+    '<div class="print-sec-title">Modo de Preparo</div>' +
+    '<ol class="print-list">' + prepHtml + '</ol>';
+
+  window.print();
 }
 
 function openPrepModal(id) {
@@ -394,6 +664,7 @@ function openPrepModal(id) {
   const item = cat.find(function(r) { return String(r.id) === String(id); });
   if (!item) return;
 
+  gastroState.modalRecipeId = item.id;
   document.getElementById("modalTag").textContent = String(item.categoria || "RECEITA").replace(/_/g, " ") + " • " + (item.tempo_preparo_min || 10) + " MIN";
   document.getElementById("modalTitle").textContent = item.titulo;
   document.getElementById("modalMacros").innerHTML =
@@ -524,7 +795,11 @@ document.addEventListener("DOMContentLoaded", function() {
   fetchGastronomia(false);
 
   document.getElementById("btnSyncGastro").addEventListener("click", function() { fetchGastronomia(true); });
+  document.getElementById("btnPrintRotina").addEventListener("click", printRotinaShoppingList);
   document.getElementById("btnNextWeek").addEventListener("click", createNextWeekGrade);
+  document.getElementById("btnPrintModalRecipe").addEventListener("click", function() {
+    if (gastroState.modalRecipeId) printSingleRecipe(gastroState.modalRecipeId);
+  });
   document.getElementById("btnCloseModal").addEventListener("click", closePrepModal);
   document.getElementById("prepModal").addEventListener("click", function(e) {
     if (e.target === this) closePrepModal();
@@ -545,6 +820,11 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 
   document.body.addEventListener("click", function(e) {
+    const printBtn = e.target.closest("[data-print-recipe]");
+    if (printBtn) {
+      printSingleRecipe(printBtn.dataset.printRecipe);
+      return;
+    }
     const openBtn = e.target.closest("[data-open-modal]");
     if (openBtn) {
       openPrepModal(openBtn.dataset.openModal);
