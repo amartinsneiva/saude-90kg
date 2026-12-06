@@ -3,209 +3,304 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Acompanhamento Médico e Exames — Saúde 90kg</title>
+  <title>Acompanhamento Médico & Exames — Projeto Saúde 90kg</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #0f4c81;
-      --primary-hover: #0b3961;
-      --success-bg: #dcfce7;
-      --success-text: #166534;
-      --warn-bg: #fef9c3;
-      --warn-text: #854d0e;
-      --alert-bg: #fee2e2;
-      --alert-text: #991b1b;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.15);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
+      padding: 16px;
       line-height: 1.5;
-      padding: 20px;
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
     header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 24px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    header h1 {
-      font-size: 1.35rem;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-
-    header p {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .sync-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    input[type="url"], select, input[type="text"] {
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    input[type="url"] {
-      min-width: 320px;
-    }
-
-    button {
-      padding: 9px 14px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-      transition: background 0.15s ease;
-    }
-
-    button:hover { background: var(--primary-hover); }
-    button.secondary {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button.secondary:hover { background: #e2e8f0; }
-
-    .status-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      margin-bottom: 18px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 6px;
-      background: #94a3b8;
-    }
-    .dot.ok { background: #16a34a; }
-    .dot.err { background: #dc2626; }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .card .label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .card .value {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .card .sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .panel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .panel.active { display: block; }
-
-    .panel-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-goal {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input, button, a.btn-link {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button, a.btn-link {
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    button:hover, a.btn-link:hover {
+      background: var(--card-alt);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06281e;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      background: var(--accent);
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warn);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot.ok { background: var(--accent); }
+    .dot.err { background: var(--danger); }
+    .dot.info { background: var(--info); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .bar {
+      height: 6px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s;
+    }
+
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.danger { background: var(--danger); }
+    .bar-fill.info { background: var(--info); }
+
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      border-left: 4px solid;
+    }
+
+    .alert.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .alert.danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .alert.ok {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #a7f3d0;
+    }
+
+    .alert.info {
+      background: var(--info-soft);
+      border-color: var(--info);
+      color: #bae6fd;
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .panel-header h2 {
-      font-size: 1.1rem;
+    .section h2 {
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
     .table-wrap {
@@ -215,43 +310,69 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
 
     th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
       text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
 
     th {
-      background: var(--surface-alt);
+      color: var(--muted);
       font-weight: 600;
-      color: var(--text);
+      font-size: 0.78rem;
+      text-transform: uppercase;
       white-space: nowrap;
     }
 
-    tr:hover td { background: #f8fafc; }
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      background: var(--warn-bg);
-      color: var(--warn-text);
+      background: var(--warn-soft);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
     }
 
-    .badge.ok { background: var(--success-bg); color: var(--success-text); }
-    .badge.alert { background: var(--alert-bg); color: var(--alert-text); }
+    .badge.ok {
+      background: var(--accent-soft);
+      color: #a7f3d0;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .badge.alert {
+      background: var(--danger-soft);
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .badge.info {
+      background: var(--info-soft);
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
 
     .empty {
       padding: 24px;
       text-align: center;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 1.2rem; }
+      .kpi-val { font-size: 1.25rem; }
+      body { padding: 12px; }
     }
   </style>
 </head>
@@ -259,343 +380,494 @@
   <div class="container">
     <header>
       <div>
-        <h1>Acompanhamento Médico e Exames — Saúde 90kg</h1>
-        <p>Sincronização automática via Google Apps Script com a planilha médica</p>
+        <h1>
+          🩺 Acompanhamento Médico & Exames
+          <span class="badge-goal" id="headerGoalBadge">Meta: 90,0 kg (Atual: 107,0 kg)</span>
+        </h1>
+        <div class="subtitle">Prontuário Clínico, Exames Periódicos, Laboratoriais e Consultas — Projeto Saúde 90kg</div>
       </div>
-      <div class="sync-controls">
-        <a class="tab" href="index.html">← Voltar ao Painel</a>
-        <input id="webappUrl" type="url" placeholder="Coloque aqui URL (exec)" />
-        <select id="autoSyncInterval" title="Intervalo de sincronização automática">
-          <option value="0">Auto-sync: Desligado</option>
-          <option value="60000">A cada 1 min</option>
-          <option value="300000" selected>A cada 5 min</option>
-          <option value="900000">A cada 15 min</option>
-        </select>
-        <button id="btnSync">Sincronizar agora</button>
-        <button id="btnSaveUrl" class="secondary">Salvar URL</button>
+      <div class="controls">
+        <a class="btn-link" href="index.html">← Voltar ao Painel</a>
+        <button class="btn-primary" id="btnReload" onclick="loadMedicalData(true)">Recarregar Planilha</button>
       </div>
     </header>
 
-    <div class="status-bar">
-      <div>
-        <span id="statusDot" class="dot"></span>
-        <span id="statusText">Aguardando URL do Web App do Google Apps Script...</span>
+    <div class="status-strip">
+      <div class="status-left">
+        <span id="statusDot" class="dot info"></span>
+        <span id="statusText">Carregando dados da planilha na abertura...</span>
       </div>
-      <div id="lastSyncText">Última sincronização: —</div>
+      <div id="lastSyncText">Leitura automática ao abrir • —</div>
     </div>
 
-    <section class="cards" id="summaryCards">
-      <div class="card">
-        <div class="label">Peso Atual / Meta</div>
-        <div class="value" id="cardPeso">107 kg → 90 kg</div>
-        <div class="sub" id="cardMetaInterm">Meta intermediária: Perder 10 kg</div>
+    <div id="alertsBox" class="alerts"></div>
+
+    <section class="grid-kpi">
+      <div class="kpi">
+        <div class="kpi-title">Peso Atual / Meta</div>
+        <div class="kpi-val" id="kpiWeight">107 kg → 90 kg</div>
+        <div class="kpi-sub" id="kpiWeightSub">Meta intermediária: Perder 10 kg</div>
+        <div class="bar"><div class="bar-fill info" id="barWeight" style="width: 0%;"></div></div>
       </div>
-      <div class="card">
-        <div class="label">Exames Laboratoriais</div>
-        <div class="value" id="cardExamesLab">0</div>
-        <div class="sub">Registros na aba Exames_Laboratoriais</div>
+
+      <div class="kpi">
+        <div class="kpi-title">Exames Periódicos</div>
+        <div class="kpi-val" id="kpiPeriodicos">0</div>
+        <div class="kpi-sub" id="kpiPeriodicosSub">Aguardando leitura da planilha</div>
+        <div class="bar"><div class="bar-fill warn" id="barPeriodicos" style="width: 0%;"></div></div>
       </div>
-      <div class="card">
-        <div class="label">Consultas Médicas</div>
-        <div class="value" id="cardConsultas">0</div>
-        <div class="sub">Registros na aba Consultas_Medicas</div>
+
+      <div class="kpi">
+        <div class="kpi-title">Exames Laboratoriais</div>
+        <div class="kpi-val" id="kpiLab">0</div>
+        <div class="kpi-sub" id="kpiLabSub">0 alterados / 0 normais</div>
+        <div class="bar"><div class="bar-fill" id="barLab" style="width: 0%;"></div></div>
       </div>
-      <div class="card">
-        <div class="label">Exames Periódicos</div>
-        <div class="value" id="cardPeriodicos">0</div>
-        <div class="sub" id="cardPeriodicosSub">Aguardando sincronização</div>
+
+      <div class="kpi">
+        <div class="kpi-title">Consultas Médicas</div>
+        <div class="kpi-val" id="kpiConsultas">0</div>
+        <div class="kpi-sub" id="kpiConsultasSub">Aguardando leitura da planilha</div>
+        <div class="bar"><div class="bar-fill info" id="barConsultas" style="width: 0%;"></div></div>
       </div>
     </section>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="perfil">Perfil Clínico</button>
-      <button class="tab-btn" data-tab="periodicos">Exames Periódicos</button>
-      <button class="tab-btn" data-tab="laboratoriais">Exames Laboratoriais</button>
-      <button class="tab-btn" data-tab="consultas">Consultas Médicas</button>
+      <button class="tab active" data-tab="resumo" onclick="switchTab('resumo', this)">📌 Resumo & Ações Clínicas</button>
+      <button class="tab" data-tab="perfil" onclick="switchTab('perfil', this)">🧬 Perfil Clínico</button>
+      <button class="tab" data-tab="periodicos" onclick="switchTab('periodicos', this)">📅 Exames Periódicos</button>
+      <button class="tab" data-tab="laboratoriais" onclick="switchTab('laboratoriais', this)">🧪 Exames Laboratoriais</button>
+      <button class="tab" data-tab="consultas" onclick="switchTab('consultas', this)">👨‍⚕️ Consultas Médicas</button>
     </div>
 
-    <section id="panel-perfil" class="panel active">
-      <div class="panel-header">
-        <h2>Perfil Clínico (<code>Perfil_Clinico</code>)</h2>
-        <input type="text" id="filterPerfil" placeholder="Filtrar parâmetro ou observação..." />
+    <section id="panel-resumo" class="panel active">
+      <div class="section">
+        <div class="section-header">
+          <h2>⚡ Pendências de Agendamento & Pontos de Atenção</h2>
+        </div>
+        <div class="table-wrap" id="tableResumoPendencias"></div>
       </div>
-      <div class="table-wrap" id="tablePerfil"></div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2>📋 Ficha Clínica Essencial</h2>
+        </div>
+        <div class="table-wrap" id="tableResumoFicha"></div>
+      </div>
+    </section>
+
+    <section id="panel-perfil" class="panel">
+      <div class="section">
+        <div class="section-header">
+          <h2>🧬 Perfil Clínico (<code>Perfil_Clinico</code>)</h2>
+          <div class="filter-row">
+            <input type="text" id="filterPerfil" placeholder="Filtrar parâmetro ou observação..." oninput="renderAll()" />
+          </div>
+        </div>
+        <div class="table-wrap" id="tablePerfil"></div>
+      </div>
     </section>
 
     <section id="panel-periodicos" class="panel">
-      <div class="panel-header">
-        <h2>Exames Periódicos (<code>Exames_Periodicos</code>)</h2>
-        <input type="text" id="filterPeriodicos" placeholder="Filtrar exame ou status..." />
+      <div class="section">
+        <div class="section-header">
+          <h2>📅 Exames Periódicos (<code>Exames_Periodicos</code>)</h2>
+          <div class="filter-row">
+            <select id="statusPeriodicos" onchange="renderAll()">
+              <option value="">Todos os status</option>
+              <option value="agendar">A Agendar</option>
+              <option value="realizado">Realizado / Em dia</option>
+              <option value="atras">Atrasado / Vencido</option>
+            </select>
+            <input type="text" id="filterPeriodicos" placeholder="Filtrar exame, frequência ou observação..." oninput="renderAll()" />
+          </div>
+        </div>
+        <div class="table-wrap" id="tablePeriodicos"></div>
       </div>
-      <div class="table-wrap" id="tablePeriodicos"></div>
     </section>
 
     <section id="panel-laboratoriais" class="panel">
-      <div class="panel-header">
-        <h2>Exames Laboratoriais (<code>Exames_Laboratoriais</code>)</h2>
-        <input type="text" id="filterLab" placeholder="Filtrar biomarcador, categoria ou status..." />
+      <div class="section">
+        <div class="section-header">
+          <h2>🧪 Exames Laboratoriais (<code>Exames_Laboratoriais</code>)</h2>
+          <div class="filter-row">
+            <select id="statusLab" onchange="renderAll()">
+              <option value="">Todos os status</option>
+              <option value="normal">Normal</option>
+              <option value="alto">Alto / Alterado</option>
+              <option value="baixo">Baixo</option>
+            </select>
+            <input type="text" id="filterLab" placeholder="Filtrar biomarcador, categoria ou laboratório..." oninput="renderAll()" />
+          </div>
+        </div>
+        <div class="table-wrap" id="tableLab"></div>
       </div>
-      <div class="table-wrap" id="tableLab"></div>
     </section>
 
     <section id="panel-consultas" class="panel">
-      <div class="panel-header">
-        <h2>Consultas Médicas (<code>Consultas_Medicas</code>)</h2>
-        <input type="text" id="filterConsultas" placeholder="Filtrar especialidade, médico ou status..." />
+      <div class="section">
+        <div class="section-header">
+          <h2>👨‍⚕️ Consultas Médicas (<code>Consultas_Medicas</code>)</h2>
+          <div class="filter-row">
+            <input type="text" id="filterConsultas" placeholder="Filtrar especialidade, médico, conduta ou status..." oninput="renderAll()" />
+          </div>
+        </div>
+        <div class="table-wrap" id="tableConsultas"></div>
       </div>
-      <div class="table-wrap" id="tableConsultas"></div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = 'saude90kg_med_webapp_url';
-    let autoTimer = null;
-    let currentData = {
-      perfilClinico: [],
-      examesPeriodicos: [],
+    // URL fixa do Web App (/exec) do Google Apps Script
+    // Substitua pela URL /exec publicada do seu projeto caso ainda não esteja definida.
+    const MED_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz_SAUDE90KG_MED_EXEC/exec";
+
+    const FALLBACK_DATA = {
+      spreadsheetTitle: "Acompanhamento Médico e Exames - Saúde 90kg",
+      perfilClinico: [
+        { parametro: "Idade", valor: "53 anos", observacoes: "Anos completos" },
+        { parametro: "Altura", valor: "", observacoes: "A informar (ex: 1,75 m)" },
+        { parametro: "Peso Inicial / Atual", valor: "107 kg", observacoes: "Ponto de partida" },
+        { parametro: "Meta Intermediaria", valor: "Perder 10 kg", observacoes: "Meta para os primeiros 3 meses" },
+        { parametro: "Meta Final", valor: "90 kg", observacoes: "Alvo do programa Saude 90kg" },
+        { parametro: "Historico Ortopedico", valor: "Coluna fraturada e joelho operado", observacoes: "Sem sequela; cuidado com postura e movimentos de impacto" },
+        { parametro: "Medicacao Continua", valor: "Controle de colesterol", observacoes: "Uso continuo (nome e dose a informar)" },
+        { parametro: "Medicamento Colesterol (Nome/Dose)", valor: "", observacoes: "A informar" },
+        { parametro: "Alergias Medicamentosas", valor: "", observacoes: "A informar" },
+        { parametro: "Tipo Sanguineo", valor: "", observacoes: "A informar" }
+      ],
+      examesPeriodicos: [
+        {
+          Especialidade_Exame: "Lipidograma + Glicemia/HbA1c + TGO/TGP/CPK",
+          Frequencia_Sugerida: "Trimestral",
+          Ultima_Realizacao: "",
+          Proxima_Data_Prevista: "",
+          Status: "A Agendar",
+          Observacoes_Clinicas: "Monitoramento metabolico, controle de colesterol (estatina), glicemia e enzimas hepaticas/musculares."
+        },
+        {
+          Especialidade_Exame: "Avaliacao Cardiologica (ECG / Teste Ergometrico)",
+          Frequencia_Sugerida: "Semestral / Anual",
+          Ultima_Realizacao: "",
+          Proxima_Data_Prevista: "",
+          Status: "A Agendar",
+          Observacoes_Clinicas: "Aptidao cardiovascular para progressao de exercicios e perda de peso segura."
+        },
+        {
+          Especialidade_Exame: "Painel Hormonal e Vitaminas (D, B12, Ferritina)",
+          Frequencia_Sugerida: "Trimestral",
+          Ultima_Realizacao: "",
+          Proxima_Data_Prevista: "",
+          Status: "A Agendar",
+          Observacoes_Clinicas: "Suporte a perda de peso, disposicao e reposicao de micronutrientes."
+        },
+        {
+          Especialidade_Exame: "Avaliacao Ortopedica / Funcional (Coluna e Joelho)",
+          Frequencia_Sugerida: "Semestral",
+          Ultima_Realizacao: "",
+          Proxima_Data_Prevista: "",
+          Status: "A Agendar",
+          Observacoes_Clinicas: "Historico de fratura na coluna e cirurgia no joelho (sem sequela): fortalecimento e prevencao de sobrecarga."
+        },
+        {
+          Especialidade_Exame: "Check-up Masculino (PSA Total/Livre + USG Abdomen)",
+          Frequencia_Sugerida: "Anual",
+          Ultima_Realizacao: "",
+          Proxima_Data_Prevista: "",
+          Status: "A Agendar",
+          Observacoes_Clinicas: "Rastreio preventivo aos 53 anos e avaliacao abdominal completa (esteatose hepatica, rins e prostata)."
+        }
+      ],
       examesLaboratoriais: [],
       consultasMedicas: []
     };
 
-    const urlInput = document.getElementById('webappUrl');
-    const intervalSelect = document.getElementById('autoSyncInterval');
-    const btnSync = document.getElementById('btnSync');
-    const btnSaveUrl = document.getElementById('btnSaveUrl');
+    let currentData = JSON.parse(JSON.stringify(FALLBACK_DATA));
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function setStatus(type, message) {
-      const dot = document.getElementById('statusDot');
-      const text = document.getElementById('statusText');
-      dot.className = 'dot ' + (type || '');
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      dot.className = "dot " + (type || "");
       text.textContent = message;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const panel = document.getElementById("panel-" + id);
+      if (panel) panel.classList.add("active");
     }
 
     function renderBadge(status) {
-      const s = String(status || '').toLowerCase();
-      let cls = 'badge';
-      if (s.includes('normal') || s.includes('realizado') || s.includes('conclu') || s.includes('em dia')) {
-        cls += ' ok';
-      } else if (s.includes('alter') || s.includes('alto') || s.includes('atras') || s.includes('urg')) {
-        cls += ' alert';
+      const raw = String(status || "").trim();
+      const s = raw.toLowerCase();
+      if (!raw) return '<span class="badge info">Pendente</span>';
+      if (s.includes("normal") || s.includes("realizado") || s.includes("conclu") || s.includes("em dia")) {
+        return `<span class="badge ok">${escapeHtml(raw)}</span>`;
       }
-      return `<span class="${cls}">${escapeHtml(status || '—')}</span>`;
+      if (s.includes("alter") || s.includes("alto") || s.includes("baixo") || s.includes("atras") || s.includes("venc") || s.includes("urg")) {
+        return `<span class="badge alert">${escapeHtml(raw)}</span>`;
+      }
+      return `<span class="badge">${escapeHtml(raw)}</span>`;
     }
 
-    function renderTable(containerId, headers, rowsMapper) {
+    function renderTable(containerId, headers, rows) {
       const el = document.getElementById(containerId);
-      if (!rowsMapper.length) {
-        el.innerHTML = '<div class="empty">Nenhum registro encontrado para o filtro atual.</div>';
+      if (!rows.length) {
+        el.innerHTML = '<div class="empty">Nenhum registro encontrado para o critério selecionado.</div>';
         return;
       }
-      const thHtml = headers.map(h => `<th>${escapeHtml(h)}</th>`).join('');
-      const trHtml = rowsMapper
-        .map(cells => `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`)
-        .join('');
+      const thHtml = headers.map(h => `<th>${escapeHtml(h)}</th>`).join("");
+      const trHtml = rows.map(cells => `<tr>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
       el.innerHTML = `<table><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table>`;
     }
 
-    function updateCards(data) {
+    function parseWeightKg(val) {
+      const m = String(val || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/);
+      return m ? parseFloat(m[1]) : null;
+    }
+
+    function updateKpisAndAlerts(data) {
       const perfil = data.perfilClinico || [];
-      const findParam = (name) => {
-        const item = perfil.find(r => String(r.parametro).toLowerCase().includes(name.toLowerCase()));
-        return item ? item.valor : '';
-      };
-
-      const pesoAtual = findParam('Peso') || '107 kg';
-      const metaFinal = findParam('Meta Final') || '90 kg';
-      const metaInterm = findParam('Meta Intermediaria') || 'Perder 10 kg';
-
-      document.getElementById('cardPeso').textContent = `${pesoAtual} → ${metaFinal}`;
-      document.getElementById('cardMetaInterm').textContent = `Meta intermediária: ${metaInterm}`;
-
+      const periodicos = data.examesPeriodicos || [];
       const lab = data.examesLaboratoriais || [];
       const consultas = data.consultasMedicas || [];
-      const periodicos = data.examesPeriodicos || [];
-      const aAgendar = periodicos.filter(p => String(p.Status || '').toLowerCase().includes('agendar')).length;
 
-      document.getElementById('cardExamesLab').textContent = lab.length;
-      document.getElementById('cardConsultas').textContent = consultas.length;
-      document.getElementById('cardPeriodicos').textContent = periodicos.length;
-      document.getElementById('cardPeriodicosSub').textContent =
-        periodicos.length ? `${aAgendar} a agendar` : 'Nenhum exame periódico cadastrado';
+      const findPerfil = (key) => {
+        const found = perfil.find(r => String(r.parametro || "").toLowerCase().includes(key.toLowerCase()));
+        return found ? String(found.valor || "").trim() : "";
+      };
+
+      const pesoAtualStr = findPerfil("Peso") || "107 kg";
+      const metaIntermStr = findPerfil("Meta Intermediaria") || "Perder 10 kg";
+      const metaFinalStr = findPerfil("Meta Final") || "90 kg";
+
+      const pesoAtualNum = parseWeightKg(pesoAtualStr) ?? 107;
+      const metaFinalNum = parseWeightKg(metaFinalStr) ?? 90;
+      const totalPerder = Math.max(0.1, 107 - metaFinalNum);
+      const jaPerdido = Math.max(0, 107 - pesoAtualNum);
+      const pctPeso = Math.min(100, Math.max(0, (jaPerdido / totalPerder) * 100));
+
+      document.getElementById("headerGoalBadge").textContent = `Meta: ${metaFinalStr} (Atual: ${pesoAtualStr})`;
+      document.getElementById("kpiWeight").textContent = `${pesoAtualStr} → ${metaFinalStr}`;
+      document.getElementById("kpiWeightSub").textContent = `Meta intermediária: ${metaIntermStr}`;
+      document.getElementById("barWeight").style.width = `${pctPeso.toFixed(1)}%`;
+
+      const aAgendar = periodicos.filter(p => String(p.Status || "").toLowerCase().includes("agendar")).length;
+      const emDiaPer = Math.max(0, periodicos.length - aAgendar);
+      const pctPer = periodicos.length ? (emDiaPer / periodicos.length) * 100 : 0;
+      document.getElementById("kpiPeriodicos").textContent = String(periodicos.length);
+      document.getElementById("kpiPeriodicosSub").textContent = `${aAgendar} a agendar • ${emDiaPer} em dia`;
+      document.getElementById("barPeriodicos").style.width = `${pctPer.toFixed(1)}%`;
+
+      const labAlterados = lab.filter(l => {
+        const st = String(l.Status || "").toLowerCase();
+        return st.includes("alto") || st.includes("baixo") || st.includes("alter");
+      }).length;
+      const labNormais = lab.filter(l => String(l.Status || "").toLowerCase().includes("normal")).length;
+      const pctLab = lab.length ? (labNormais / lab.length) * 100 : 0;
+      document.getElementById("kpiLab").textContent = String(lab.length);
+      document.getElementById("kpiLabSub").textContent = lab.length
+        ? `${labAlterados} alterados • ${labNormais} normais`
+        : "Nenhum exame laboratorial lançado";
+      document.getElementById("barLab").style.width = `${pctLab.toFixed(1)}%`;
+
+      document.getElementById("kpiConsultas").textContent = String(consultas.length);
+      document.getElementById("kpiConsultasSub").textContent = consultas.length
+        ? `${consultas.length} consulta(s) registrada(s)`
+        : "Nenhuma consulta registrada";
+      document.getElementById("barConsultas").style.width = consultas.length ? "100%" : "0%";
+
+      const alerts = [];
+      if (aAgendar > 0) {
+        alerts.push({
+          type: "warn",
+          msg: `📅 Existem ${aAgendar} exame(s) periódico(s) com status "A Agendar" (check-up metabólico, cardiológico, hormonal/vitaminas, ortopédico e masculino aos 53 anos).`
+        });
+      }
+      if (labAlterados > 0) {
+        alerts.push({
+          type: "danger",
+          msg: `🧪 ${labAlterados} biomarcador(es) laboratorial(is) fora da faixa de referência.`
+        });
+      }
+      const pendentesFicha = perfil.filter(p => !String(p.valor || "").trim() || String(p.observacoes || "").toLowerCase().includes("a informar"));
+      if (pendentesFicha.length > 0) {
+        alerts.push({
+          type: "info",
+          msg: `🧬 Ficha clínica com ${pendentesFicha.length} campo(s) pendente(s) de preenchimento na planilha (ex.: Altura, Medicamento de Colesterol, Alergias e Tipo Sanguíneo).`
+        });
+      }
+      if (!alerts.length) {
+        alerts.push({
+          type: "ok",
+          msg: "✅ Prontuário clínico sincronizado sem pendências críticas."
+        });
+      }
+
+      document.getElementById("alertsBox").innerHTML = alerts
+        .map(a => `<div class="alert ${a.type}">${a.msg}</div>`)
+        .join("");
     }
 
     function renderAll() {
-      const qPerfil = document.getElementById('filterPerfil').value.trim().toLowerCase();
-      const perfilRows = (currentData.perfilClinico || [])
+      const data = currentData || FALLBACK_DATA;
+      updateKpisAndAlerts(data);
+
+      const pendencias = (data.examesPeriodicos || []).map(p => [
+        `<strong>${escapeHtml(p.Especialidade_Exame || "—")}</strong>`,
+        escapeHtml(p.Frequencia_Sugerida || "—"),
+        renderBadge(p.Status),
+        escapeHtml(p.Observacoes_Clinicas || "—")
+      ]);
+      renderTable("tableResumoPendencias", ["Exame / Avaliação", "Frequência", "Status", "Diretriz Clínica"], pendencias);
+
+      const ficha = (data.perfilClinico || []).map(r => {
+        const valDisplay = String(r.valor || "").trim()
+          ? `<strong>${escapeHtml(r.valor)}</strong>`
+          : '<span class="badge info">A informar</span>';
+        return [`<strong>${escapeHtml(r.parametro || "—")}</strong>`, valDisplay, escapeHtml(r.observacoes || "—")];
+      });
+      renderTable("tableResumoFicha", ["Parâmetro", "Valor Atual", "Observação"], ficha);
+
+      const qPerfil = (document.getElementById("filterPerfil").value || "").trim().toLowerCase();
+      const perfilRows = (data.perfilClinico || [])
         .filter(r => !qPerfil || `${r.parametro} ${r.valor} ${r.observacoes}`.toLowerCase().includes(qPerfil))
         .map(r => [
-          `<strong>${escapeHtml(r.parametro)}</strong>`,
-          escapeHtml(r.valor || '—'),
-          escapeHtml(r.observacoes || '—')
+          `<strong>${escapeHtml(r.parametro || "—")}</strong>`,
+          String(r.valor || "").trim() ? escapeHtml(r.valor) : '<span class="badge info">A informar</span>',
+          escapeHtml(r.observacoes || "—")
         ]);
-      renderTable('tablePerfil', ['Parâmetro', 'Valor', 'Observações'], perfilRows);
+      renderTable("tablePerfil", ["Parâmetro", "Valor", "Observações"], perfilRows);
 
-      const qPer = document.getElementById('filterPeriodicos').value.trim().toLowerCase();
-      const perRows = (currentData.examesPeriodicos || [])
-        .filter(r => !qPer || JSON.stringify(r).toLowerCase().includes(qPer))
+      const qPer = (document.getElementById("filterPeriodicos").value || "").trim().toLowerCase();
+      const stPer = (document.getElementById("statusPeriodicos").value || "").trim().toLowerCase();
+      const perRows = (data.examesPeriodicos || [])
+        .filter(r => (!qPer || JSON.stringify(r).toLowerCase().includes(qPer)) && (!stPer || String(r.Status || "").toLowerCase().includes(stPer)))
         .map(r => [
-          `<strong>${escapeHtml(r.Especialidade_Exame)}</strong>`,
-          escapeHtml(r.Frequencia_Sugerida || '—'),
-          escapeHtml(r.Ultima_Realizacao || '—'),
-          escapeHtml(r.Proxima_Data_Prevista || '—'),
+          `<strong>${escapeHtml(r.Especialidade_Exame || "—")}</strong>`,
+          escapeHtml(r.Frequencia_Sugerida || "—"),
+          escapeHtml(r.Ultima_Realizacao || "—"),
+          escapeHtml(r.Proxima_Data_Prevista || "—"),
           renderBadge(r.Status),
-          escapeHtml(r.Observacoes_Clinicas || '—')
+          escapeHtml(r.Observacoes_Clinicas || "—")
         ]);
-      renderTable(
-        'tablePeriodicos',
-        ['Especialidade / Exame', 'Frequência', 'Última Realização', 'Próxima Prevista', 'Status', 'Observações Clínicas'],
-        perRows
-      );
+      renderTable("tablePeriodicos", ["Especialidade / Exame", "Frequência", "Última Realização", "Próxima Prevista", "Status", "Observações Clínicas"], perRows);
 
-      const qLab = document.getElementById('filterLab').value.trim().toLowerCase();
-      const labRows = (currentData.examesLaboratoriais || [])
-        .filter(r => !qLab || JSON.stringify(r).toLowerCase().includes(qLab))
+      const qLab = (document.getElementById("filterLab").value || "").trim().toLowerCase();
+      const stLab = (document.getElementById("statusLab").value || "").trim().toLowerCase();
+      const labRows = (data.examesLaboratoriais || [])
+        .filter(r => (!qLab || JSON.stringify(r).toLowerCase().includes(qLab)) && (!stLab || String(r.Status || "").toLowerCase().includes(stLab)))
         .map(r => [
-          escapeHtml(r.Data_Coleta || '—'),
-          escapeHtml(r.Categoria || '—'),
-          `<strong>${escapeHtml(r.Biomarcador || '—')}</strong>`,
-          `<strong>${escapeHtml(r.Valor || '—')}</strong> ${escapeHtml(r. Unidade || r.Unidade || '')}`,
-          `${escapeHtml(r.Ref_Min || '—')} – ${escapeHtml(r.Ref_Max || '—')}`,
+          escapeHtml(r.Data_Coleta || "—"),
+          escapeHtml(r.Categoria || "—"),
+          `<strong>${escapeHtml(r.Biomarcador || "—")}</strong>`,
+          `<strong>${escapeHtml(r.Valor || "—")}</strong> ${escapeHtml(r.Unidade || "")}`,
+          `${escapeHtml(r.Ref_Min || "—")} – ${escapeHtml(r.Ref_Max || "—")}`,
           renderBadge(r.Status),
-          escapeHtml(r.Laboratorio || '—'),
-          escapeHtml(r.Observacoes || '—')
+          escapeHtml(r.Laboratorio || "—"),
+          escapeHtml(r.Observacoes || "—")
         ]);
-      renderTable(
-        'tableLab',
-        ['Data Coleta', 'Categoria', 'Biomarcador', 'Resultado', 'Referência', 'Status', 'Laboratório', 'Observações'],
-        labRows
-      );
+      renderTable("tableLab", ["Data Coleta", "Categoria", "Biomarcador", "Resultado", "Referência", "Status", "Laboratório", "Observações"], labRows);
 
-      const qCon = document.getElementById('filterConsultas').value.trim().toLowerCase();
-      const conRows = (currentData.consultasMedicas || [])
+      const qCon = (document.getElementById("filterConsultas").value || "").trim().toLowerCase();
+      const conRows = (data.consultasMedicas || [])
         .filter(r => !qCon || JSON.stringify(r).toLowerCase().includes(qCon))
         .map(r => [
-          escapeHtml(r.Data_Consulta || '—'),
-          `<strong>${escapeHtml(r.Especialidade || '—')}</strong>`,
-          escapeHtml(r.Medico || '—'),
-          escapeHtml(r.Local_Clinica || '—'),
-          escapeHtml(r.Motivo_Queixa || '—'),
-          escapeHtml(r.Diagnostico_Resumo || '—'),
-          escapeHtml(r.Conduta_Medicacao || '—'),
-          escapeHtml(r.Exames_Solicitados || '—'),
-          escapeHtml(r.Proximo_Retorno || '—'),
+          escapeHtml(r.Data_Consulta || "—"),
+          `<strong>${escapeHtml(r.Especialidade || "—")}</strong>`,
+          escapeHtml(r.Medico || "—"),
+          escapeHtml(r.Local_Clinica || "—"),
+          escapeHtml(r.Motivo_Queixa || "—"),
+          escapeHtml(r.Diagnostico_Resumo || "—"),
+          escapeHtml(r.Conduta_Medicacao || "—"),
+          escapeHtml(r.Exames_Solicitados || "—"),
+          escapeHtml(r.Proximo_Retorno || "—"),
           renderBadge(r.Status)
         ]);
-      renderTable(
-        'tableConsultas',
-        ['Data', 'Especialidade', 'Médico', 'Local / Clínica', 'Motivo / Queixa', 'Diagnóstico', 'Conduta / Medicação', 'Exames Solicitados', 'Retorno', 'Status'],
-        conRows
-      );
-
-      updateCards(currentData);
+      renderTable("tableConsultas", ["Data", "Especialidade", "Médico", "Local / Clínica", "Motivo / Queixa", "Diagnóstico", "Conduta / Medicação", "Exames Solicitados", "Retorno", "Status"], conRows);
     }
 
-    function fetchViaJsonp(baseUrl) {
+    function fetchJsonp(url) {
       return new Promise((resolve, reject) => {
-        const cbName = '__medSyncCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        const sep = baseUrl.includes('?') ? '&' : '?';
+        const cbName = "__saude90kgMedCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const script = document.createElement("script");
+        const sep = url.includes("?") ? "&" : "?";
 
         const cleanup = () => {
-          delete window[cbName];
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
           if (script.parentNode) script.parentNode.removeChild(script);
         };
 
-        const timeout = setTimeout(() => {
+        const timer = setTimeout(() => {
           cleanup();
-          reject(new Error('Tempo limite esgotado ao conectar ao Google Apps Script.'));
-        }, 15000);
+          reject(new Error("Tempo limite excedido ao consultar o Web App."));
+        }, 12000);
 
-        window[cbName] = (response) => {
-          clearTimeout(timeout);
+        window[cbName] = (payload) => {
+          clearTimeout(timer);
           cleanup();
-          if (!response || !response.ok) {
-            reject(new Error((response && response.error) || 'Resposta inválida do Apps Script.'));
-          } else {
-            resolve(response.data);
-          }
+          if (payload && payload.ok && payload.data) resolve(payload.data);
+          else if (payload && (payload.perfilClinico || payload.examesPeriodicos)) resolve(payload);
+          else reject(new Error((payload && payload.error) || "Resposta inesperada da planilha."));
         };
 
         script.onerror = () => {
-          clearTimeout(timeout);
+          clearTimeout(timer);
           cleanup();
-          reject(new Error('Falha ao carregar o script do Web App. Verifique permissões e URL.'));
+          reject(new Error("Falha de rede ou permissão no endpoint do Apps Script."));
         };
 
-        script.src = `${baseUrl}${sep}callback=${cbName}&t=${Date.now()}`;
+        script.src = `${url}${sep}callback=${cbName}&_=${Date.now()}`;
         document.body.appendChild(script);
       });
     }
 
-    async function syncNow() {
-      const url = urlInput.value.trim();
-      if (!url) {
-        setStatus('err', 'Informe a URL do Web App do Google Apps Script para sincronizar.');
+    async function loadMedicalData(isManual = false) {
+      renderAll();
+      if (!MED_WEBAPP_URL || MED_WEBAPP_URL.includes("AKfycbz_SAUDE90KG_MED_EXEC")) {
+        setStatus("info", "Exibindo dados clínicos iniciais da planilha (configure a URL /exec fixa em MED_WEBAPP_URL).");
+        document.getElementById("lastSyncText").textContent = "Leitura na abertura • Base inicial";
         return;
       }
 
-      setStatus('', 'Sincronizando dados com a planilha...');
+      setStatus("info", isManual ? "Atualizando leitura na planilha..." : "Lendo planilha ao abrir...");
       try {
-        const data = await fetchViaJsonp(url);
-        currentData = data;
+        const remoteData = await fetchJsonp(MED_WEBAPP_URL);
+        currentData = {
+          ...FALLBACK_DATA,
+          ...remoteData,
+          perfilClinico: Array.isArray(remoteData.perfilClinico) && remoteData.perfilClinico.length
+            ? remoteData.perfilClinico
+            : FALLBACK_DATA.perfilClinico,
+          examesPeriodicos: Array.isArray(remoteData.examesPeriodicos) && remoteData.examesPeriodicos.length
+            ? remoteData.examesPeriodicos
+            : FALLBACK_DATA.examesPeriodicos,
+          examesLaboratoriais: Array.isArray(remoteData.examesLaboratoriais) ? remoteData.examesLaboratoriais : [],
+          consultasMedicas: Array.isArray(remoteData.consultasMedicas) ? remoteData.consultasMedicas : []
+        };
         renderAll();
-        const nowStr = new Date().toLocaleString('pt-BR');
-        document.getElementById('lastSyncText').textContent = `Última sincronização: ${nowStr}`;
-        setStatus('ok', `Sincronizado com "${data.spreadsheetTitle || 'Planilha'}".`);
+        const stamp = new Date().toLocaleString("pt-BR");
+        setStatus("ok", `Sincronizado com "${currentData.spreadsheetTitle || "Planilha Médica"}".`);
+        document.getElementById("lastSyncText").textContent = `Lido ao abrir • ${stamp}`;
       } catch (err) {
-        setStatus('err', `Erro na sincronização: ${err.message}`);
+        setStatus("err", `Falha na leitura ao vivo (${err.message}). Exibindo dados carregados.`);
+        document.getElementById("lastSyncText").textContent = "Fallback ativo • Sem conexão ao vivo";
       }
     }
 
-    function configureAutoSync() {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-      }
-      const ms = Number(intervalSelect.value || 0);
-      if (ms > 0) {
-        autoTimer = setInterval(syncNow, ms);
-      }
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
-      });
+    window.addEventListener("DOMContentLoaded", () => {
+      loadMedicalData(false);
     });
-
-    ['filterPerfil', 'filterPeriodicos', 'filterLab', 'filterConsultas'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderAll);
-    });
-
-    btnSaveUrl.addEventListener('click', () => {
-      const val = urlInput.value.trim();
-      localStorage.setItem(STORAGE_KEY, val);
-      setStatus('ok', 'URL salva no navegador.');
-      if (val) syncNow();
-    });
-
-    btnSync.addEventListener('click', syncNow);
-    intervalSelect.addEventListener('change', configureAutoSync);
-
-    // Inicialização
-    const savedUrl = localStorage.getItem(STORAGE_KEY) || '';
-    if (savedUrl) {
-      urlInput.value = savedUrl;
-      syncNow();
-    }
-    configureAutoSync();
   </script>
 </body>
 </html>
