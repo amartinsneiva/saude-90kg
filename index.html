@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Saúde 90kg">
-<title>Projeto Saúde & Emagrecimento 90kg — Command Center</title>
+<title>Projeto Saúde & Emagrecimento 90kg</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -28,15 +28,13 @@
   body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
   .container { max-width: 1200px; margin: 0 auto; }
   header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
-  h1 { font-size: 1.45rem; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  h1 { font-size: 1.4rem; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .badge-goal { background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   select, input, button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; }
-  button { cursor: pointer; font-weight: 600; transition: 0.15s; -webkit-tap-highlight-color: transparent; }
-  button:hover { background: var(--card-alt); }
-  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  button { cursor: pointer; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: 0.6; }
   .btn-primary { background: var(--accent); color: #06281e; border: none; }
-  .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
   .btn-sync { background: linear-gradient(135deg, #10b981, #0ea5e9); color: #041e17; border: none; font-weight: 700; }
   .btn-mode-active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
   .sync-pill { font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; background: var(--card-alt); border: 1px solid var(--border); color: var(--muted); }
@@ -47,10 +45,10 @@
   .tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .panel { display: none; }
   .panel.active { display: block; }
-  .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 20px; }
   .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
   .kpi-title { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .kpi-val { font-size: 1.45rem; font-weight: 700; margin: 4px 0; }
+  .kpi-val { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
   .kpi-sub { font-size: 0.8rem; color: var(--muted); }
   .bar { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 8px; }
   .bar-fill { height: 100%; background: var(--accent); transition: width 0.25s; }
@@ -63,10 +61,9 @@
   .alert.danger { background: var(--danger-soft); border-color: var(--danger); color: #fecaca; }
   .alert.ok { background: var(--accent-soft); border-color: var(--accent); color: #a7f3d0; }
   .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
-  .section h2 { font-size: 1.05rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .section h2 { font-size: 1.05rem; margin-bottom: 12px; }
   .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-bottom: 14px; }
   .quick-btn { text-align: left; padding: 10px; background: var(--card-alt); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; gap: 2px; }
-  .quick-btn:hover { border-color: var(--accent); }
   .quick-btn strong { font-size: 0.86rem; color: var(--text); }
   .quick-btn span { font-size: 0.75rem; color: var(--muted); }
   .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
@@ -80,10 +77,6 @@
   .supp-item.checked { border-color: var(--accent); background: var(--accent-soft); }
   svg.chart { width: 100%; height: 220px; background: #0f172a; border-radius: 8px; padding: 10px; }
   .sync-status { font-size: 0.82rem; padding: 10px 12px; border-radius: 8px; background: var(--card-alt); color: var(--muted); margin-top: 10px; word-break: break-word; }
-  @media (max-width: 640px) {
-    h1 { font-size: 1.2rem; }
-    .kpi-val { font-size: 1.25rem; }
-  }
 </style>
 </head>
 <body>
@@ -98,17 +91,17 @@
     </div>
     <div class="controls">
       <input type="date" id="datePicker">
-      <button id="modeToggle" onclick="toggleMode()">Modo: Padrão (50g Gordura)</button>
-      <button id="syncBtn" class="btn-sync" onclick="syncAllBidirectional()">🔄 Sincronizar</button>
+      <button id="modeToggle" type="button">Modo: Padrão (50g Gordura)</button>
+      <button id="syncBtn" class="btn-sync" type="button">🔄 Sincronizar</button>
     </div>
   </header>
 
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('diario', this)">🍽️ Diário & Água</button>
-    <button class="tab" onclick="switchTab('suplementos', this)">💊 Suplementos</button>
-    <button class="tab" onclick="switchTab('biometria', this)">📉 Biometria 90kg</button>
-    <button class="tab" onclick="switchTab('catalogo', this)">📋 Alimentos</button>
-    <button class="tab" onclick="switchTab('nuvem', this)">⚙️ Nuvem Sheets</button>
+  <div class="tabs" id="tabsBar">
+    <button class="tab active" type="button" data-tab="diario">🍽️ Diário & Água</button>
+    <button class="tab" type="button" data-tab="suplementos">💊 Suplementos</button>
+    <button class="tab" type="button" data-tab="biometria">📉 Biometria 90kg</button>
+    <button class="tab" type="button" data-tab="catalogo">📋 Alimentos</button>
+    <button class="tab" type="button" data-tab="nuvem">⚙️ Nuvem Sheets</button>
   </div>
 
   <!-- TAB 1: DIARIO -->
@@ -152,9 +145,9 @@
         <div class="kpi-sub" id="kpiWaterSub">Meta: 3.650 mL</div>
         <div class="bar"><div class="bar-fill info" id="barWater" style="width:0%"></div></div>
         <div style="display:flex;gap:4px;margin-top:8px;">
-          <button style="padding:4px 8px;font-size:0.75rem;" onclick="addWater(250)">+250mL</button>
-          <button style="padding:4px 8px;font-size:0.75rem;" onclick="addWater(500)">+500mL</button>
-          <button style="padding:4px 8px;font-size:0.75rem;" onclick="addWater(-250)">-250</button>
+          <button type="button" style="padding:4px 8px;font-size:0.75rem;" id="btnW250">+250mL</button>
+          <button type="button" style="padding:4px 8px;font-size:0.75rem;" id="btnW500">+500mL</button>
+          <button type="button" style="padding:4px 8px;font-size:0.75rem;" id="btnWm250">-250</button>
         </div>
       </div>
     </div>
@@ -179,7 +172,7 @@
         <input type="number" id="inCarb" placeholder="Carb (g)" step="0.1">
         <input type="number" id="inFat" placeholder="Gord (g)" step="0.1">
         <input type="number" id="inFib" placeholder="Fibra (g)" step="0.1">
-        <button class="btn-primary" onclick="addManualMeal()">Adicionar</button>
+        <button type="button" class="btn-primary" id="btnAddManual">Adicionar</button>
       </div>
     </div>
 
@@ -213,7 +206,7 @@
       <div class="supp-grid" id="suppGrid"></div>
     </div>
     <div class="section">
-      <h2>🔬 Cobertura Estimada de Micronutrientes (Dieta + Suplementos do Dia)</h2>
+      <h2>🔬 Cobertura Estimada de Micronutrientes</h2>
       <table>
         <thead>
           <tr>
@@ -221,7 +214,7 @@
             <th class="num">Alimentos</th>
             <th class="num">Suplementos</th>
             <th class="num">Total Dia</th>
-            <th class="num">IDR Referência</th>
+            <th class="num">IDR</th>
             <th class="num">% IDR</th>
           </tr>
         </thead>
@@ -265,17 +258,17 @@
       <div class="form-row">
         <input type="date" id="bioDate">
         <input type="number" id="bioWeight" placeholder="Peso (kg)" step="0.1">
-        <input type="number" id="bioFatPct" placeholder="% Gordura (Relaxmedic)" step="0.1">
+        <input type="number" id="bioFatPct" placeholder="% Gordura" step="0.1">
         <input type="number" id="bioLean" placeholder="Massa Magra (kg)" step="0.1">
         <input type="text" id="bioSleep" placeholder="Sono (ex: 7h 45m)">
-        <input type="number" id="bioRhr" placeholder="FC Repouso (bpm)">
-        <input type="number" id="bioHrv" placeholder="VFC Média (ms)" step="0.1">
-        <button class="btn-primary" onclick="addBiometry()">Salvar Registro</button>
+        <input type="number" id="bioRhr" placeholder="FC Repouso">
+        <input type="number" id="bioHrv" placeholder="VFC (ms)" step="0.1">
+        <button type="button" class="btn-primary" id="btnAddBio">Salvar Registro</button>
       </div>
     </div>
 
     <div class="section">
-      <h2>📅 Histórico Consolidado (Peso, Sono, Cardiovascular & Calorias)</h2>
+      <h2>📅 Histórico Consolidado</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -284,11 +277,11 @@
               <th class="num">Peso</th>
               <th class="num">% Gord.</th>
               <th class="num">M. Magra</th>
-              <th>Sono Total</th>
+              <th>Sono</th>
               <th class="num">FC Rep.</th>
               <th class="num">VFC</th>
-              <th class="num">Água (mL)</th>
-              <th class="num">Ingerido (kcal)</th>
+              <th class="num">Água</th>
+              <th class="num">kcal</th>
             </tr>
           </thead>
           <tbody id="bioTable"></tbody>
@@ -301,17 +294,17 @@
   <div id="tab-catalogo" class="panel">
     <div class="section">
       <h2>📋 Base de Alimentos & Rótulos Auditados</h2>
-      <input type="text" id="catSearch" placeholder="Filtrar alimento ou marca (ex: Ruschel, Kuvings, Atum, Soy)..." oninput="renderCatalog()" style="width:100%;margin-bottom:12px;">
+      <input type="text" id="catSearch" placeholder="Filtrar alimento ou marca..." style="width:100%;margin-bottom:12px;">
       <table>
         <thead>
           <tr>
             <th>Alimento / Marca</th>
             <th>Porção</th>
             <th class="num">kcal</th>
-            <th class="num">Prot (g)</th>
-            <th class="num">Carb (g)</th>
-            <th class="num">Gord (g)</th>
-            <th class="num">Fibras (g)</th>
+            <th class="num">Prot</th>
+            <th class="num">Carb</th>
+            <th class="num">Gord</th>
+            <th class="num">Fibras</th>
             <th></th>
           </tr>
         </thead>
@@ -324,17 +317,17 @@
   <div id="tab-nuvem" class="panel">
     <div class="section">
       <h2>☁️ Sincronização Unificada com Google Sheets</h2>
-      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">O botão <strong>🔄 Sincronizar</strong> baixa automaticamente os dados da planilha, faz o merge inteligente com os lançamentos do iPhone (sem duplicar e respeitando exclusões) e grava o consolidado de volta na nuvem.</p>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">O botão <strong>🔄 Sincronizar</strong> baixa os dados da planilha, faz o merge inteligente com o iPhone e grava o consolidado na nuvem.</p>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <label style="font-size:0.8rem;color:var(--muted);">URL do Web App (Google Apps Script — deve terminar em <code>/exec</code>)</label>
+        <label style="font-size:0.8rem;color:var(--muted);">URL do Web App (Google Apps Script — termina em /exec)</label>
         <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec">
         <label style="font-size:0.8rem;color:var(--muted);">Token de Segurança</label>
         <input type="text" id="sheetsToken" value="SAUDE90KG_ALEXANDRE_2026">
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-          <button class="btn-primary" onclick="saveSheetsConfig()">Salvar Configuração</button>
-          <button class="btn-sync" onclick="syncAllBidirectional()">🔄 Sincronizar Agora</button>
-          <button onclick="exportCSV()">Exportar CSV</button>
-          <button onclick="exportJSON()">Backup JSON</button>
+          <button type="button" class="btn-primary" id="btnSaveCfg">Salvar Configuração</button>
+          <button type="button" class="btn-sync" id="btnSyncTab">🔄 Sincronizar Agora</button>
+          <button type="button" id="btnExportCsv">Exportar CSV</button>
+          <button type="button" id="btnExportJson">Backup JSON</button>
         </div>
         <div class="sync-status" id="syncStatus">Status: Pronto para sincronizar.</div>
       </div>
@@ -343,6 +336,9 @@
 </div>
 
 <script>
+const DEFAULT_SHEETS_URL = "COLE_AQUI_SUA_URL_DO_APPS_SCRIPT_TERMINADA_EM_EXEC";
+const DEFAULT_SHEETS_TOKEN = "SAUDE90KG_ALEXANDRE_2026";
+
 const PRESETS = [
   { meal: "Café da Manhã", desc: "Café padrão (2 fatias pão integral + 3 ovos + café preto + mamão c/ aveia e psyllium)", kcal: 465, prot: 25.5, carb: 48.0, fat: 17.5, fib: 9.8 },
   { meal: "Café da Manhã", desc: "Pão integral com ovos (2 fatias pão integral + 3 ovos)", kcal: 345, prot: 23.4, carb: 23.5, fat: 17.1, fib: 3.5 },
@@ -372,17 +368,13 @@ const INITIAL_DATA = {
     "2026-12-01": {
       water: 2500,
       supps: ["motilex", "creatina", "dprev", "bigens", "trezete", "magnesio"],
-      meals: [
-        { meal: "Consolidado", desc: "Fechamento alimentar consolidado 01/12/2026", kcal: 1678, prot: 126.6, carb: 152.0, fat: 48.0, fib: 26.5 }
-      ],
+      meals: [{ meal: "Consolidado", desc: "Fechamento alimentar consolidado 01/12/2026", kcal: 1678, prot: 126.6, carb: 152.0, fat: 48.0, fib: 26.5 }],
       deletedKeys: []
     },
     "2026-12-02": {
       water: 1750,
       supps: ["motilex", "trezete"],
-      meals: [
-        { meal: "Consolidado", desc: "Fechamento 02/12 (Inclui evento noturno: vinho Clarea, 4 cervejas, biscoitos Ruschel, ovos)", kcal: 3875, prot: 147.6, carb: 387.5, fat: 83.4, fib: 24.0 }
-      ],
+      meals: [{ meal: "Consolidado", desc: "Fechamento 02/12 (Inclui evento noturno: vinho Clarea, 4 cervejas, biscoitos Ruschel, ovos)", kcal: 3875, prot: 147.6, carb: 387.5, fat: 83.4, fib: 24.0 }],
       deletedKeys: []
     },
     "2026-12-03": {
@@ -419,6 +411,15 @@ const INITIAL_DATA = {
         { meal: "Jantar", desc: "Tilápia grelhada com molho de camarão, legumes refogados, salada de pepino + 1 taça vinho branco Bojador", kcal: 670, prot: 70.6, carb: 19.0, fat: 20.6, fib: 5.4 }
       ],
       deletedKeys: []
+    },
+    "2026-12-06": {
+      water: 750,
+      supps: ["motilex"],
+      meals: [
+        { meal: "Café da Manhã", desc: "Mamão (~150 g) + 10g psyllium + 15g aveia", kcal: 139, prot: 3.1, carb: 33.6, fat: 1.5, fib: 10.4 },
+        { meal: "Café da Manhã", desc: "Pão integral com ovos (2 fatias pão integral + 3 ovos)", kcal: 345, prot: 23.4, carb: 23.5, fat: 17.1, fib: 3.5 }
+      ],
+      deletedKeys: []
     }
   },
   biometry: [
@@ -433,27 +434,120 @@ const INITIAL_DATA = {
 };
 
 function isBadTotalRow(m) {
-  const mealStr = String(m && m.meal || "").toUpperCase();
-  const descStr = String(m && m.desc || "").toUpperCase();
+  const mealStr = String((m && m.meal) || "").toUpperCase();
+  const descStr = String((m && m.desc) || "").toUpperCase();
   return (
-    mealStr.includes("TOTAL") ||
-    mealStr.includes("REFEIÇ") ||
-    descStr.includes("CONSOLIDADO APP + CHAT") ||
-    descStr.includes("TOTAL DO DIA")
+    mealStr.indexOf("TOTAL") !== -1 ||
+    mealStr.indexOf("REFEIÇ") !== -1 ||
+    descStr.indexOf("CONSOLIDADO APP + CHAT") !== -1 ||
+    descStr.indexOf("TOTAL DO DIA") !== -1
   );
 }
 
 function sanitizeMeals(list) {
-  return (list || []).filter(m => !isBadTotalRow(m));
+  return (list || []).filter(function(m) { return !isBadTotalRow(m); });
+}
+
+function cleanAlphaNum(str) {
+  const s = String(str || "").toLowerCase();
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if ((c >= "a" && c <= "z") || (c >= "0" && c <= "9")) out += c;
+  }
+  return out.slice(0, 24);
 }
 
 function normalizeMealKey(m) {
-  const cleanDesc = String(m.desc || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
-  return `${String(m.meal \vert{}\vert{} "").toLowerCase().trim()}\vert{}${cleanDesc}|${Math.round(Number(m.kcal) \vert{}\vert{} 0)}`; }  function mergeDayData(localDay, remoteDay) { const local = localDay \vert{}\vert{} { water: 0, supps: [], meals: [], deletedKeys: [] }; const remote = remoteDay \vert{}\vert{} { water: 0, supps: [], meals: [] }; const deletedSet = new Set(local.deletedKeys \vert{}\vert{} []);  const mergedMeals = []; const seenKeys = new Set();  // 1. Mantém primeiro os registros locais válidos sanitizeMeals(local.meals).forEach(m => { const k = normalizeMealKey(m); if (!seenKeys.has(k)) { seenKeys.add(k); mergedMeals.push({ meal: m.meal \vert{}\vert{} "Refeição", desc: m.desc \vert{}\vert{} "", kcal: Number(m.kcal) \vert{}\vert{} 0, prot: Number(m.prot) \vert{}\vert{} 0, carb: Number(m.carb) \vert{}\vert{} 0, fat: Number(m.fat) \vert{}\vert{} 0, fib: Number(m.fib) \vert{}\vert{} 0 }); } });  // 2. Mescla itens vindos da planilha que não existam localmente e não tenham sido excluídos pelo usuário sanitizeMeals(remote.meals).forEach(m => { const k = normalizeMealKey(m); if (!seenKeys.has(k) && !deletedSet.has(k)) { seenKeys.add(k); mergedMeals.push({ meal: m.meal \vert{}\vert{} "Refeição", desc: m.desc \vert{}\vert{} "", kcal: Number(m.kcal) \vert{}\vert{} 0, prot: Number(m.prot) \vert{}\vert{} 0, carb: Number(m.carb) \vert{}\vert{} 0, fat: Number(m.fat) \vert{}\vert{} 0, fib: Number(m.fib) \vert{}\vert{} 0 }); } });  return { water: Math.max(Number(local.water) \vert{}\vert{} 0, Number(remote.water) \vert{}\vert{} 0), supps: Array.from(new Set([...(local.supps \vert{}\vert{} []), ...(remote.supps \vert{}\vert{} [])])), meals: mergedMeals, deletedKeys: Array.from(deletedSet) }; }  let state = JSON.parse(localStorage.getItem("saude90kg_v1")) \vert{}\vert{} INITIAL_DATA;  Object.keys(state.days \vert{}\vert{} {}).forEach(dt => { if (state.days[dt]) { state.days[dt].meals = sanitizeMeals(state.days[dt].meals); if (!Array.isArray(state.days[dt].deletedKeys)) state.days[dt].deletedKeys = []; } });  function getTodayLocalISO() { const now = new Date(); const y = now.getFullYear(); const m = String(now.getMonth() + 1).padStart(2, "0"); const d = String(now.getDate()).padStart(2, "0"); return `${y}-${m}-${d}`;
+  return String(m.meal || "").toLowerCase().trim() + "|" + cleanAlphaNum(m.desc) + "|" + Math.round(Number(m.kcal) || 0);
+}
+
+function mergeDayData(localDay, remoteDay) {
+  const local = localDay || { water: 0, supps: [], meals: [], deletedKeys: [] };
+  const remote = remoteDay || { water: 0, supps: [], meals: [] };
+  const deletedSet = new Set(local.deletedKeys || []);
+  const mergedMeals = [];
+  const seenKeys = new Set();
+
+  sanitizeMeals(local.meals).forEach(function(m) {
+    const k = normalizeMealKey(m);
+    if (!seenKeys.has(k)) {
+      seenKeys.add(k);
+      mergedMeals.push({
+        meal: m.meal || "Refeição",
+        desc: m.desc || "",
+        kcal: Number(m.kcal) || 0,
+        prot: Number(m.prot) || 0,
+        carb: Number(m.carb) || 0,
+        fat: Number(m.fat) || 0,
+        fib: Number(m.fib) || 0
+      });
+    }
+  });
+
+  sanitizeMeals(remote.meals).forEach(function(m) {
+    const k = normalizeMealKey(m);
+    if (!seenKeys.has(k) && !deletedSet.has(k)) {
+      seenKeys.add(k);
+      mergedMeals.push({
+        meal: m.meal || "Refeição",
+        desc: m.desc || "",
+        kcal: Number(m.kcal) || 0,
+        prot: Number(m.prot) || 0,
+        carb: Number(m.carb) || 0,
+        fat: Number(m.fat) || 0,
+        fib: Number(m.fib) || 0
+      });
+    }
+  });
+
+  return {
+    water: Math.max(Number(local.water) || 0, Number(remote.water) || 0),
+    supps: Array.from(new Set([].concat(local.supps || [], remote.supps || []))),
+    meals: mergedMeals,
+    deletedKeys: Array.from(deletedSet)
+  };
+}
+
+let state;
+try {
+  const raw = localStorage.getItem("saude90kg_v1");
+  state = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(INITIAL_DATA));
+} catch (e) {
+  state = JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+
+if (!state || typeof state !== "object" || !state.days) {
+  state = JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+
+Object.keys(INITIAL_DATA.days).forEach(function(dt) {
+  if (!state.days[dt]) {
+    state.days[dt] = JSON.parse(JSON.stringify(INITIAL_DATA.days[dt]));
+  } else {
+    state.days[dt] = mergeDayData(state.days[dt], INITIAL_DATA.days[dt]);
+  }
+});
+
+Object.keys(state.days).forEach(function(dt) {
+  if (state.days[dt]) {
+    state.days[dt].meals = sanitizeMeals(state.days[dt].meals);
+    if (!Array.isArray(state.days[dt].deletedKeys)) state.days[dt].deletedKeys = [];
+  }
+});
+
+function getTodayLocalISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d;
 }
 
 function saveState() {
-  localStorage.setItem("saude90kg_v1", JSON.stringify(state));
+  try {
+    localStorage.setItem("saude90kg_v1", JSON.stringify(state));
+  } catch (e) {}
 }
 
 function getDay(dateStr) {
@@ -478,10 +572,11 @@ function toggleMode() {
 }
 
 function switchTab(id, btn) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("tab-" + id).classList.add("active");
+  document.querySelectorAll(".tab").forEach(function(t) { t.classList.remove("active"); });
+  document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+  if (btn) btn.classList.add("active");
+  const panel = document.getElementById("tab-" + id);
+  if (panel) panel.classList.add("active");
   if (id === "biometria") drawChart();
 }
 
@@ -496,8 +591,8 @@ function addPreset(idx) {
   const p = PRESETS[idx];
   const d = getDay(document.getElementById("datePicker").value);
   const k = normalizeMealKey(p);
-  d.deletedKeys = (d.deletedKeys || []).filter(x => x !== k);
-  d.meals.push({ ...p });
+  d.deletedKeys = (d.deletedKeys || []).filter(function(x) { return x !== k; });
+  d.meals.push(Object.assign({}, p));
   saveState();
   renderAll();
 }
@@ -508,8 +603,8 @@ function addManualMeal() {
   if (!desc) return;
   const d = getDay(document.getElementById("datePicker").value);
   const item = {
-    meal,
-    desc,
+    meal: meal,
+    desc: desc,
     kcal: Number(document.getElementById("inKcal").value) || 0,
     prot: Number(document.getElementById("inProt").value) || 0,
     carb: Number(document.getElementById("inCarb").value) || 0,
@@ -517,9 +612,11 @@ function addManualMeal() {
     fib: Number(document.getElementById("inFib").value) || 0
   };
   const k = normalizeMealKey(item);
-  d.deletedKeys = (d.deletedKeys || []).filter(x => x !== k);
+  d.deletedKeys = (d.deletedKeys || []).filter(function(x) { return x !== k; });
   d.meals.push(item);
-  ["inDesc", "inKcal", "inProt", "inCarb", "inFat", "inFib"].forEach(id => document.getElementById(id).value = "");
+  ["inDesc", "inKcal", "inProt", "inCarb", "inFat", "inFib"].forEach(function(id) {
+    document.getElementById(id).value = "";
+  });
   saveState();
   renderAll();
 }
@@ -529,7 +626,7 @@ function deleteMeal(idx) {
   const removed = d.meals[idx];
   if (removed) {
     const k = normalizeMealKey(removed);
-    if (!d.deletedKeys.includes(k)) d.deletedKeys.push(k);
+    if (d.deletedKeys.indexOf(k) === -1) d.deletedKeys.push(k);
   }
   d.meals.splice(idx, 1);
   saveState();
@@ -542,11 +639,11 @@ function toggleSupp(id) {
   if (idx >= 0) {
     d.supps.splice(idx, 1);
     if (id === "magnesio") {
-      d.meals = d.meals.filter(m => !m.desc.includes("TRUE Magnésio + Inositol"));
+      d.meals = d.meals.filter(function(m) { return m.desc.indexOf("TRUE Magnésio + Inositol") === -1; });
     }
   } else {
     d.supps.push(id);
-    if (id === "magnesio" && !d.meals.some(m => m.desc.includes("TRUE Magnésio + Inositol"))) {
+    if (id === "magnesio" && !d.meals.some(function(m) { return m.desc.indexOf("TRUE Magnésio + Inositol") !== -1; })) {
       d.meals.push({ meal: "Suplementação", desc: "TRUE Magnésio + Inositol Relief 3.0 (7g - 23h)", kcal: 5, prot: 0.0, carb: 1.2, fat: 0.0, fib: 0.0 });
     }
   }
@@ -561,18 +658,31 @@ function addBiometry() {
   const fp = parseFloat(document.getElementById("bioFatPct").value) || null;
   const ln = parseFloat(document.getElementById("bioLean").value) || null;
   const sl = document.getElementById("bioSleep").value || "—";
-  const rhr = parseInt(document.getElementById("bioRhr").value) || null;
+  const rhr = parseInt(document.getElementById("bioRhr").value, 10) || null;
   const hrv = parseFloat(document.getElementById("bioHrv").value) || null;
   const d = getDay(date);
-  const totKcal = d.meals.reduce((s, m) => s + m.kcal, 0);
+  const totKcal = d.meals.reduce(function(s, m) { return s + m.kcal; }, 0);
 
-  const existing = state.biometry.findIndex(b => b.date === date);
-  const rec = { date, weight: w, fatPct: fp, lean: ln, sleep: sl, rhr, hrv, water: d.water || 0, kcal: totKcal };
-  if (existing >= 0) state.biometry[existing] = { ...state.biometry[existing], ...rec };
+  const existing = state.biometry.findIndex(function(b) { return b.date === date; });
+  const rec = { date: date, weight: w, fatPct: fp, lean: ln, sleep: sl, rhr: rhr, hrv: hrv, water: d.water || 0, kcal: totKcal };
+  if (existing >= 0) state.biometry[existing] = Object.assign({}, state.biometry[existing], rec);
   else state.biometry.push(rec);
-  state.biometry.sort((a, b) => a.date.localeCompare(b.date));
+  state.biometry.sort(function(a, b) { return a.date.localeCompare(b.date); });
   saveState();
   renderAll();
+}
+
+function getActiveSheetsUrl() {
+  const inputVal = (document.getElementById("sheetsUrl") && document.getElementById("sheetsUrl").value || "").trim();
+  const storedVal = (localStorage.getItem("saude90kg_sheets_url") || "").trim();
+  const defVal = DEFAULT_SHEETS_URL.indexOf("https://") === 0 ? DEFAULT_SHEETS_URL.trim() : "";
+  return inputVal || storedVal || defVal;
+}
+
+function getActiveSheetsToken() {
+  const inputVal = (document.getElementById("sheetsToken") && document.getElementById("sheetsToken").value || "").trim();
+  const storedVal = (localStorage.getItem("saude90kg_sheets_token") || "").trim();
+  return inputVal || storedVal || DEFAULT_SHEETS_TOKEN;
 }
 
 function saveSheetsConfig() {
@@ -580,10 +690,10 @@ function saveSheetsConfig() {
   const token = document.getElementById("sheetsToken").value.trim();
   localStorage.setItem("saude90kg_sheets_url", url);
   localStorage.setItem("saude90kg_sheets_token", token);
-  setSyncStatus("Configuração salva no navegador.", "ok");
+  setSyncStatus("Configuração salva.", "ok");
 }
 
-function setSyncStatus(msg, stateType = "") {
+function setSyncStatus(msg, stateType) {
   const el = document.getElementById("syncStatus");
   const pill = document.getElementById("headerSyncPill");
   if (el) el.textContent = "Status: " + msg;
@@ -593,14 +703,16 @@ function setSyncStatus(msg, stateType = "") {
   }
 }
 
-async function syncAllBidirectional(silent = false) {
-  const url = (document.getElementById("sheetsUrl")?.value || localStorage.getItem("saude90kg_sheets_url") || "").trim();
-  const token = (document.getElementById("sheetsToken")?.value || localStorage.getItem("saude90kg_sheets_token") || "SAUDE90KG_ALEXANDRE_2026").trim();
+async function syncAllBidirectional(silent) {
+  const url = getActiveSheetsUrl();
+  const token = getActiveSheetsToken();
 
   if (!url) {
-    setSyncStatus("Falta configurar URL do Apps Script", "err");
+    setSyncStatus("Falta URL na aba Nuvem", "err");
     if (!silent) {
-      alert("Cole a URL do Web App do Google Apps Script na aba '⚙️ Nuvem Sheets' e clique em Salvar Configuração.");
+      const nuvemTab = document.querySelector('[data-tab="nuvem"]');
+      switchTab("nuvem", nuvemTab);
+      alert("Cole a URL do Web App do Google Apps Script (terminada em /exec) e clique em Salvar Configuração.");
     }
     return;
   }
@@ -613,49 +725,75 @@ async function syncAllBidirectional(silent = false) {
   setSyncStatus("1/2 Lendo planilha...");
 
   try {
-    // ETAPA 1: PULL (GET com cache-buster para evitar resposta antiga no iOS Safari)
-    const pullUrl = `${url}?action=pull&token=${encodeURIComponent(token)}&t=${Date.now()}`; const resPull = await fetch(pullUrl, { method: "GET", cache: "no-store", redirect: "follow" }); if (!resPull.ok) throw new Error(`HTTP ${resPull.status} ao ler planilha`);
+    const pullUrl = url + "?action=pull&token=" + encodeURIComponent(token) + "&t=" + Date.now();
+    const resPull = await fetch(pullUrl, { method: "GET", cache: "no-store", redirect: "follow" });
+    if (!resPull.ok) throw new Error("HTTP " + resPull.status + " ao ler planilha");
     const dataPull = await resPull.json();
-    if (!dataPull.ok) throw new Error(dataPull.error || "Erro de autenticação no GET");
+    if (!dataPull.ok) throw new Error(dataPull.error || "Erro de token no GET");
 
-    // ETAPA 2: MERGE LOCAL (Planilha + iPhone)
     if (dataPull.days) {
-      Object.keys(dataPull.days).forEach(dt => {
+      Object.keys(dataPull.days).forEach(function(dt) {
         state.days[dt] = mergeDayData(state.days[dt], dataPull.days[dt]);
       });
     }
 
     if (Array.isArray(dataPull.biometry) && dataPull.biometry.length > 0) {
       const map = {};
-      state.biometry.forEach(b => map[b.date] = b);
-      dataPull.biometry.forEach(b => {
-        map[b.date] = {
-          ...(map[b.date] || {}),
-          ...b,
-          weight: b.weight ?? map[b.date]?.weight ?? null,
-          fatPct: b.fatPct ?? map[b.date]?.fatPct ?? null,
-          lean: b.lean ?? map[b.date]?.lean ?? null
-        };
+      state.biometry.forEach(function(b) { map[b.date] = b; });
+      dataPull.biometry.forEach(function(b) {
+        const prev = map[b.date] || {};
+        map[b.date] = Object.assign({}, prev, b, {
+          weight: b.weight != null ? b.weight : (prev.weight != null ? prev.weight : null),
+          fatPct: b.fatPct != null ? b.fatPct : (prev.fatPct != null ? prev.fatPct : null),
+          lean: b.lean != null ? b.lean : (prev.lean != null ? prev.lean : null)
+        });
       });
-      state.biometry = Object.values(map).sort((a, b) => a.date.localeCompare(b.date));
+      state.biometry = Object.values(map).sort(function(a, b) { return a.date.localeCompare(b.date); });
     }
 
     saveState();
     renderAll();
 
-    // ETAPA 3: PUSH DO DIA ATUAL CONSOLIDADO (POST text/plain evita preflight CORS no iOS)
     const dateStr = document.getElementById("datePicker").value;
     const mergedDay = getDay(dateStr);
-    const names = SUPPLEMENTS.filter(s => mergedDay.supps.includes(s.id)).map(s => s.name);
+    const names = SUPPLEMENTS.filter(function(s) { return mergedDay.supps.indexOf(s.id) !== -1; }).map(function(s) { return s.name; });
     const suppsText = names.length
-      ? `\${names.join(", ")} - Tomados (${names.length === SUPPLEMENTS.length ? "completos" : "parcial"})` : "—";  setSyncStatus("2/2 Gravando merge..."); const resPush = await fetch(url, { method: "POST", cache: "no-store", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token, action: "sync_day", date: dateStr, dateBR: dateStr.split("-").reverse().join("/"), forceReplace: true, day: { water: mergedDay.water, supps: mergedDay.supps, meals: mergedDay.meals }, suppsText }) });  if (!resPush.ok) throw new Error(`HTTP ${resPush.status} ao gravar na planilha`);
-    const dataPush = await resPush.json();
-    if (!dataPush.ok) throw new Error(dataPush.error || "Erro ao salvar no POST");
+      ? names.join(", ") + " - Tomados (" + (names.length === SUPPLEMENTS.length ? "completos" : "parcial") + ")"
+      : "—";
 
-    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    setSyncStatus(`Sincronizado às ${hora}`, "ok"); } catch (err) { setSyncStatus(`Erro: ${err.message}`, "err");
+    setSyncStatus("2/2 Gravando merge...");
+    const resPush = await fetch(url, {
+      method: "POST",
+      cache: "no-store",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        token: token,
+        action: "sync_day",
+        date: dateStr,
+        dateBR: dateStr.split("-").reverse().join("/"),
+        forceReplace: true,
+        day: {
+          water: mergedDay.water,
+          supps: mergedDay.supps,
+          meals: mergedDay.meals
+        },
+        suppsText: suppsText
+      })
+    });
+
+    if (!resPush.ok) throw new Error("HTTP " + resPush.status + " ao gravar");
+    const dataPush = await resPush.json();
+    if (!dataPush.ok) throw new Error(dataPush.error || "Erro ao salvar");
+
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    setSyncStatus("Sincronizado às " + hh + ":" + mm, "ok");
+  } catch (err) {
+    setSyncStatus("Erro: " + err.message, "err");
     if (!silent) {
-      alert("Falha na sincronização: " + err.message + "\n\nVerifique na aba '⚙️ Nuvem Sheets' se a URL termina em /exec e se o Apps Script está implantado como 'Qualquer pessoa'.");
+      alert("Falha na sincronização: " + err.message);
     }
   } finally {
     if (syncBtn) {
@@ -679,73 +817,92 @@ function renderAll() {
     modeBtn.classList.remove("btn-mode-active");
   }
 
-  const tot = d.meals.reduce((acc, m) => ({
-    kcal: acc.kcal + m.kcal,
-    prot: acc.prot + m.prot,
-    carb: acc.carb + m.carb,
-    fat: acc.fat + m.fat,
-    fib: acc.fib + m.fib
-  }), { kcal: 0, prot: 0, carb: 0, fat: 0, fib: 0 });
+  const tot = d.meals.reduce(function(acc, m) {
+    return {
+      kcal: acc.kcal + m.kcal,
+      prot: acc.prot + m.prot,
+      carb: acc.carb + m.carb,
+      fat: acc.fat + m.fat,
+      fib: acc.fib + m.fib
+    };
+  }, { kcal: 0, prot: 0, carb: 0, fat: 0, fib: 0 });
 
-  document.getElementById("kpiKcal").textContent = `${Math.round(tot.kcal)} kcal`; document.getElementById("kpiKcalSub").textContent = `Meta: ${t.kcal} kcal (Restam ${Math.round(t.kcal - tot.kcal)})`; setBar("barKcal", tot.kcal / t.kcal * 100, tot.kcal > t.kcal ? "danger" : "");  document.getElementById("kpiProt").textContent = `${tot.prot.toFixed(1)} g`;
-  document.getElementById("kpiProtSub").textContent = `Meta: ${t.prot} g (Faltam${Math.max(0, t.prot - tot.prot).toFixed(1)} g)`;
-  setBar("barProt", tot.prot / t.prot * 100, tot.prot < t.prot * 0.6 ? "warn" : "");
+  document.getElementById("kpiKcal").textContent = Math.round(tot.kcal) + " kcal";
+  document.getElementById("kpiKcalSub").textContent = "Meta: " + t.kcal + " kcal (Restam " + Math.round(t.kcal - tot.kcal) + ")";
+  setBar("barKcal", (tot.kcal / t.kcal) * 100, tot.kcal > t.kcal ? "danger" : "");
 
-  document.getElementById("kpiCarb").textContent = `${tot.carb.toFixed(1)} g`; document.getElementById("kpiCarbSub").textContent = `Meta: ${t.carb} g (Saldo ${(t.carb - tot.carb).toFixed(1)} g)`; setBar("barCarb", tot.carb / t.carb * 100, tot.carb > t.carb ? "danger" : tot.carb > t.carb * 0.85 ? "warn" : "");  document.getElementById("kpiFat").textContent = `${tot.fat.toFixed(1)} g`;
-  document.getElementById("kpiFatSub").textContent = `Teto Biliar: ${t.fat} g (Livre${(t.fat - tot.fat).toFixed(1)} g)`;
-  setBar("barFat", tot.fat / t.fat * 100, tot.fat > t.fat ? "danger" : tot.fat > t.fat * 0.8 ? "warn" : "");
+  document.getElementById("kpiProt").textContent = tot.prot.toFixed(1) + " g";
+  document.getElementById("kpiProtSub").textContent = "Meta: " + t.prot + " g (Faltam " + Math.max(0, t.prot - tot.prot).toFixed(1) + " g)";
+  setBar("barProt", (tot.prot / t.prot) * 100, tot.prot < t.prot * 0.6 ? "warn" : "");
 
-  document.getElementById("kpiFib").textContent = `${tot.fib.toFixed(1)} g`; document.getElementById("kpiFibSub").textContent = `Meta: ${t.fib} g (Faltam ${Math.max(0, t.fib - tot.fib).toFixed(1)} g)`; setBar("barFib", tot.fib / t.fib * 100, "");  document.getElementById("kpiWater").textContent = `${d.water || 0} mL`;
-  document.getElementById("kpiWaterSub").textContent = `Meta: ${t.water} mL (Faltam${Math.max(0, t.water - (d.water || 0))} mL)`;
-  setBar("barWater", (d.water || 0) / t.water * 100, "info");
+  document.getElementById("kpiCarb").textContent = tot.carb.toFixed(1) + " g";
+  document.getElementById("kpiCarbSub").textContent = "Meta: " + t.carb + " g (Saldo " + (t.carb - tot.carb).toFixed(1) + " g)";
+  setBar("barCarb", (tot.carb / t.carb) * 100, tot.carb > t.carb ? "danger" : (tot.carb > t.carb * 0.85 ? "warn" : ""));
+
+  document.getElementById("kpiFat").textContent = tot.fat.toFixed(1) + " g";
+  document.getElementById("kpiFatSub").textContent = "Teto Biliar: " + t.fat + " g (Livre " + (t.fat - tot.fat).toFixed(1) + " g)";
+  setBar("barFat", (tot.fat / t.fat) * 100, tot.fat > t.fat ? "danger" : (tot.fat > t.fat * 0.8 ? "warn" : ""));
+
+  document.getElementById("kpiFib").textContent = tot.fib.toFixed(1) + " g";
+  document.getElementById("kpiFibSub").textContent = "Meta: " + t.fib + " g (Faltam " + Math.max(0, t.fib - tot.fib).toFixed(1) + " g)";
+  setBar("barFib", (tot.fib / t.fib) * 100, "");
+
+  document.getElementById("kpiWater").textContent = (d.water || 0) + " mL";
+  document.getElementById("kpiWaterSub").textContent = "Meta: " + t.water + " mL (Faltam " + Math.max(0, t.water - (d.water || 0)) + " mL)";
+  setBar("barWater", ((d.water || 0) / t.water) * 100, "info");
 
   const alerts = [];
-  if (tot.fat > t.fat) alerts.push({ type: "danger", msg: `⚠️ Teto biliar ultrapassado (${tot.fat.toFixed(1)}g / ${t.fat}g). Zere gorduras extras até dormir.` });
-  else if (tot.fat > t.fat * 0.85) alerts.push({ type: "warn", msg: `⚡ Atenção ao teto biliar: restam apenas \${(t.fat - tot.fat).toFixed(1)}g de gordura livre hoje.` });
-  if (tot.carb > t.carb) alerts.push({ type: "warn", msg: `🍞 Carboidratos \${(tot.carb - t.carb).toFixed(1)}g acima da meta (${tot.carb.toFixed(1)}g / ${t.carb}g). Priorize proteínas magras.` });
-  if (tot.kcal > 0 && tot.prot < t.prot * 0.65) alerts.push({ type: "warn", msg: `🥩 Faltam \${(t.prot - tot.prot).toFixed(1)}g de proteína. Sugestão: 1,5 a 2 scoops de Soy Protein com água + psyllium.` });
-  if ((d.water || 0) < t.water * 0.5) alerts.push({ type: "warn", msg: `💧 Hidratação baixa (${d.water \vert{}\vert{} 0} mL de${t.water} mL). Reforce o consumo de água pura ou com limão.` });
-  if (alerts.length === 0 && tot.kcal > 0) alerts.push({ type: "ok", msg: `✅ Excelente controle metabólico hoje! Calorias, carboidratos e teto biliar dentro do planejado.` });
+  if (tot.fat > t.fat) alerts.push({ type: "danger", msg: "⚠️ Teto biliar ultrapassado (" + tot.fat.toFixed(1) + "g / " + t.fat + "g). Zere gorduras extras até dormir." });
+  else if (tot.fat > t.fat * 0.85) alerts.push({ type: "warn", msg: "⚡ Atenção ao teto biliar: restam apenas " + (t.fat - tot.fat).toFixed(1) + "g de gordura livre hoje." });
+  if (tot.carb > t.carb) alerts.push({ type: "warn", msg: "🍞 Carboidratos " + (tot.carb - t.carb).toFixed(1) + "g acima da meta. Priorize proteínas magras." });
+  if (tot.kcal > 0 && tot.prot < t.prot * 0.65) alerts.push({ type: "warn", msg: "🥩 Faltam " + (t.prot - tot.prot).toFixed(1) + "g de proteína. Sugestão: 1,5 scoop Soy Protein c/ água + psyllium." });
+  if ((d.water || 0) < t.water * 0.5) alerts.push({ type: "warn", msg: "💧 Hidratação baixa (" + (d.water || 0) + " mL de " + t.water + " mL). Reforce água pura ou com limão." });
+  if (alerts.length === 0 && tot.kcal > 0) alerts.push({ type: "ok", msg: "✅ Excelente controle metabólico hoje!" });
 
-  document.getElementById("alertsBox").innerHTML = alerts.map(a => `<div class="alert ${a.type}">${a.msg}</div>`).join("");
-
-  document.getElementById("quickGrid").innerHTML = PRESETS.map((p, i) => `
-    <button class="quick-btn" onclick="addPreset(\${i})">
-      <strong>+ \${p.desc.split("(")[0].trim()}</strong>
-      <span>${p.kcal} kcal • ${p.prot}g P • ${p.carb}g C • ${p.fat}g G</span>
-    </button>
-  `).join("");
-
-  document.getElementById("mealsTable").innerHTML = d.meals.length === 0
-    ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Nenhum alimento lançado para esta data ainda.</td></tr>`
-    : d.meals.map((m, i) => `
-      <tr>
-        <td>\${m.meal}</td>
-        <td>\${m.desc}</td>
-        <td class="num">\${Math.round(m.kcal)}</td>
-        <td class="num">\${m.prot.toFixed(1)}</td>
-        <td class="num">\${m.carb.toFixed(1)}</td>
-        <td class="num">\${m.fat.toFixed(1)}</td>
-        <td class="num">\${m.fib.toFixed(1)}</td>
-        <td class="num"><button class="del-btn" onclick="deleteMeal(\${i})">✕</button></td>
-      </tr>
-    `).join("");
-
-  document.getElementById("suppGrid").innerHTML = SUPPLEMENTS.map(s => {
-    const chk = d.supps.includes(s.id);
-    return `<div class="supp-item ${chk ? "checked" : ""}" onclick="toggleSupp('${s.id}')">
-      <div>
-        <div style="font-weight:600;font-size:0.9rem;">\${s.name}</div>
-        <div style="font-size:0.78rem;color:var(--muted);">\${s.dose}</div>
-      </div>
-      <div style="font-size:1.2rem;">\${chk ? "✅" : "⬜"}</div>
-    </div>`;
+  document.getElementById("alertsBox").innerHTML = alerts.map(function(a) {
+    return '<div class="alert ' + a.type + '">' + a.msg + '</div>';
   }).join("");
 
-  const hasB = d.supps.includes("bigens");
-  const hasMg = d.supps.includes("magnesio");
+  document.getElementById("quickGrid").innerHTML = PRESETS.map(function(p, i) {
+    return '<button type="button" class="quick-btn" data-preset="' + i + '">' +
+      '<strong>+ ' + p.desc.split("(")[0].trim() + '</strong>' +
+      '<span>' + p.kcal + ' kcal • ' + p.prot + 'g P • ' + p.carb + 'g C • ' + p.fat + 'g G</span>' +
+      '</button>';
+  }).join("");
+
+  document.getElementById("mealsTable").innerHTML = d.meals.length === 0
+    ? '<tr><td colspan="8" style="text-align:center;color:var(--muted);">Nenhum alimento lançado para esta data.</td></tr>'
+    : d.meals.map(function(m, i) {
+        return '<tr>' +
+          '<td>' + m.meal + '</td>' +
+          '<td>' + m.desc + '</td>' +
+          '<td class="num">' + Math.round(m.kcal) + '</td>' +
+          '<td class="num">' + m.prot.toFixed(1) + '</td>' +
+          '<td class="num">' + m.carb.toFixed(1) + '</td>' +
+          '<td class="num">' + m.fat.toFixed(1) + '</td>' +
+          '<td class="num">' + m.fib.toFixed(1) + '</td>' +
+          '<td class="num"><button type="button" class="del-btn" data-del="' + i + '">✕</button></td>' +
+          '</tr>';
+      }).join("");
+
+  document.getElementById("suppGrid").innerHTML = SUPPLEMENTS.map(function(s) {
+    const chk = d.supps.indexOf(s.id) !== -1;
+    return '<div class="supp-item ' + (chk ? "checked" : "") + '" data-supp="' + s.id + '">' +
+      '<div>' +
+        '<div style="font-weight:600;font-size:0.9rem;">' + s.name + '</div>' +
+        '<div style="font-size:0.78rem;color:var(--muted);">' + s.dose + '</div>' +
+      '</div>' +
+      '<div style="font-size:1.2rem;">' + (chk ? "✅" : "⬜") + '</div>' +
+      '</div>';
+  }).join("");
+
+  const hasB = d.supps.indexOf("bigens") !== -1;
+  const hasMg = d.supps.indexOf("magnesio") !== -1;
   const estFoodMg = Math.round(tot.kcal * 0.16);
-  const estFoodVitC = d.meals.some(m => m.desc.toLowerCase().includes("kuvings") || m.desc.toLowerCase().includes("suco")) ? 126.5 : Math.round(tot.fib * 2.5);
+  const estFoodVitC = d.meals.some(function(m) {
+    const low = m.desc.toLowerCase();
+    return low.indexOf("kuvings") !== -1 || low.indexOf("suco") !== -1;
+  }) ? 126.5 : Math.round(tot.fib * 2.5);
   const estFoodZn = Number((tot.prot * 0.11).toFixed(1));
   const micros = [
     { name: "Magnésio (mg)", food: estFoodMg, supp: hasMg ? 350 : 0, idr: 420 },
@@ -754,13 +911,176 @@ function renderAll() {
     { name: "Vitamina B12 (mcg)", food: Number((tot.prot * 0.04).toFixed(2)), supp: hasB ? 9.9 : 0, idr: 2.4 },
     { name: "Vitamina B9 Folato (mcg)", food: Math.round(tot.fib * 14), supp: hasB ? 614.9 : 0, idr: 400 }
   ];
-  document.getElementById("microTable").innerHTML = micros.map(mc => {
+  document.getElementById("microTable").innerHTML = micros.map(function(mc) {
     const sum = mc.food + mc.supp;
-    const pct = Math.round(sum / mc.idr * 100);
-    return `<tr>
-      <td>\${mc.name}</td>
-      <td class="num">\${mc.food}</td>
-      <td class="num">\${mc.supp}</td>
-      <td class="num"><strong>\${typeof sum === "number" && !Number.isInteger(sum) ? sum.toFixed(1) : sum}</strong></td>
-      <td class="num">\${mc.idr}</td>
-      <td class="num" style="color:\${pct >= 100 ? "var(--accent)" : "var
+    const pct = Math.round((sum / mc.idr) * 100);
+    return '<tr>' +
+      '<td>' + mc.name + '</td>' +
+      '<td class="num">' + mc.food + '</td>' +
+      '<td class="num">' + mc.supp + '</td>' +
+      '<td class="num"><strong>' + (typeof sum === "number" && !Number.isInteger(sum) ? sum.toFixed(1) : sum) + '</strong></td>' +
+      '<td class="num">' + mc.idr + '</td>' +
+      '<td class="num" style="color:' + (pct >= 100 ? "var(--accent)" : "var(--warn)") + '">' + pct + '%</td>' +
+      '</tr>';
+  }).join("");
+
+  const weights = state.biometry.filter(function(b) { return b.weight; });
+  const lastW = weights.length ? weights[weights.length - 1].weight : 104.4;
+  document.getElementById("bioCurrentW").textContent = lastW.toFixed(1) + " kg";
+  document.getElementById("bioDeltaW").textContent = (lastW - 107.0).toFixed(1) + " kg (" + (((lastW - 107.0) / 107.0) * 100).toFixed(1) + "%) desde o início";
+  document.getElementById("bioRemW").textContent = (lastW - 90.0).toFixed(1) + " kg";
+  document.getElementById("bioPctGoal").textContent = (((107.0 - lastW) / 17.0) * 100).toFixed(1) + "% do caminho concluído";
+
+  document.getElementById("bioTable").innerHTML = state.biometry.slice().reverse().map(function(b) {
+    const dayObj = state.days[b.date];
+    const dayKcal = dayObj && dayObj.meals.length ? dayObj.meals.reduce(function(s, m) { return s + m.kcal; }, 0) : b.kcal;
+    const dayWater = dayObj && dayObj.water ? dayObj.water : b.water;
+    return '<tr>' +
+      '<td>' + b.date + '</td>' +
+      '<td class="num">' + (b.weight ? b.weight.toFixed(1) + " kg" : "—") + '</td>' +
+      '<td class="num">' + (b.fatPct ? b.fatPct.toFixed(1) + "%" : "—") + '</td>' +
+      '<td class="num">' + (b.lean ? b.lean.toFixed(1) + " kg" : "—") + '</td>' +
+      '<td>' + (b.sleep || "—") + '</td>' +
+      '<td class="num">' + (b.rhr || "—") + '</td>' +
+      '<td class="num">' + (b.hrv ? b.hrv.toFixed(1) : "—") + '</td>' +
+      '<td class="num">' + (dayWater || 0) + '</td>' +
+      '<td class="num">' + Math.round(dayKcal || 0) + '</td>' +
+      '</tr>';
+  }).join("");
+
+  saveState();
+  renderCatalog();
+  drawChart();
+}
+
+function setBar(id, pct, cls) {
+  const el = document.getElementById(id);
+  el.style.width = Math.min(100, Math.max(0, pct)) + "%";
+  el.className = "bar-fill " + (cls || "");
+}
+
+function renderCatalog() {
+  const q = (document.getElementById("catSearch").value || "").toLowerCase();
+  const filtered = PRESETS.filter(function(p) { return p.desc.toLowerCase().indexOf(q) !== -1; });
+  document.getElementById("catTable").innerHTML = filtered.map(function(p) {
+    const realIdx = PRESETS.indexOf(p);
+    return '<tr>' +
+      '<td>' + p.desc + '</td>' +
+      '<td>' + p.meal + '</td>' +
+      '<td class="num">' + p.kcal + '</td>' +
+      '<td class="num">' + p.prot.toFixed(1) + '</td>' +
+      '<td class="num">' + p.carb.toFixed(1) + '</td>' +
+      '<td class="num">' + p.fat.toFixed(1) + '</td>' +
+      '<td class="num">' + p.fib.toFixed(1) + '</td>' +
+      '<td class="num"><button type="button" class="btn-primary" style="padding:4px 8px;font-size:0.78rem;" data-preset="' + realIdx + '">+ Lançar</button></td>' +
+      '</tr>';
+  }).join("");
+}
+
+function drawChart() {
+  const svg = document.getElementById("weightChart");
+  const pts = state.biometry.filter(function(b) { return b.weight; });
+  if (pts.length < 2) return;
+  const minW = 88, maxW = 109;
+  const w = 760, h = 180, padX = 40, padY = 20;
+  const coords = pts.map(function(p, i) {
+    const x = padX + (i / (pts.length - 1)) * (w - padX * 2);
+    const y = padY + ((maxW - p.weight) / (maxW - minW)) * (h - padY * 2);
+    return { x: x, y: y, label: p.date.slice(5) + ": " + p.weight + "kg" };
+  });
+  const goalY = padY + ((maxW - 90) / (maxW - minW)) * (h - padY * 2);
+  const pathD = coords.map(function(c, i) { return (i === 0 ? "M" : "L") + " " + c.x + " " + c.y; }).join(" ");
+
+  svg.innerHTML =
+    '<line x1="' + padX + '" y1="' + goalY + '" x2="' + (w - padX) + '" y2="' + goalY + '" stroke="#10b981" stroke-dasharray="5,5" stroke-width="1.5"/>' +
+    '<text x="' + (w - padX - 85) + '" y="' + (goalY - 6) + '" fill="#10b981" font-size="11">Meta: 90,0 kg</text>' +
+    '<path d="' + pathD + '" fill="none" stroke="#38bdf8" stroke-width="3"/>' +
+    coords.map(function(c) {
+      return '<circle cx="' + c.x + '" cy="' + c.y + '" r="5" fill="#38bdf8"/>' +
+        '<text x="' + (c.x - 24) + '" y="' + (c.y - 10) + '" fill="#f8fafc" font-size="11">' + c.label + '</text>';
+    }).join("");
+}
+
+function exportCSV() {
+  const rows = ["Data,Refeicao,Descricao,Calorias,Proteinas,Carboidratos,Gorduras,Fibras,Agua_mL"];
+  Object.keys(state.days).sort().forEach(function(dt) {
+    const d = state.days[dt];
+    d.meals.forEach(function(m) {
+      rows.push('"' + dt + '","' + m.meal + '","' + m.desc.split('"').join('""') + '",' + m.kcal + ',' + m.prot + ',' + m.carb + ',' + m.fat + ',' + m.fib + ',' + (d.water || 0));
+    });
+  });
+  downloadFile("projeto_saude_90kg_export.csv", rows.join("\n"), "text/csv;charset=utf-8;");
+}
+
+function exportJSON() {
+  downloadFile("projeto_saude_90kg_backup.json", JSON.stringify(state, null, 2), "application/json");
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+// Event Listeners centralizados (funciona 100% no iOS Safari / PWA)
+document.addEventListener("DOMContentLoaded", function() {
+  const todayISO = getTodayLocalISO();
+  const dp = document.getElementById("datePicker");
+  dp.value = todayISO;
+  dp.addEventListener("change", renderAll);
+
+  const bd = document.getElementById("bioDate");
+  if (bd) bd.value = todayISO;
+
+  const initUrl = getActiveSheetsUrl();
+  const initToken = getActiveSheetsToken();
+  if (initUrl && document.getElementById("sheetsUrl")) document.getElementById("sheetsUrl").value = initUrl;
+  if (initToken && document.getElementById("sheetsToken")) document.getElementById("sheetsToken").value = initToken;
+
+  document.getElementById("modeToggle").addEventListener("click", toggleMode);
+  document.getElementById("syncBtn").addEventListener("click", function() { syncAllBidirectional(false); });
+  document.getElementById("btnW250").addEventListener("click", function() { addWater(250); });
+  document.getElementById("btnW500").addEventListener("click", function() { addWater(500); });
+  document.getElementById("btnWm250").addEventListener("click", function() { addWater(-250); });
+  document.getElementById("btnAddManual").addEventListener("click", addManualMeal);
+  document.getElementById("btnAddBio").addEventListener("click", addBiometry);
+  document.getElementById("catSearch").addEventListener("input", renderCatalog);
+  document.getElementById("btnSaveCfg").addEventListener("click", saveSheetsConfig);
+  document.getElementById("btnSyncTab").addEventListener("click", function() { syncAllBidirectional(false); });
+  document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
+  document.getElementById("btnExportJson").addEventListener("click", exportJSON);
+
+  document.getElementById("tabsBar").addEventListener("click", function(e) {
+    const btn = e.target.closest(".tab");
+    if (btn && btn.dataset.tab) {
+      switchTab(btn.dataset.tab, btn);
+    }
+  });
+
+  document.body.addEventListener("click", function(e) {
+    const pBtn = e.target.closest("[data-preset]");
+    if (pBtn) {
+      addPreset(Number(pBtn.dataset.preset));
+      return;
+    }
+    const delBtn = e.target.closest("[data-del]");
+    if (delBtn) {
+      deleteMeal(Number(delBtn.dataset.del));
+      return;
+    }
+    const suppItem = e.target.closest("[data-supp]");
+    if (suppItem) {
+      toggleSupp(suppItem.dataset.supp);
+    }
+  });
+
+  renderAll();
+  if (initUrl) {
+    syncAllBidirectional(true);
+  }
+});
+</script>
+</body>
+</html>
