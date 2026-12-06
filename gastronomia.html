@@ -201,7 +201,7 @@
     <div class="section-top">
       <h2 id="sectionHeading">Grade Semanal de Rotina (Seg–Sex)</h2>
       <div class="section-actions">
-        <button id="btnPrintRotina" class="btn-secondary" type="button">🖨️ Imprimir Lista de Compras</button>
+        <button id="btnPrintRotina" class="btn-secondary" type="button" title="Imprimir lista consolidada de ingredientes" aria-label="Imprimir lista consolidada de ingredientes">🖨️</button>
         <button id="btnNextWeek" class="btn-primary" type="button">+ Gerar Próxima Semana</button>
       </div>
     </div>
@@ -219,7 +219,7 @@
         <h2 id="modalTitle">Título</h2>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button id="btnPrintModalRecipe" class="btn-secondary" type="button" style="padding:6px 10px;font-size:0.82rem;">🖨️ Imprimir</button>
+        <button id="btnPrintModalRecipe" class="btn-secondary" type="button" style="padding:6px 10px;font-size:0.82rem;" title="Imprimir receita" aria-label="Imprimir receita">🖨️</button>
         <button id="btnCloseModal" type="button">✕</button>
       </div>
     </div>
@@ -471,7 +471,7 @@ function renderCatalogCards(container, list, badgeKind) {
       : (badgeKind === "zero" ? "ZERO ÁLCOOL" : "ALCOÓLICO");
 
     const printRecipeBtn = badgeKind === "evento"
-      ? '<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.8rem;" data-print-recipe="' + r.id + '">🖨️ Imprimir</button>'
+      ? '<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.8rem;" data-print-recipe="' + r.id + '" title="Imprimir receita" aria-label="Imprimir receita">🖨️</button>'
       : '';
 
     return '<div class="item-card">' +
@@ -513,7 +513,6 @@ function escapeHtml(str) {
 
 function parseIngredientLine(raw) {
   const clean = String(raw || "").trim();
-  // Tenta extrair quantidade + unidade no início (ex: "200g de patinho", "2 colheres de azeite", "1/2 limão")
   const match = clean.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|unid(?:ade)?s?|fatias?|col(?:heres?)?(?:\s+de\s+(?:sopa|chá))?|xíc(?:aras?)?|dentes?|ramos?|folhas?|lata?s?|potes?|scoops?)?\s*(?:de\s+)?(.+)$/i);
   if (match) {
     const qty = parseFloat(match[1].replace(",", "."));
