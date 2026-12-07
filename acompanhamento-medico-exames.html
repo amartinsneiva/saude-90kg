@@ -117,6 +117,13 @@
       background: var(--accent);
     }
 
+    .btn-icon {
+      padding: 8px 11px;
+      min-width: 38px;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
     .status-strip {
       display: flex;
       flex-wrap: wrap;
@@ -151,12 +158,20 @@
     .dot.err { background: var(--danger); }
     .dot.info { background: var(--info); }
 
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
     .tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 20px;
       overflow-x: auto;
       padding-bottom: 4px;
+      flex: 1;
     }
 
     .tab {
@@ -369,10 +384,68 @@
       font-size: 0.9rem;
     }
 
+    .empty-hint {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
     @media (max-width: 640px) {
       h1 { font-size: 1.2rem; }
       .kpi-val { font-size: 1.25rem; }
       body { padding: 12px; }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #0f172a;
+        padding: 0;
+      }
+      .controls, .status-strip, .tabs-bar, .filter-row, .btn-icon {
+        display: none !important;
+      }
+      header {
+        border-bottom: 1px solid #cbd5e1;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+      }
+      .badge-goal {
+        border: 1px solid #0f172a;
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+      .subtitle {
+        color: #475569;
+      }
+      .grid-kpi {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .kpi, .section, .alert {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .kpi-title, .kpi-sub, th {
+        color: #475569 !important;
+      }
+      .bar {
+        display: none;
+      }
+      .panel {
+        display: none !important;
+      }
+      .panel.active {
+        display: block !important;
+      }
+      .badge {
+        border: 1px solid #64748b !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+      }
     }
   </style>
 </head>
@@ -420,7 +493,7 @@
       <div class="kpi">
         <div class="kpi-title">Exames Laboratoriais</div>
         <div class="kpi-val" id="kpiLab">0</div>
-        <div class="kpi-sub" id="kpiLabSub">0 alterados / 0 normais</div>
+        <div class="kpi-sub" id="kpiLabSub">Nenhum exame lançado</div>
         <div class="bar"><div class="bar-fill" id="barLab" style="width: 0%;"></div></div>
       </div>
 
@@ -432,18 +505,23 @@
       </div>
     </section>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="resumo" onclick="switchTab('resumo', this)">📌 Resumo & Ações Clínicas</button>
-      <button class="tab" data-tab="perfil" onclick="switchTab('perfil', this)">🧬 Perfil Clínico</button>
-      <button class="tab" data-tab="periodicos" onclick="switchTab('periodicos', this)">📅 Exames Periódicos</button>
-      <button class="tab" data-tab="laboratoriais" onclick="switchTab('laboratoriais', this)">🧪 Exames Laboratoriais</button>
-      <button class="tab" data-tab="consultas" onclick="switchTab('consultas', this)">👨‍⚕️ Consultas Médicas</button>
+    <div class="tabs-bar">
+      <div class="tabs">
+        <button class="tab active" data-tab="resumo" onclick="switchTab('resumo', this)">📌 Resumo & Ações Clínicas</button>
+        <button class="tab" data-tab="perfil" onclick="switchTab('perfil', this)">🧬 Perfil Clínico</button>
+        <button class="tab" data-tab="periodicos" onclick="switchTab('periodicos', this)">📅 Exames Periódicos</button>
+        <button class="tab" data-tab="laboratoriais" onclick="switchTab('laboratoriais', this)">🧪 Exames Laboratoriais</button>
+        <button class="tab" data-tab="consultas" onclick="switchTab('consultas', this)">👨‍⚕️ Consultas Médicas</button>
+      </div>
+      <button type="button" class="btn-icon" onclick="printActiveTab()" title="Imprimir aba atual" aria-label="Imprimir aba atual">🖨️</button>
     </div>
 
+    <!-- ABA 0: RESUMO & AÇÕES -->
     <section id="panel-resumo" class="panel active">
       <div class="section">
         <div class="section-header">
           <h2>⚡ Pendências de Agendamento & Pontos de Atenção</h2>
+          <button type="button" class="btn-icon" onclick="printTab('resumo')" title="Imprimir Resumo" aria-label="Imprimir Resumo">🖨️</button>
         </div>
         <div class="table-wrap" id="tableResumoPendencias"></div>
       </div>
@@ -456,22 +534,25 @@
       </div>
     </section>
 
+    <!-- ABA 1: PERFIL CLÍNICO -->
     <section id="panel-perfil" class="panel">
       <div class="section">
         <div class="section-header">
-          <h2>🧬 Perfil Clínico (<code>Perfil_Clinico</code>)</h2>
+          <h2>🧬 Perfil Clínico</h2>
           <div class="filter-row">
             <input type="text" id="filterPerfil" placeholder="Filtrar parâmetro ou observação..." oninput="renderAll()" />
+            <button type="button" class="btn-icon" onclick="printTab('perfil')" title="Imprimir Perfil Clínico" aria-label="Imprimir Perfil Clínico">🖨️</button>
           </div>
         </div>
         <div class="table-wrap" id="tablePerfil"></div>
       </div>
     </section>
 
+    <!-- ABA 2: EXAMES PERIÓDICOS -->
     <section id="panel-periodicos" class="panel">
       <div class="section">
         <div class="section-header">
-          <h2>📅 Exames Periódicos (<code>Exames_Periodicos</code>)</h2>
+          <h2>📅 Exames Periódicos</h2>
           <div class="filter-row">
             <select id="statusPeriodicos" onchange="renderAll()">
               <option value="">Todos os status</option>
@@ -480,16 +561,18 @@
               <option value="atras">Atrasado / Vencido</option>
             </select>
             <input type="text" id="filterPeriodicos" placeholder="Filtrar exame, frequência ou observação..." oninput="renderAll()" />
+            <button type="button" class="btn-icon" onclick="printTab('periodicos')" title="Imprimir Exames Periódicos" aria-label="Imprimir Exames Periódicos">🖨️</button>
           </div>
         </div>
         <div class="table-wrap" id="tablePeriodicos"></div>
       </div>
     </section>
 
+    <!-- ABA 3: EXAMES LABORATORIAIS -->
     <section id="panel-laboratoriais" class="panel">
       <div class="section">
         <div class="section-header">
-          <h2>🧪 Exames Laboratoriais (<code>Exames_Laboratoriais</code>)</h2>
+          <h2>🧪 Exames Laboratoriais</h2>
           <div class="filter-row">
             <select id="statusLab" onchange="renderAll()">
               <option value="">Todos os status</option>
@@ -498,18 +581,36 @@
               <option value="baixo">Baixo</option>
             </select>
             <input type="text" id="filterLab" placeholder="Filtrar biomarcador, categoria ou laboratório..." oninput="renderAll()" />
+            <button type="button" class="btn-icon" onclick="printTab('laboratoriais')" title="Imprimir Exames Laboratoriais" aria-label="Imprimir Exames Laboratoriais">🖨️</button>
           </div>
         </div>
         <div class="table-wrap" id="tableLab"></div>
       </div>
     </section>
 
+    <!-- ABA 4: CONSULTAS MÉDICAS -->
     <section id="panel-consultas" class="panel">
       <div class="section">
         <div class="section-header">
-          <h2>👨‍⚕️ Consultas Médicas (<code>Consultas_Medicas</code>)</h2>
+          <h2>👨‍⚕️ Consultas Médicas — Pendentes no Ano</h2>
           <div class="filter-row">
-            <input type="text" id="filterConsultas" placeholder="Filtrar especialidade, médico, conduta ou status..." oninput="renderAll()" />
+            <button type="button" class="btn-icon" onclick="printTab('consultas')" title="Imprimir Consultas Médicas" aria-label="Imprimir Consultas Médicas">🖨️</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="tableConsultasPendentes"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2>🗂️ Histórico de Consultas Realizadas</h2>
+          <div class="filter-row">
+            <select id="statusConsultas" onchange="renderAll()">
+              <option value="">Todos os status</option>
+              <option value="pendente">Pendente no Ano</option>
+              <option value="realiz">Realizada / Concluída</option>
+              <option value="agend">Agendada</option>
+            </select>
+            <input type="text" id="filterConsultas" placeholder="Filtrar especialidade, médico, conduta ou data limite..." oninput="renderAll()" />
           </div>
         </div>
         <div class="table-wrap" id="tableConsultas"></div>
@@ -518,9 +619,25 @@
   </div>
 
   <script>
-    // URL fixa do Web App (/exec) do Google Apps Script
-    // Substitua pela URL /exec publicada do seu projeto caso ainda não esteja definida.
-    const MED_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxeVYOwuz7F_O4YIdUFKgsp2IJBLW8cZW-YddXQ5q_kbYVOyYCRpwy8DofGo4rLRcylnQ/exec";
+    const MED_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz_SAUDE90KG_MED_EXEC/exec";
+
+    const ROTINA_ANUAL_CONSULTAS = [
+      {
+        Especialidade: "Clínico Geral / Endocrinologista",
+        Periodicidade_Meses: 12,
+        Motivo_Padrao: "Acompanhamento metabólico, emagrecimento (meta 90kg) e controle contínuo de colesterol."
+      },
+      {
+        Especialidade: "Cardiologista",
+        Periodicidade_Meses: 12,
+        Motivo_Padrao: "Avaliação cardiovascular anual e liberação para progressão de treino."
+      },
+      {
+        Especialidade: "Urologista",
+        Periodicidade_Meses: 12,
+        Motivo_Padrao: "Check-up preventivo masculino anual (53 anos)."
+      }
+    ];
 
     const FALLBACK_DATA = {
       spreadsheetTitle: "Acompanhamento Médico e Exames - Saúde 90kg",
@@ -538,44 +655,28 @@
       ],
       examesPeriodicos: [
         {
-          Especialidade_Exame: "Lipidograma + Glicemia/HbA1c + TGO/TGP/CPK",
-          Frequencia_Sugerida: "Trimestral",
-          Ultima_Realizacao: "",
-          Proxima_Data_Prevista: "",
-          Status: "A Agendar",
-          Observacoes_Clinicas: "Monitoramento metabolico, controle de colesterol (estatina), glicemia e enzimas hepaticas/musculares."
-        },
-        {
-          Especialidade_Exame: "Avaliacao Cardiologica (ECG / Teste Ergometrico)",
-          Frequencia_Sugerida: "Semestral / Anual",
-          Ultima_Realizacao: "",
-          Proxima_Data_Prevista: "",
-          Status: "A Agendar",
-          Observacoes_Clinicas: "Aptidao cardiovascular para progressao de exercicios e perda de peso segura."
-        },
-        {
-          Especialidade_Exame: "Painel Hormonal e Vitaminas (D, B12, Ferritina)",
-          Frequencia_Sugerida: "Trimestral",
-          Ultima_Realizacao: "",
-          Proxima_Data_Prevista: "",
-          Status: "A Agendar",
-          Observacoes_Clinicas: "Suporte a perda de peso, disposicao e reposicao de micronutrientes."
-        },
-        {
-          Especialidade_Exame: "Avaliacao Ortopedica / Funcional (Coluna e Joelho)",
-          Frequencia_Sugerida: "Semestral",
-          Ultima_Realizacao: "",
-          Proxima_Data_Prevista: "",
-          Status: "A Agendar",
-          Observacoes_Clinicas: "Historico de fratura na coluna e cirurgia no joelho (sem sequela): fortalecimento e prevencao de sobrecarga."
-        },
-        {
-          Especialidade_Exame: "Check-up Masculino (PSA Total/Livre + USG Abdomen)",
+          Especialidade_Exame: "Exame de Sangue Completo",
           Frequencia_Sugerida: "Anual",
           Ultima_Realizacao: "",
           Proxima_Data_Prevista: "",
           Status: "A Agendar",
-          Observacoes_Clinicas: "Rastreio preventivo aos 53 anos e avaliacao abdominal completa (esteatose hepatica, rins e prostata)."
+          Observacoes_Clinicas: "Hemograma completo, perfil lipídico (colesterol total/frações e triglicerídeos), glicemia/HbA1c, função hepática/renal (TGO, TGP, ureia, creatinina), CPK e vitaminas/hormônios (D, B12, ferritina)."
+        },
+        {
+          Especialidade_Exame: "Avaliação Cardiológica (ECG / Teste Ergométrico)",
+          Frequencia_Sugerida: "Anual",
+          Ultima_Realizacao: "",
+          Proxima_Data_Prevista: "",
+          Status: "A Agendar",
+          Observacoes_Clinicas: "Aptidão cardiovascular anual para progressão de exercícios e perda de peso segura."
+        },
+        {
+          Especialidade_Exame: "Check-up Masculino (PSA Total/Livre + USG Abdômen)",
+          Frequencia_Sugerida: "Anual",
+          Ultima_Realizacao: "",
+          Proxima_Data_Prevista: "",
+          Status: "A Agendar",
+          Observacoes_Clinicas: "Rastreio preventivo aos 53 anos e avaliação abdominal completa (esteatose hepática, rins e próstata)."
         }
       ],
       examesLaboratoriais: [],
@@ -602,16 +703,148 @@
     function switchTab(id, btn) {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+      if (btn) {
+        btn.classList.add("active");
+      } else {
+        const targetBtn = document.querySelector(`.tab[data-tab="${id}"]`);
+        if (targetBtn) targetBtn.classList.add("active");
+      }
       const panel = document.getElementById("panel-" + id);
       if (panel) panel.classList.add("active");
+    }
+
+    function printActiveTab() {
+      window.print();
+    }
+
+    function printTab(id) {
+      switchTab(id);
+      setTimeout(() => window.print(), 60);
+    }
+
+    function normalizeExamesPeriodicos(list) {
+      const base = Array.isArray(list) ? list : [];
+      const filtered = base.filter(item => {
+        const nome = String(item.Especialidade_Exame || "").toLowerCase();
+        return !nome.includes("lipidograma")
+          && !nome.includes("painel hormonal")
+          && !nome.includes("ortop");
+      });
+
+      const hasSangueCompleto = filtered.some(item =>
+        String(item.Especialidade_Exame || "").toLowerCase().includes("exame de sangue completo")
+      );
+
+      if (!hasSangueCompleto) {
+        filtered.unshift({
+          Especialidade_Exame: "Exame de Sangue Completo",
+          Frequencia_Sugerida: "Anual",
+          Ultima_Realizacao: "",
+          Proxima_Data_Prevista: "",
+          Status: "A Agendar",
+          Observacoes_Clinicas: "Hemograma completo, perfil lipídico (colesterol total/frações e triglicerídeos), glicemia/HbA1c, função hepática/renal (TGO, TGP, ureia, creatinina), CPK e vitaminas/hormônios (D, B12, ferritina)."
+        });
+      }
+
+      return filtered.map(item => {
+        const nome = String(item.Especialidade_Exame || "").toLowerCase();
+        if (nome.includes("cardiol")) {
+          return { ...item, Frequencia_Sugerida: "Anual" };
+        }
+        return item;
+      });
+    }
+
+    function parseBrOrIsoDate(dateStr) {
+      const s = String(dateStr || "").trim();
+      if (!s) return null;
+      const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (br) {
+        const d = new Date(Number(br[3]), Number(br[2]) - 1, Number(br[1]));
+        return isNaN(d.getTime()) ? null : d;
+      }
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) {
+        const d = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+        return isNaN(d.getTime()) ? null : d;
+      }
+      return null;
+    }
+
+    function formatBrDate(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return "";
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const yyyy = dateObj.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function addMonths(dateObj, months) {
+      const d = new Date(dateObj.getTime());
+      d.setMonth(d.getMonth() + months);
+      return d;
+    }
+
+    function buildConsultasView(rawConsultas) {
+      const anoAtual = new Date().getFullYear();
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+
+      const historico = (Array.isArray(rawConsultas) ? rawConsultas : []).map(c => {
+        const dt = parseBrOrIsoDate(c.Data_Consulta);
+        let dataLimite = String(c.Data_Limite || c.Proximo_Retorno || "").trim();
+        if (!dataLimite && dt) {
+          dataLimite = formatBrDate(addMonths(dt, 12));
+        }
+        return {
+          ...c,
+          _dateObj: dt,
+          Data_Limite_Calc: dataLimite || "—"
+        };
+      });
+
+      const pendentesNoAno = [];
+
+      ROTINA_ANUAL_CONSULTAS.forEach(rotina => {
+        const key = rotina.Especialidade.split("/")[0].trim().toLowerCase();
+        const matches = historico
+          .filter(h => String(h.Especialidade || "").toLowerCase().includes(key))
+          .sort((a, b) => (b._dateObj ? b._dateObj.getTime() : 0) - (a._dateObj ? a._dateObj.getTime() : 0));
+
+        const ultima = matches[0] || null;
+        const realizadaNoAno = matches.some(m => m._dateObj && m._dateObj.getFullYear() === anoAtual && !String(m.Status || "").toLowerCase().includes("pendente"));
+
+        if (!realizadaNoAno) {
+          let ultimaDataStr = "Sem registro anterior";
+          let dataLimiteDate = new Date(anoAtual, 11, 31);
+
+          if (ultima && ultima._dateObj) {
+            ultimaDataStr = formatBrDate(ultima._dateObj);
+            dataLimiteDate = addMonths(ultima._dateObj, rotina.Periodicidade_Meses || 12);
+          } else if (ultima && ultima.Data_Limite) {
+            const parsedLim = parseBrOrIsoDate(ultima.Data_Limite);
+            if (parsedLim) dataLimiteDate = parsedLim;
+          }
+
+          const vencida = dataLimiteDate < hoje;
+          pendentesNoAno.push({
+            Especialidade: rotina.Especialidade,
+            Ultima_Consulta: ultimaDataStr,
+            Data_Limite: formatBrDate(dataLimiteDate),
+            Status: vencida ? "Atrasada (Limite Vencido)" : `Pendente no Ano (${anoAtual})`,
+            Observacao: rotina.Motivo_Padrao
+          });
+        }
+      });
+
+      return { historico, pendentesNoAno };
     }
 
     function renderBadge(status) {
       const raw = String(status || "").trim();
       const s = raw.toLowerCase();
       if (!raw) return '<span class="badge info">Pendente</span>';
-      if (s.includes("normal") || s.includes("realizado") || s.includes("conclu") || s.includes("em dia")) {
+      if (s.includes("normal") || s.includes("realizado") || s.includes("realizada") || s.includes("conclu") || s.includes("em dia")) {
         return `<span class="badge ok">${escapeHtml(raw)}</span>`;
       }
       if (s.includes("alter") || s.includes("alto") || s.includes("baixo") || s.includes("atras") || s.includes("venc") || s.includes("urg")) {
@@ -620,10 +853,10 @@
       return `<span class="badge">${escapeHtml(raw)}</span>`;
     }
 
-    function renderTable(containerId, headers, rows) {
+    function renderTable(containerId, headers, rows, emptyMsg = "Nenhum registro encontrado para o critério selecionado.", emptyHint = "") {
       const el = document.getElementById(containerId);
       if (!rows.length) {
-        el.innerHTML = '<div class="empty">Nenhum registro encontrado para o critério selecionado.</div>';
+        el.innerHTML = `<div class="empty">${escapeHtml(emptyMsg)}${emptyHint ? `<div class="empty-hint">${escapeHtml(emptyHint)}</div>` : ""}</div>`;
         return;
       }
       const thHtml = headers.map(h => `<th>${escapeHtml(h)}</th>`).join("");
@@ -636,11 +869,11 @@
       return m ? parseFloat(m[1]) : null;
     }
 
-    function updateKpisAndAlerts(data) {
+    function updateKpisAndAlerts(data, consultasView) {
       const perfil = data.perfilClinico || [];
       const periodicos = data.examesPeriodicos || [];
       const lab = data.examesLaboratoriais || [];
-      const consultas = data.consultasMedicas || [];
+      const { historico, pendentesNoAno } = consultasView;
 
       const findPerfil = (key) => {
         const found = perfil.find(r => String(r.parametro || "").toLowerCase().includes(key.toLowerCase()));
@@ -678,20 +911,26 @@
       document.getElementById("kpiLab").textContent = String(lab.length);
       document.getElementById("kpiLabSub").textContent = lab.length
         ? `${labAlterados} alterados • ${labNormais} normais`
-        : "Nenhum exame laboratorial lançado";
+        : "Aguardando lançamento de resultados";
       document.getElementById("barLab").style.width = `${pctLab.toFixed(1)}%`;
 
-      document.getElementById("kpiConsultas").textContent = String(consultas.length);
-      document.getElementById("kpiConsultasSub").textContent = consultas.length
-        ? `${consultas.length} consulta(s) registrada(s)`
-        : "Nenhuma consulta registrada";
-      document.getElementById("barConsultas").style.width = consultas.length ? "100%" : "0%";
+      document.getElementById("kpiConsultas").textContent = `${pendentesNoAno.length} pend.`;
+      document.getElementById("kpiConsultasSub").textContent = `${pendentesNoAno.length} pendente(s) no ano • ${historico.length} no histórico`;
+      const totalConsultasRef = pendentesNoAno.length + historico.length;
+      const pctCon = totalConsultasRef ? (historico.length / totalConsultasRef) * 100 : 0;
+      document.getElementById("barConsultas").style.width = `${pctCon.toFixed(1)}%`;
 
       const alerts = [];
       if (aAgendar > 0) {
         alerts.push({
           type: "warn",
-          msg: `📅 Existem ${aAgendar} exame(s) periódico(s) com status "A Agendar" (check-up metabólico, cardiológico, hormonal/vitaminas, ortopédico e masculino aos 53 anos).`
+          msg: `📅 Existem ${aAgendar} exame(s) periódico(s) anuais com status "A Agendar" (Exame de Sangue Completo, Avaliação Cardiológica e Check-up Masculino).`
+        });
+      }
+      if (pendentesNoAno.length > 0) {
+        alerts.push({
+          type: "warn",
+          msg: `👨‍⚕️ ${pendentesNoAno.length} consulta(s) médica(s) pendente(s) no ano com data limite definida conforme última consulta.`
         });
       }
       if (labAlterados > 0) {
@@ -704,7 +943,7 @@
       if (pendentesFicha.length > 0) {
         alerts.push({
           type: "info",
-          msg: `🧬 Ficha clínica com ${pendentesFicha.length} campo(s) pendente(s) de preenchimento na planilha (ex.: Altura, Medicamento de Colesterol, Alergias e Tipo Sanguíneo).`
+          msg: `🧬 Ficha clínica com ${pendentesFicha.length} campo(s) pendente(s) de preenchimento (ex.: Altura, Medicamento de Colesterol, Alergias e Tipo Sanguíneo).`
         });
       }
       if (!alerts.length) {
@@ -721,15 +960,32 @@
 
     function renderAll() {
       const data = currentData || FALLBACK_DATA;
-      updateKpisAndAlerts(data);
+      data.examesPeriodicos = normalizeExamesPeriodicos(data.examesPeriodicos);
+      const consultasView = buildConsultasView(data.consultasMedicas);
 
-      const pendencias = (data.examesPeriodicos || []).map(p => [
-        `<strong>${escapeHtml(p.Especialidade_Exame || "—")}</strong>`,
-        escapeHtml(p.Frequencia_Sugerida || "—"),
-        renderBadge(p.Status),
-        escapeHtml(p.Observacoes_Clinicas || "—")
-      ]);
-      renderTable("tableResumoPendencias", ["Exame / Avaliação", "Frequência", "Status", "Diretriz Clínica"], pendencias);
+      updateKpisAndAlerts(data, consultasView);
+
+      const pendenciasResumo = [
+        ...(data.examesPeriodicos || []).map(p => [
+          `<strong>${escapeHtml(p.Especialidade_Exame || "—")}</strong>`,
+          `Exame (${escapeHtml(p.Frequencia_Sugerida || "Anual")})`,
+          escapeHtml(p.Proxima_Data_Prevista || "31/12/" + new Date().getFullYear()),
+          renderBadge(p.Status),
+          escapeHtml(p.Observacoes_Clinicas || "—")
+        ]),
+        ...consultasView.pendentesNoAno.map(c => [
+          `<strong>Consulta: ${escapeHtml(c.Especialidade)}</strong>`,
+          `Consulta Anual (Última: ${escapeHtml(c.Ultima_Consulta)})`,
+          `<strong>${escapeHtml(c.Data_Limite)}</strong>`,
+          renderBadge(c.Status),
+          escapeHtml(c.Observacao)
+        ])
+      ];
+      renderTable(
+        "tableResumoPendencias",
+        ["Item Clínico", "Tipo / Frequência", "Data Limite / Prevista", "Status", "Diretriz Clínica"],
+        pendenciasResumo
+      );
 
       const ficha = (data.perfilClinico || []).map(r => {
         const valDisplay = String(r.valor || "").trim()
@@ -755,13 +1011,13 @@
         .filter(r => (!qPer || JSON.stringify(r).toLowerCase().includes(qPer)) && (!stPer || String(r.Status || "").toLowerCase().includes(stPer)))
         .map(r => [
           `<strong>${escapeHtml(r.Especialidade_Exame || "—")}</strong>`,
-          escapeHtml(r.Frequencia_Sugerida || "—"),
+          escapeHtml(r.Frequencia_Sugerida || "Anual"),
           escapeHtml(r.Ultima_Realizacao || "—"),
           escapeHtml(r.Proxima_Data_Prevista || "—"),
           renderBadge(r.Status),
           escapeHtml(r.Observacoes_Clinicas || "—")
         ]);
-      renderTable("tablePeriodicos", ["Especialidade / Exame", "Frequência", "Última Realização", "Próxima Prevista", "Status", "Observações Clínicas"], perRows);
+      renderTable("tablePeriodicos", ["Exame Periódico", "Frequência", "Última Realização", "Próxima Prevista", "Status", "Observações Clínicas"], perRows);
 
       const qLab = (document.getElementById("filterLab").value || "").trim().toLowerCase();
       const stLab = (document.getElementById("statusLab").value || "").trim().toLowerCase();
@@ -777,11 +1033,32 @@
           escapeHtml(r.Laboratorio || "—"),
           escapeHtml(r.Observacoes || "—")
         ]);
-      renderTable("tableLab", ["Data Coleta", "Categoria", "Biomarcador", "Resultado", "Referência", "Status", "Laboratório", "Observações"], labRows);
+      renderTable(
+        "tableLab",
+        ["Data Coleta", "Categoria", "Biomarcador", "Resultado", "Referência", "Status", "Laboratório", "Observações"],
+        labRows,
+        "Aba Exames Laboratoriais ainda vazia.",
+        "Assim que você lançar seus resultados na planilha (aba Exames_Laboratoriais), os biomarcadores e status aparecerão automaticamente aqui."
+      );
+
+      const pendConRows = consultasView.pendentesNoAno.map(c => [
+        `<strong>${escapeHtml(c.Especialidade)}</strong>`,
+        escapeHtml(c.Ultima_Consulta),
+        `<strong>${escapeHtml(c.Data_Limite)}</strong>`,
+        renderBadge(c.Status),
+        escapeHtml(c.Observacao)
+      ]);
+      renderTable(
+        "tableConsultasPendentes",
+        ["Especialidade", "Última Consulta", "Data Limite", "Status", "Motivo / Acompanhamento"],
+        pendConRows,
+        "Nenhuma consulta anual pendente no momento."
+      );
 
       const qCon = (document.getElementById("filterConsultas").value || "").trim().toLowerCase();
-      const conRows = (data.consultasMedicas || [])
-        .filter(r => !qCon || JSON.stringify(r).toLowerCase().includes(qCon))
+      const stCon = (document.getElementById("statusConsultas").value || "").trim().toLowerCase();
+      const conRows = consultasView.historico
+        .filter(r => (!qCon || JSON.stringify(r).toLowerCase().includes(qCon)) && (!stCon || String(r.Status || "").toLowerCase().includes(stCon)))
         .map(r => [
           escapeHtml(r.Data_Consulta || "—"),
           `<strong>${escapeHtml(r.Especialidade || "—")}</strong>`,
@@ -791,10 +1068,16 @@
           escapeHtml(r.Diagnostico_Resumo || "—"),
           escapeHtml(r.Conduta_Medicacao || "—"),
           escapeHtml(r.Exames_Solicitados || "—"),
-          escapeHtml(r.Proximo_Retorno || "—"),
-          renderBadge(r.Status)
+          `<strong>${escapeHtml(r.Data_Limite_Calc || "—")}</strong>`,
+          renderBadge(r.Status || "Realizada")
         ]);
-      renderTable("tableConsultas", ["Data", "Especialidade", "Médico", "Local / Clínica", "Motivo / Queixa", "Diagnóstico", "Conduta / Medicação", "Exames Solicitados", "Retorno", "Status"], conRows);
+      renderTable(
+        "tableConsultas",
+        ["Data Consulta", "Especialidade", "Médico", "Local / Clínica", "Motivo / Queixa", "Diagnóstico", "Conduta / Medicação", "Exames Solicitados", "Data Limite", "Status"],
+        conRows,
+        "Nenhuma consulta histórica registrada ainda.",
+        "As consultas realizadas registradas na planilha serão exibidas aqui mantendo todo o histórico."
+      );
     }
 
     function fetchJsonp(url) {
@@ -835,8 +1118,8 @@
     async function loadMedicalData(isManual = false) {
       renderAll();
       if (!MED_WEBAPP_URL || MED_WEBAPP_URL.includes("AKfycbz_SAUDE90KG_MED_EXEC")) {
-        setStatus("info", "Exibindo dados clínicos iniciais da planilha (configure a URL /exec fixa em MED_WEBAPP_URL).");
-        document.getElementById("lastSyncText").textContent = "Leitura na abertura • Base inicial";
+        setStatus("info", "Exibindo base clínica atualizada (configure a URL /exec fixa em MED_WEBAPP_URL para sincronizar ao vivo).");
+        document.getElementById("lastSyncText").textContent = "Leitura na abertura • Base local";
         return;
       }
 
@@ -849,9 +1132,11 @@
           perfilClinico: Array.isArray(remoteData.perfilClinico) && remoteData.perfilClinico.length
             ? remoteData.perfilClinico
             : FALLBACK_DATA.perfilClinico,
-          examesPeriodicos: Array.isArray(remoteData.examesPeriodicos) && remoteData.examesPeriodicos.length
-            ? remoteData.examesPeriodicos
-            : FALLBACK_DATA.examesPeriodicos,
+          examesPeriodicos: normalizeExamesPeriodicos(
+            Array.isArray(remoteData.examesPeriodicos) && remoteData.examesPeriodicos.length
+              ? remoteData.examesPeriodicos
+              : FALLBACK_DATA.examesPeriodicos
+          ),
           examesLaboratoriais: Array.isArray(remoteData.examesLaboratoriais) ? remoteData.examesLaboratoriais : [],
           consultasMedicas: Array.isArray(remoteData.consultasMedicas) ? remoteData.consultasMedicas : []
         };
