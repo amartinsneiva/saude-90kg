@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🩺 Acompanhamento Médico &amp; Exames — Projeto Saúde 90kg</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .card-surface {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .card-alt-surface {
+      background-color: var(--card-alt);
+      border: 1px solid var(--border);
+    }
+
+    /* Evita que ícones internos interceptem cliques nos botões de impressão */
+    .btn-print-tab span,
+    .btn-print-tab svg {
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Impressão otimizada: imprime isoladamente apenas o .panel marcado com .is-printing */
+    @media print {
+      @page {
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      body * {
+        visibility: hidden !important;
+      }
+
+      .panel.is-printing,
+      .panel.is-printing * {
+        visibility: visible !important;
+      }
+
+      .panel.is-printing {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
+      .panel.is-printing .btn-print-tab,
+      .panel.is-printing .no-print {
+        display: none !important;
+      }
+
+      .panel.is-printing .card-surface,
+      .panel.is-printing .card-alt-surface,
+      .panel.is-printing article,
+      .panel.is-printing div {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+
+      .panel.is-printing table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+
+      .panel.is-printing th,
+      .panel.is-printing td {
+        border: 1px solid #94a3b8 !important;
+        padding: 5px 7px !important;
+        color: #0f172a !important;
+        background: #ffffff !important;
+      }
+
+      .panel.is-printing th {
+        background: #f1f5f9 !important;
+        font-weight: 700 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0f172a] text-[#f8fafc] antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Toast / Message Box (substitui alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full px-3 sm:px-0 pointer-events-none"></div>
+
+  <!-- Modal de Confirmação / Restauração (sem confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <h3 id="confirm-modal-title" class="text-base sm:text-lg font-bold text-white">Confirmar Ação</h3>
+        <button type="button" onclick="closeConfirmModal()" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 text-sm font-bold">✕</button>
+      </div>
+      <p id="confirm-modal-msg" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs sm:text-sm font-semibold transition">
+          Cancelar
+        </button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Configurar Integração Google Sheets / Apps Script -->
+  <div id="sheets-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-700 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>🔗</span>
+            <span>Configurar Integração Google Sheets / Apps Script</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Sincronize opcionalmente via URL pública CSV ou Web App JSON mantendo fallback local offline.</p>
+        </div>
+        <button type="button" onclick="closeSheetsModal()" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 text-sm font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="sheets-url-input" class="block font-semibold text-slate-200 mb-1">URL do Google Apps Script (JSON) ou Planilha CSV Publicada</label>
+          <input
+            id="sheets-url-input"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec ou https://docs.google.com/spreadsheets/d/.../export?format=csv"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </div>
+        <div class="card-alt-surface rounded-xl p-3 text-xs text-slate-300 space-y-1">
+          <p class="font-semibold text-emerald-300">Formato suportado:</p>
+          <p>• <strong>Apps Script JSON:</strong> retorna objeto contendo <code class="text-sky-300">{ perfil, medicacoes, periodicos, laboratoriais, consultas }</code>.</p>
+          <p>• <strong>CSV Público (Exames Laboratoriais):</strong> cabeçalhos <code class="text-sky-300">ID,Data,Categoria,Biomarcador,Valor,Unidade,Ref_Min,Ref_Max,Referencia,Status,Observacao</code>.</p>
+          <p>• Se a rede estiver indisponível ou sem URL configurada, o prontuário utiliza imediatamente os dados completos em <code class="text-emerald-300">localStorage</code>.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700">
+        <button type="button" onclick="syncFromMainAppStorage(true)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 text-xs sm:text-sm font-semibold transition">
+          🔄 Ler Peso/Supl. do Painel Principal
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="saveSheetsConfigOnly()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs sm:text-sm font-semibold transition">
+            Salvar URL
+          </button>
+          <button type="button" onclick="executeRemoteSync()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
+            Sincronizar Agora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner Fallback de Impressão para WebViews -->
+  <div id="print-fallback-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface border-amber-500/50 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="text-base sm:text-lg font-bold text-white">⚠️ Navegador embutido bloqueou a impressão</h3>
+        <button type="button" onclick="closePrintFallbackModal()" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 text-sm font-bold">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Este visualizador interno ignorou <code class="text-amber-300">window.print()</code>. Abra a página no Safari ou Chrome externo e clique novamente no botão de imprimir dentro da aba desejada.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="copyCurrentUrl()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs sm:text-sm font-semibold transition">
+          Copiar URL
+        </button>
+        <button type="button" onclick="closePrintFallbackModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Principal -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+    <!-- 1. HEADER & NAVEGAÇÃO INTEGRADA -->
+    <header class="card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href="index.html"
+              id="back-to-dashboard-link"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition"
+              title="Voltar ao Painel Principal (index.html / Projeto Saúde e Emagrecimento 90kg — Sistema.html)"
+            >
+              <span>← Voltar ao Painel</span>
+            </a>
+            <span id="header-weight-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+              🎯 Meta: 90,0 kg (Atual: 104,4 kg)
+            </span>
+            <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-[11px] font-medium">
+              💾 LocalStorage Sincronizado
+            </span>
+          </div>
+
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+            🩺 Acompanhamento Médico &amp; Exames
+          </h1>
+          <p class="text-xs sm:text-sm text-[#94a3b8]">
+            Prontuário Clínico, Exames Periódicos, Laboratoriais e Consultas — Projeto Saúde 90kg
+          </p>
+        </div>
+
+        <!-- Controles do Header -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="openSheetsModal()"
+            class="px-3 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-sky-300 border border-slate-600 text-xs font-semibold transition flex items-center gap-1.5"
+          >
+            <span>🔗</span>
+            <span>Sincronizar Planilha (CSV/JSON)</span>
+          </button>
+
+          <label class="cursor-pointer px-3 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition flex items-center gap-1.5">
+            <span>📥</span>
+            <span>Importar CSV</span>
+            <input id="csv-import-input" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+
+          <button
+            type="button"
+            onclick="exportLabCsv()"
+            class="px-3 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition flex items-center gap-1.5"
+          >
+            <span>📤</span>
+            <span>Exportar CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="exportJsonBackup()"
+            class="px-3 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-emerald-300 border border-slate-600 text-xs font-semibold transition flex items-center gap-1.5"
+          >
+            <span>💾</span>
+            <span>Backup JSON</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="confirmRestoreDefaults()"
+            class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700 text-xs font-semibold transition"
+            title="Restaurar dados base auditados da planilha"
+          >
+            Restaurar Base
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. KPIs PRINCIPAIS (.grid-kpi) -->
+    <section aria-label="Indicadores Clínicos Principais" class="grid-kpi grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+      <!-- KPI 1: Peso Atual / Meta -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between space-y-3">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#94a3b8]">Peso Atual / Meta</span>
+            <span class="text-xs font-bold text-emerald-400" id="kpi-weight-pct">15,3%</span>
+          </div>
+          <div id="kpi-weight-main" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">
+            104,4 kg → 90,0 kg
+          </div>
+          <p id="kpi-weight-sub" class="mt-1 text-xs text-[#94a3b8]">
+            Inicial: 107,0 kg • Meta interm.: -10 kg em 3m
+          </p>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-700">
+          <div id="kpi-weight-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 15.3%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Exames Periódicos -->
+      <button
+        type="button"
+        onclick="switchTab('periodicos')"
+        class="text-left card-surface hover:border-amber-500/50 rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col justify-between space-y-2"
+      >
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#94a3b8]">Exames Periódicos</div>
+          <div id="kpi-per-main" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">9 protocolos</div>
+        </div>
+        <p id="kpi-per-sub" class="text-xs text-amber-300 font-medium">
+          Carregando status...
+        </p>
+      </button>
+
+      <!-- KPI 3: Exames Laboratoriais -->
+      <button
+        type="button"
+        onclick="switchTab('laboratoriais')"
+        class="text-left card-surface hover:border-sky-500/50 rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col justify-between space-y-2"
+      >
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#94a3b8]">Exames Laboratoriais</div>
+          <div id="kpi-lab-main" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">44 biomarcadores</div>
+        </div>
+        <p id="kpi-lab-sub" class="text-xs text-sky-300 font-medium">
+          Carregando biomarcadores...
+        </p>
+      </button>
+
+      <!-- KPI 4: Consultas Médicas -->
+      <button
+        type="button"
+        onclick="switchTab('consultas')"
+        class="text-left card-surface hover:border-emerald-500/50 rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col justify-between space-y-2"
+      >
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#94a3b8]">Consultas Médicas</div>
+          <div id="kpi-con-main" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">3 consultas</div>
+        </div>
+        <p id="kpi-con-sub" class="text-xs text-emerald-300 font-medium">
+          Carregando retornos e restrições...
+        </p>
+      </button>
+    </section>
+
+    <!-- 3. SISTEMA DE ABAS (.tabs) — SEM BOTÃO DE IMPRIMIR AO LADO DAS ABAS -->
+    <nav aria-label="Abas do prontuário médico" class="tabs card-surface rounded-2xl p-2 shadow-lg">
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
+        <button
+          id="tab-btn-resumo"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-tab="resumo"
+          class="tab-btn whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow"
+        >
+          <span>📌 Resumo &amp; Ações Clínicas</span>
+        </button>
+        <button
+          id="tab-btn-perfil"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="perfil"
+          class="tab-btn whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-[#273549] hover:text-white"
+        >
+          <span>🧬 Perfil Clínico &amp; Medicações</span>
+        </button>
+        <button
+          id="tab-btn-periodicos"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="periodicos"
+          class="tab-btn whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-[#273549] hover:text-white"
+        >
+          <span>📅 Exames Periódicos</span>
+        </button>
+        <button
+          id="tab-btn-laboratoriais"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="laboratoriais"
+          class="tab-btn whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-[#273549] hover:text-white"
+        >
+          <span>🧪 Exames Laboratoriais</span>
+        </button>
+        <button
+          id="tab-btn-consultas"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="consultas"
+          class="tab-btn whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-[#273549] hover:text-white"
+        >
+          <span>👨‍⚕️ Consultas Médicas</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- PAINÉIS DAS 5 ABAS (.panel) -->
+    <main class="space-y-6">
+      <!-- ================================================================= -->
+      <!-- ABA 1: RESUMO & AÇÕES CLÍNICAS                                    -->
+      <!-- ================================================================= -->
+      <section id="panel-resumo" role="tabpanel" class="panel card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span>📌 Resumo &amp; Ações Clínicas</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8] mt-0.5">
+              Alertas clínicos prioritários, ficha clínica consolidada e cronograma de ações por urgência.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-print-tab self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+            data-print-panel="panel-resumo"
+          >
+            <span>🖨️</span>
+            <span>Imprimir Resumo</span>
+          </button>
+        </div>
+
+        <!-- Alertas Clínicos Dinâmicos (.alerts) -->
+        <div class="space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <span>🚨 Alertas Clínicos Ativos</span>
+          </h3>
+          <div id="resumo-alerts-container" class="alerts grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- Ficha Clínica Essencial + Próximas Ações Prioritárias -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 card-alt-surface rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span>🪪 Ficha Clínica Essencial</span>
+            </h3>
+            <div id="ficha-clinica-essencial" class="space-y-2 text-xs sm:text-sm"></div>
+          </div>
+
+          <div class="lg:col-span-7 card-alt-surface rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span>⚡ Próximas Ações Prioritárias (Ordenadas por Urgência / Data)</span>
+            </h3>
+            <div id="proximas-acoes-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ABA 2: PERFIL CLÍNICO & MEDICAÇÕES                                -->
+      <!-- ================================================================= -->
+      <section id="panel-perfil" role="tabpanel" class="panel hidden card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span>🧬 Perfil Clínico &amp; Medicações</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8] mt-0.5">
+              Parâmetros antropométricos, histórico ortopédico, farmacoterapia contínua e suplementação ativa.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-print-tab self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+            data-print-panel="panel-perfil"
+          >
+            <span>🖨️</span>
+            <span>Imprimir Perfil</span>
+          </button>
+        </div>
+
+        <!-- Alerta de Interação Clínica -->
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/40 p-3.5 sm:p-4 text-xs sm:text-sm text-amber-200 flex items-start gap-3">
+          <span class="text-lg">⚠️</span>
+          <div>
+            <p class="font-bold text-amber-300">Alerta de Monitoramento Farmacológico &amp; Suplementar</p>
+            <p class="mt-0.5 text-slate-200">
+              Uso concomitante de <strong>Atorvastatina Cálcica 20 mg</strong> + <strong>Creatina Monohidratada 5g</strong> + treino resistido: monitorar trimestralmente <strong>TGO, TGP, GGT e CPK</strong> (últimos em 02/09/2025: TGO 21, TGP 34, GGT 33, CPK 142 — todos normais) e relatar mialgias atípicas.
+            </p>
+          </div>
+        </div>
+
+        <!-- Bloco 1: Parâmetros Clínicos Editáveis -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-white">📋 Parâmetros Clínicos do Paciente</h3>
+          </div>
+
+          <form id="form-perfil-param" class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="param-chave" class="block text-xs font-semibold text-slate-300 mb-1">Parâmetro</label>
+              <input id="param-chave" type="text" required placeholder="Ex: Peso Atual (kg)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="param-valor" class="block text-xs font-semibold text-slate-300 mb-1">Valor / Descrição</label>
+              <input id="param-valor" type="text" required placeholder="Ex: 104,4 kg" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="param-obs" class="block text-xs font-semibold text-slate-300 mb-1">Observação Clínica</label>
+              <input id="param-obs" type="text" placeholder="Notas ou referência" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
+                Salvar / Atualizar Parâmetro
+              </button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900/90 border-b border-slate-700 text-slate-400 uppercase text-[11px] tracking-wider">
+                  <th class="py-3 px-3">Parâmetro</th>
+                  <th class="py-3 px-3">Valor Atual</th>
+                  <th class="py-3 px-3">Observação</th>
+                  <th class="py-3 px-3 text-right no-print">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="perfil-params-tbody" class="divide-y divide-slate-800 bg-[#0f172a]/50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bloco 2: Medicações & Suplementos Ativos -->
+        <div class="space-y-4 pt-2 border-t border-slate-700">
+          <h3 class="text-sm sm:text-base font-bold text-white">💊 Medicações Contínuas &amp; Suplementação Ativa</h3>
+
+          <form id="form-medicacao" class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="lg:col-span-2">
+              <label for="med-nome" class="block text-xs font-semibold text-slate-300 mb-1">Substância / Item</label>
+              <input id="med-nome" type="text" required placeholder="Ex: Atorvastatina Cálcica" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="med-dose" class="block text-xs font-semibold text-slate-300 mb-1">Dose</label>
+              <input id="med-dose" type="text" required placeholder="Ex: 20 mg" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="med-horario" class="block text-xs font-semibold text-slate-300 mb-1">Horário</label>
+              <input id="med-horario" type="text" required placeholder="Ex: À noite" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="med-objetivo" class="block text-xs font-semibold text-slate-300 mb-1">Objetivo / Alerta</label>
+              <input id="med-objetivo" type="text" required placeholder="Ex: Controle LDL" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
+                + Adicionar
+              </button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900/90 border-b border-slate-700 text-slate-400 uppercase text-[11px] tracking-wider">
+                  <th class="py-3 px-3">Item / Substância</th>
+                  <th class="py-3 px-3">Categoria</th>
+                  <th class="py-3 px-3">Dose</th>
+                  <th class="py-3 px-3">Horário</th>
+                  <th class="py-3 px-3">Objetivo &amp; Alerta de Interação</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="medicacoes-tbody" class="divide-y divide-slate-800 bg-[#0f172a]/50"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ABA 3: EXAMES PERIÓDICOS                                          -->
+      <!-- ================================================================= -->
+      <section id="panel-periodicos" role="tabpanel" class="panel hidden card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span>📅 Exames Periódicos</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8] mt-0.5">
+              Controle preventivo com recálculo automático da próxima data prevista conforme periodicidade em meses.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-print-tab self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+            data-print-panel="panel-periodicos"
+          >
+            <span>🖨️</span>
+            <span>Imprimir Periódicos</span>
+          </button>
+        </div>
+
+        <!-- Filtros Rápidos e Busca -->
+        <div class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar periódicos por situação">
+            <button type="button" data-per-filter="Todos" class="per-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">Todos</button>
+            <button type="button" data-per-filter="Urgente / Vencido" class="per-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Urgente / Vencido</button>
+            <button type="button" data-per-filter="A Agendar / Próximo" class="per-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">A Agendar / Próximo</button>
+            <button type="button" data-per-filter="Em dia" class="per-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Em dia</button>
+          </div>
+          <div class="w-full lg:w-72">
+            <input
+              id="per-search-input"
+              type="text"
+              placeholder="Buscar exame periódico ou especialidade..."
+              class="w-full px-3.5 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        <!-- Formulário Cadastrar / Atualizar Exame Periódico -->
+        <details class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4">
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-emerald-300 select-none">
+            ➕ Cadastrar Novo Exame Periódico ou Atualizar Data de Realização
+          </summary>
+          <form id="form-periodico" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="lg:col-span-2">
+              <label for="per-nome" class="block text-xs font-semibold text-slate-300 mb-1">Nome do Exame / Painel</label>
+              <input id="per-nome" type="text" required placeholder="Ex: MAPA 24h / Holter" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="per-esp" class="block text-xs font-semibold text-slate-300 mb-1">Especialidade</label>
+              <input id="per-esp" type="text" required placeholder="Ex: Cardiologia" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="per-meses" class="block text-xs font-semibold text-slate-300 mb-1">Periodicidade (Meses)</label>
+              <input id="per-meses" type="number" min="1" max="60" value="6" required class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="per-ultima" class="block text-xs font-semibold text-slate-300 mb-1">Última Realização</label>
+              <input id="per-ultima" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="per-prioridade" class="block text-xs font-semibold text-slate-300 mb-1">Prioridade</label>
+              <select id="per-prioridade" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Urgente">Urgente</option>
+                <option value="Alta">Alta</option>
+                <option value="Média" selected>Média</option>
+              </select>
+            </div>
+            <div class="lg:col-span-6 flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
+                Salvar Exame Periódico
+              </button>
+            </div>
+          </form>
+        </details>
+
+        <!-- Tabela de Exames Periódicos -->
+        <div class="overflow-x-auto rounded-xl border border-slate-700">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900/90 border-b border-slate-700 text-slate-400 uppercase text-[11px] tracking-wider">
+                <th class="py-3 px-3">Exame / Protocolo</th>
+                <th class="py-3 px-3">Especialidade</th>
+                <th class="py-3 px-3">Freq.</th>
+                <th class="py-3 px-3">Última Realização</th>
+                <th class="py-3 px-3">Próxima Prevista</th>
+                <th class="py-3 px-3">Prioridade</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right no-print">Ação Rápida</th>
+              </tr>
+            </thead>
+            <tbody id="periodicos-tbody" class="divide-y divide-slate-800 bg-[#0f172a]/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ABA 4: EXAMES LABORATORIAIS                                       -->
+      <!-- ================================================================= -->
+      <section id="panel-laboratoriais" role="tabpanel" class="panel hidden card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span>🧪 Exames Laboratoriais</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8] mt-0.5">
+              Painel longitudinal completo (coletas 15/01/2025 e 02/09/2025) com classificação automática de faixa de referência.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-print-tab self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+            data-print-panel="panel-laboratoriais"
+          >
+            <span>🖨️</span>
+            <span>Imprimir Laboratoriais</span>
+          </button>
+        </div>
+
+        <!-- Gráfico SVG Comparativo de Evolução (15/01/2025 -> 02/09/2025) -->
+        <div class="card-alt-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">📈 Evolução Comparativa dos Principais Biomarcadores (15/01/2025 → 02/09/2025)</h3>
+              <p class="text-xs text-[#94a3b8]">Comparação visual entre baseline de janeiro/2025 e coleta de setembro/2025.</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="inline-flex items-center gap-1.5 text-slate-300">
+                <span class="w-3 h-3 rounded-sm bg-sky-400 inline-block"></span> 15/01/2025
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slate-300">
+                <span class="w-3 h-3 rounded-sm bg-emerald-400 inline-block"></span> 02/09/2025
+              </span>
+            </div>
+          </div>
+          <div id="lab-evolution-svg-container" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- Formulário Lançar Novo Resultado Laboratorial -->
+        <details class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4">
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-emerald-300 select-none">
+            ➕ Lançar Novo Resultado Laboratorial (com cálculo automático de Status)
+          </summary>
+          <form id="form-novo-lab" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="new-lab-data" class="block text-xs font-semibold text-slate-300 mb-1">Data da Coleta</label>
+              <input id="new-lab-data" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="new-lab-cat" class="block text-xs font-semibold text-slate-300 mb-1">Categoria</label>
+              <select id="new-lab-cat" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Lipidograma">Lipidograma</option>
+                <option value="Glicêmico">Glicêmico</option>
+                <option value="Hepático">Hepático</option>
+                <option value="Muscular">Muscular</option>
+                <option value="Renal">Renal</option>
+                <option value="Metabólico">Metabólico</option>
+                <option value="Hematológico">Hematológico</option>
+                <option value="Eletrólitos">Eletrólitos</option>
+                <option value="Purinas">Purinas</option>
+                <option value="Vitaminas/Hormônios">Vitaminas/Hormônios</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-lab-nome" class="block text-xs font-semibold text-slate-300 mb-1">Biomarcador</label>
+              <input id="new-lab-nome" type="text" required placeholder="Ex: LDL-Colesterol" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="new-lab-valor" class="block text-xs font-semibold text-slate-300 mb-1">Valor Numérico</label>
+              <input id="new-lab-valor" type="number" step="any" required placeholder="Ex: 98.5" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="new-lab-unidade" class="block text-xs font-semibold text-slate-300 mb-1">Unidade</label>
+              <input id="new-lab-unidade" type="text" required placeholder="Ex: mg/dL" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="new-lab-min" class="block text-xs font-semibold text-slate-300 mb-1">Ref_Min (opcional)</label>
+              <input id="new-lab-min" type="number" step="any" placeholder="Ex: 70" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="new-lab-max" class="block text-xs font-semibold text-slate-300 mb-1">Ref_Max (opcional)</label>
+              <input id="new-lab-max" type="number" step="any" placeholder="Ex: 100" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="new-lab-ref-text" class="block text-xs font-semibold text-slate-300 mb-1">Texto Referência</label>
+              <input id="new-lab-ref-text" type="text" required placeholder="Ex: < 100 mg/dL" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label for="new-lab-obs" class="block text-xs font-semibold text-slate-300 mb-1">Observação Clínica</label>
+              <input id="new-lab-obs" type="text" placeholder="Interpretação clínica do resultado" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
+                Adicionar Biomarcador
+              </button>
+            </div>
+          </form>
+        </details>
+
+        <!-- Filtros Laboratoriais -->
+        <div class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por status">
+            <span class="text-xs font-semibold text-slate-400 mr-1">Status:</span>
+            <button type="button" data-lab-status="Todos" class="lab-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">Todos</button>
+            <button type="button" data-lab-status="Alterados" class="lab-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Alterados (Alto/Baixo)</button>
+            <button type="button" data-lab-status="NORMAL" class="lab-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Normal</button>
+            <button type="button" data-lab-status="ALTO" class="lab-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Alto</button>
+            <button type="button" data-lab-status="BAIXO" class="lab-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Baixo</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="lab-cat-select" class="sr-only">Categoria</label>
+              <select id="lab-cat-select" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Todas">Todas as Categorias</option>
+                <option value="Lipidograma">Lipidograma</option>
+                <option value="Glicêmico">Glicêmico</option>
+                <option value="Hepático">Hepático</option>
+                <option value="Muscular">Muscular</option>
+                <option value="Renal">Renal</option>
+                <option value="Metabólico">Metabólico</option>
+                <option value="Hematológico">Hematológico</option>
+                <option value="Eletrólitos">Eletrólitos</option>
+                <option value="Purinas">Purinas</option>
+                <option value="Vitaminas/Hormônios">Vitaminas/Hormônios</option>
+              </select>
+            </div>
+            <div>
+              <label for="lab-date-select" class="sr-only">Data de Coleta</label>
+              <select id="lab-date-select" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Todas">Todas as Datas de Coleta</option>
+              </select>
+            </div>
+            <div>
+              <label for="lab-search-input" class="sr-only">Buscar biomarcador</label>
+              <input
+                id="lab-search-input"
+                type="text"
+                placeholder="Buscar biomarcador, ID ou observação..."
+                class="w-full px-3.5 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
+            <span id="lab-filtered-counter">Exibindo 44 de 44 biomarcadores</span>
+            <button type="button" onclick="resetLabFilters()" class="text-sky-400 hover:text-sky-300 font-semibold">Limpar filtros laboratoriais</button>
+          </div>
+        </div>
+
+        <!-- Tabela Completa de Biomarcadores -->
+        <div class="overflow-x-auto rounded-xl border border-slate-700">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900/90 border-b border-slate-700 text-slate-400 uppercase text-[11px] tracking-wider">
+                <th class="py-3 px-3">ID</th>
+                <th class="py-3 px-3">Data</th>
+                <th class="py-3 px-3">Categoria</th>
+                <th class="py-3 px-3">Biomarcador</th>
+                <th class="py-3 px-3">Valor</th>
+                <th class="py-3 px-3">Unidade</th>
+                <th class="py-3 px-3">Referência</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3">Observação Clínica</th>
+              </tr>
+            </thead>
+            <tbody id="lab-results-tbody" class="divide-y divide-slate-800 bg-[#0f172a]/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ABA 5: CONSULTAS MÉDICAS                                          -->
+      <!-- ================================================================= -->
+      <section id="panel-consultas" role="tabpanel" class="panel hidden card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span>👨‍⚕️ Consultas Médicas &amp; Diretrizes</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8] mt-0.5">
+              Restrições médicas ativas, condutas por especialidade e controle de retornos agendados.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-print-tab self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+            data-print-panel="panel-consultas"
+          >
+            <span>🖨️</span>
+            <span>Imprimir Consultas</span>
+          </button>
+        </div>
+
+        <!-- Cards de Restrições & Diretrizes Médicas Ativas -->
+        <div class="space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-white">🛡️ Restrições &amp; Diretrizes Médicas Ativas</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <article class="card-alt-surface border-l-4 border-l-sky-400 rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-sky-300">❤️ Cardiologia</h4>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">ATIVA</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Treinos aeróbicos em <strong>zona 2</strong>; evitar picos extenuantes até realização do <strong>ECG + Teste Ergométrico</strong>. Manter Atorvastatina 20 mg/noite.
+              </p>
+            </article>
+
+            <article class="card-alt-surface border-l-4 border-l-rose-500 rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-rose-300">🦴 Ortopedia</h4>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">RESTRIÇÃO</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <strong>PROIBIDO</strong> impacto articular (corrida em asfalto / saltos) e agachamento profundo &gt;90° com carga axial livre. Foco em <strong>core, glúteos e quadríceps em cadeia cinética fechada</strong>.
+              </p>
+            </article>
+
+            <article class="card-alt-surface border-l-4 border-l-emerald-400 rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-emerald-300">⚗️ Endocrinologia</h4>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ATIVA</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Déficit calórico estruturado, evitar treinos intensos em jejum prolongado e manter <strong>hidratação mínima de 3,5 L/dia</strong> (controle de ácido úrico e função renal).
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Formulário Registrar Nova Consulta -->
+        <details class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4">
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-emerald-300 select-none">
+            ➕ Registrar Nova Consulta Médica ou Retorno
+          </summary>
+          <form id="form-consulta" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+              <label for="con-data" class="block text-xs font-semibold text-slate-300 mb-1">Data</label>
+              <input id="con-data" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="con-esp" class="block text-xs font-semibold text-slate-300 mb-1">Especialidade</label>
+              <input id="con-esp" type="text" required placeholder="Ex: Cardiologia" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="con-medico" class="block text-xs font-semibold text-slate-300 mb-1">Médico(a)</label>
+              <input id="con-medico" type="text" required placeholder="Ex: Dr. Roberto Albuquerque" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="con-retorno" class="block text-xs font-semibold text-slate-300 mb-1">Próximo Retorno</label>
+              <input id="con-retorno" type="date" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="con-status" class="block text-xs font-semibold text-slate-300 mb-1">Status</label>
+              <select id="con-status" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Agendada">Agendada</option>
+                <option value="Concluída">Concluída</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
+                Salvar Consulta
+              </button>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-6">
+              <label for="con-conduta" class="block text-xs font-semibold text-slate-300 mb-1">Conduta / Prescrições / Restrições</label>
+              <input id="con-conduta" type="text" required placeholder="Descreva condutas médicas, solicitações de exames e orientações" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </form>
+        </details>
+
+        <!-- Lista / Tabela de Consultas -->
+        <div id="consultas-cards-list" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY_MEDICO = 'saude90kg_medico_v1';
+    const STORAGE_KEY_MAIN_APP = 'saude90kg_v1';
+
+    /**
+     * Dados base auditados do Projeto Saúde 90kg
+     */
+    function getDefaultState() {
+      return {
+        sheetsUrl: '',
+        perfil: [
+          { id: 'P-01', parametro: 'Idade', valor: '53 anos', obs: 'Sexo masculino' },
+          { id: 'P-02', parametro: 'Altura', valor: '1,76 m', obs: 'Referência cálculo IMC' },
+          { id: 'P-03', parametro: 'Peso Inicial', valor: '107,0 kg', obs: 'Início do protocolo Projeto Saúde 90kg' },
+          { id: 'P-04', parametro: 'Peso Atual', valor: '104,4 kg', obs: 'Sincronizado com painel principal' },
+          { id: 'P-05', parametro: 'Meta Intermediária', valor: 'Perder 10 kg (97,0 kg)', obs: 'Horizonte de 3 meses' },
+          { id: 'P-06', parametro: 'Meta Final', valor: '90,0 kg', obs: 'Peso alvo sustentável' },
+          { id: 'P-07', parametro: 'Histórico Ortopédico', valor: 'Coluna fraturada consolidada e joelho operado sem sequela', obs: 'Sem impacto articular; carga axial controlada' },
+          { id: 'P-08', parametro: 'Medicação Contínua', valor: 'Atorvastatina Cálcica 20 mg/dia', obs: 'Uso noturno contínuo' },
+          { id: 'P-09', parametro: 'Alergias', valor: 'Nenhuma alergia medicamentosa relatada', obs: 'Revisar a cada consulta' },
+          { id: 'P-10', parametro: 'Tipo Sanguíneo', valor: 'O+', obs: 'Fator Rh Positivo' }
+        ],
+        medicacoes: [
+          { id: 'M-01', nome: 'Atorvastatina Cálcica', categoria: 'Medicação Contínua', dose: '20 mg', horario: 'À noite (após jantar)', objetivo: 'Redução de LDL e prevenção cardiovascular. Monitorar TGO/TGP/CPK.', status: 'Ativo' },
+          { id: 'M-02', nome: 'Creatina Monohidratada', categoria: 'Suplemento', dose: '5 g', horario: 'Pós-treino / Almoço', objetivo: 'Preservação de massa magra e força no déficit calórico. Hidratação ≥ 3,5L/dia.', status: 'Ativo' },
+          { id: 'M-03', nome: 'Vitamina D3 (Colecalciferol)', categoria: 'Suplemento', dose: '2.000 UI', horario: 'Almoço (com refeição)', objetivo: 'Correção de insuficiência (28 → 22 ng/mL; meta > 30 ng/mL).', status: 'Ativo' },
+          { id: 'M-04', nome: 'Complexo B', categoria: 'Suplemento', dose: '1 cápsula', horario: 'Café da manhã', objetivo: 'Suporte energético metabólico e manutenção de Vitamina B12.', status: 'Ativo' },
+          { id: 'M-05', nome: 'Magnésio Quelato / Dimalato', categoria: 'Suplemento', dose: '350 mg', horario: '30 min antes de dormir', objetivo: 'Recuperação neuromuscular, qualidade do sono e sensibilidade insulínica.', status: 'Ativo' }
+        ],
+        periodicos: [
+          { id: 'PER-01', exame: 'Eletrocardiograma (ECG) de Repouso + Teste Ergométrico Computadorizado', especialidade: 'Cardiologia', meses: 12, ultima: '2024-01-20', proxima: '2025-01-20', prioridade: 'Urgente' },
+          { id: 'PER-02', exame: 'Ecocardiograma Transtorácico com Doppler', especialidade: 'Cardiologia', meses: 12, ultima: '2024-01-20', proxima: '2025-01-20', prioridade: 'Média' },
+          { id: 'PER-03', exame: 'Bioimpedância Tetrapolar / Composição Corporal', especialidade: 'Nutrologia / Preparação Física', meses: 1, ultima: '2025-02-01', proxima: '2025-03-01', prioridade: 'Alta' },
+          { id: 'PER-04', exame: 'Avaliação Ortopédica Funcional e Biomecânica - Coluna e Joelho', especialidade: 'Ortopedia / Fisioterapia', meses: 3, ultima: '2025-01-18', proxima: '2025-04-18', prioridade: 'Alta' },
+          { id: 'PER-05', exame: 'Lipidograma Completo - Colesterol Total, LDL, HDL, Triglicerídeos', especialidade: 'Cardiologia / Endocrinologia', meses: 3, ultima: '2025-09-27', proxima: '2025-12-27', prioridade: 'Alta' },
+          { id: 'PER-06', exame: 'Enzimas Hepáticas e Musculares - TGO, TGP, GGT, CPK', especialidade: 'Endocrinologia / Cardiologia', meses: 3, ultima: '2025-09-27', proxima: '2025-12-27', prioridade: 'Alta' },
+          { id: 'PER-07', exame: 'Perfil Glicêmico - Glicemia Jejum, HbA1c, Insulina', especialidade: 'Endocrinologia', meses: 6, ultima: '2025-09-27', proxima: '2026-03-27', prioridade: 'Média' },
+          { id: 'PER-08', exame: 'Painel Hormonal e Vitamínico - Vitamina D, B12, Ferritina, TSH, Testosterona Total e Livre', especialidade: 'Endocrinologia', meses: 6, ultima: '2025-09-27', proxima: '2026-03-27', prioridade: 'Média' },
+          { id: 'PER-09', exame: 'Check-up Urológico e Abdominal - PSA Total/Livre + USG Abdômen Total e Vias Urinárias', especialidade: 'Urologia / Radiologia', meses: 12, ultima: '2025-09-27', proxima: '2026-09-27', prioridade: 'Média' }
+        ],
+        laboratoriais: [
+          // Coleta 15/01/2025 (EX-001 a EX-010)
+          { id: 'EX-001', data: '2025-01-15', categoria: 'Lipidograma', biomarcador: 'Colesterol Total', valor: 198, unidade: 'mg/dL', refMin: null, refMax: 190, referencia: '< 190 mg/dL', status: 'ALTO', observacao: 'Discretamente acima do desejável' },
+          { id: 'EX-002', data: '2025-01-15', categoria: 'Lipidograma', biomarcador: 'LDL-Colesterol', valor: 118, unidade: 'mg/dL', refMin: null, refMax: 100, referencia: '< 100 mg/dL', status: 'ALTO', observacao: 'Acima da meta de < 100 mg/dL' },
+          { id: 'EX-003', data: '2025-01-15', categoria: 'Lipidograma', biomarcador: 'HDL-Colesterol', valor: 38, unidade: 'mg/dL', refMin: 40, refMax: null, referencia: '> 40 mg/dL', status: 'BAIXO', observacao: 'Abaixo do mínimo protetor (> 40 mg/dL)' },
+          { id: 'EX-004', data: '2025-01-15', categoria: 'Lipidograma', biomarcador: 'Triglicerídeos', valor: 165, unidade: 'mg/dL', refMin: null, refMax: 150, referencia: '< 150 mg/dL', status: 'ALTO', observacao: 'Elevado em jejum' },
+          { id: 'EX-005', data: '2025-01-15', categoria: 'Glicêmico', biomarcador: 'Glicemia de Jejum', valor: 94, unidade: 'mg/dL', refMin: 70, refMax: 99, referencia: '70 a 99 mg/dL', status: 'NORMAL', observacao: 'Dentro da faixa normal' },
+          { id: 'EX-006', data: '2025-01-15', categoria: 'Glicêmico', biomarcador: 'Hemoglobina Glicada (HbA1c)', valor: 5.6, unidade: '%', refMin: null, refMax: 5.6, referencia: '< 5,7%', status: 'NORMAL', observacao: 'Limite superior da normalidade' },
+          { id: 'EX-007', data: '2025-01-15', categoria: 'Hepático', biomarcador: 'TGO (AST)', valor: 28, unidade: 'U/L', refMin: null, refMax: 40, referencia: '≤ 40 U/L', status: 'NORMAL', observacao: 'Função hepática preservada' },
+          { id: 'EX-008', data: '2025-01-15', categoria: 'Hepático', biomarcador: 'TGP (ALT)', valor: 34, unidade: 'U/L', refMin: null, refMax: 41, referencia: '≤ 41 U/L', status: 'NORMAL', observacao: 'Dentro da referência' },
+          { id: 'EX-009', data: '2025-01-15', categoria: 'Renal', biomarcador: 'Creatinina Sérica', valor: 1.04, unidade: 'mg/dL', refMin: 0.70, refMax: 1.20, referencia: '0,70 a 1,20 mg/dL', status: 'NORMAL', observacao: 'Função renal normal' },
+          { id: 'EX-010', data: '2025-01-15', categoria: 'Vitaminas/Hormônios', biomarcador: 'Vitamina D (25-OH)', valor: 28, unidade: 'ng/mL', refMin: 30, refMax: 60, referencia: '30 a 60 ng/mL', status: 'BAIXO', observacao: 'Insuficiência leve; iniciada suplementação D3' },
+
+          // Coleta 02/09/2025 (EX-011 a EX-044)
+          { id: 'EX-011', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'Colesterol Total', valor: 198, unidade: 'mg/dL', refMin: null, refMax: 190, referencia: '< 190 mg/dL', status: 'ALTO', observacao: 'Mantido em 198 mg/dL; avaliar resposta à estatina' },
+          { id: 'EX-012', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'LDL-Colesterol', valor: 124, unidade: 'mg/dL', refMin: null, refMax: 100, referencia: '< 100 mg/dL', status: 'ALTO', observacao: 'Acima da meta (< 100 mg/dL)' },
+          { id: 'EX-013', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'HDL-Colesterol', valor: 42, unidade: 'mg/dL', refMin: 40, refMax: null, referencia: '> 40 mg/dL', status: 'NORMAL', observacao: 'Melhora em relação a 38 mg/dL (jan/25)' },
+          { id: 'EX-014', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'Triglicerídeos', valor: 208, unidade: 'mg/dL', refMin: null, refMax: 150, referencia: '< 150 mg/dL', status: 'ALTO', observacao: 'Elevado; intensificar restrição de carboidratos simples' },
+          { id: 'EX-015', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'Colesterol Não-HDL', valor: 157, unidade: 'mg/dL', refMin: null, refMax: 130, referencia: '< 130 mg/dL', status: 'ALTO', observacao: 'Fração aterogênica elevada' },
+          { id: 'EX-016', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'VLDL-Colesterol', valor: 32, unidade: 'mg/dL', refMin: null, refMax: 30, referencia: '< 30 mg/dL', status: 'ALTO', observacao: 'Acompanha elevação de triglicerídeos' },
+          { id: 'EX-017', data: '2025-09-02', categoria: 'Glicêmico', biomarcador: 'Glicemia de Jejum', valor: 95, unidade: 'mg/dL', refMin: 70, refMax: 99, referencia: '70 a 99 mg/dL', status: 'NORMAL', observacao: 'Normoglicemia em jejum' },
+          { id: 'EX-018', data: '2025-09-02', categoria: 'Glicêmico', biomarcador: 'Hemoglobina Glicada (HbA1c)', valor: 5.7, unidade: '%', refMin: null, refMax: 5.6, referencia: '< 5,7%', status: 'ALTO', observacao: 'Faixa limítrofe (pré-diabetes); reforçar déficit calórico' },
+          { id: 'EX-019', data: '2025-09-02', categoria: 'Metabólico', biomarcador: 'Insulina Basal', valor: 7.4, unidade: 'µUI/mL', refMin: 2.0, refMax: 25.0, referencia: '2,0 a 25,0 µUI/mL', status: 'NORMAL', observacao: 'Dentro da faixa de referência' },
+          { id: 'EX-020', data: '2025-09-02', categoria: 'Metabólico', biomarcador: 'Índice HOMA-IR', valor: 1.72, unidade: 'índice', refMin: null, refMax: 2.70, referencia: '< 2,70', status: 'NORMAL', observacao: 'Sensibilidade insulínica preservada' },
+          { id: 'EX-021', data: '2025-09-02', categoria: 'Hepático', biomarcador: 'TGO (AST)', valor: 21, unidade: 'U/L', refMin: null, refMax: 40, referencia: '≤ 40 U/L', status: 'NORMAL', observacao: 'Boa tolerância hepática à Atorvastatina' },
+          { id: 'EX-022', data: '2025-09-02', categoria: 'Hepático', biomarcador: 'TGP (ALT)', valor: 34, unidade: 'U/L', refMin: null, refMax: 41, referencia: '≤ 41 U/L', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-023', data: '2025-09-02', categoria: 'Hepático', biomarcador: 'Gama-GT (GGT)', valor: 33, unidade: 'U/L', refMin: null, refMax: 60, referencia: '< 60 U/L', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-024', data: '2025-09-02', categoria: 'Hepático', biomarcador: 'Fosfatase Alcalina', valor: 68, unidade: 'U/L', refMin: 40, refMax: 129, referencia: '40 a 129 U/L', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-025', data: '2025-09-02', categoria: 'Muscular', biomarcador: 'Creatinoquinase (CPK)', valor: 142, unidade: 'U/L', refMin: 39, refMax: 308, referencia: '39 a 308 U/L', status: 'NORMAL', observacao: 'Sem miopatia por estatina; compatível com treino' },
+          { id: 'EX-026', data: '2025-09-02', categoria: 'Renal', biomarcador: 'Creatinina Sérica', valor: 1.06, unidade: 'mg/dL', refMin: 0.70, refMax: 1.20, referencia: '0,70 a 1,20 mg/dL', status: 'NORMAL', observacao: 'Função renal estável mesmo em uso de creatina 5g' },
+          { id: 'EX-027', data: '2025-09-02', categoria: 'Renal', biomarcador: 'Ureia', valor: 34, unidade: 'mg/dL', refMin: 15, refMax: 50, referencia: '15 a 50 mg/dL', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-028', data: '2025-09-02', categoria: 'Purinas', biomarcador: 'Ácido Úrico', valor: 8.2, unidade: 'mg/dL', refMin: 3.4, refMax: 7.0, referencia: '3,4 a 7,0 mg/dL', status: 'ALTO', observacao: 'Hiperuricemia; manter hidratação ≥ 3,5 L/dia' },
+          { id: 'EX-029', data: '2025-09-02', categoria: 'Hematológico', biomarcador: 'Hemoglobina', valor: 15.4, unidade: 'g/dL', refMin: 13.5, refMax: 17.5, referencia: '13,5 a 17,5 g/dL', status: 'NORMAL', observacao: 'Série vermelha íntegra' },
+          { id: 'EX-030', data: '2025-09-02', categoria: 'Hematológico', biomarcador: 'Hematócrito', valor: 45.2, unidade: '%', refMin: 40.0, refMax: 50.0, referencia: '40,0 a 50,0%', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-031', data: '2025-09-02', categoria: 'Hematológico', biomarcador: 'Hemácias', valor: 5.12, unidade: 'milhões/mm³', refMin: 4.50, refMax: 5.90, referencia: '4,50 a 5,90 milhões/mm³', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-032', data: '2025-09-02', categoria: 'Hematológico', biomarcador: 'Leucócitos Totais', valor: 6420, unidade: '/mm³', refMin: 4000, refMax: 11000, referencia: '4.000 a 11.000 /mm³', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-033', data: '2025-09-02', categoria: 'Hematológico', biomarcador: 'Plaquetas', valor: 248000, unidade: '/mm³', refMin: 150000, refMax: 450000, referencia: '150.000 a 450.000 /mm³', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-034', data: '2025-09-02', categoria: 'Hematológico', biomarcador: 'Ferritina Sérica', valor: 184, unidade: 'ng/mL', refMin: 30, refMax: 400, referencia: '30 a 400 ng/mL', status: 'NORMAL', observacao: 'Reservas de ferro adequadas' },
+          { id: 'EX-035', data: '2025-09-02', categoria: 'Eletrólitos', biomarcador: 'Sódio Sérico', valor: 141, unidade: 'mEq/L', refMin: 136, refMax: 145, referencia: '136 a 145 mEq/L', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-036', data: '2025-09-02', categoria: 'Eletrólitos', biomarcador: 'Potássio Sérico', valor: 4.5, unidade: 'mEq/L', refMin: 3.5, refMax: 5.1, referencia: '3,5 a 5,1 mEq/L', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-037', data: '2025-09-02', categoria: 'Eletrólitos', biomarcador: 'Magnésio Sérico', valor: 2.1, unidade: 'mg/dL', refMin: 1.7, refMax: 2.5, referencia: '1,7 a 2,5 mg/dL', status: 'NORMAL', observacao: 'Adequado com suplementação de Magnésio 350mg' },
+          { id: 'EX-038', data: '2025-09-02', categoria: 'Eletrólitos', biomarcador: 'Cálcio Total', valor: 9.6, unidade: 'mg/dL', refMin: 8.6, refMax: 10.2, referencia: '8,6 a 10,2 mg/dL', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-039', data: '2025-09-02', categoria: 'Vitaminas/Hormônios', biomarcador: 'Vitamina D (25-OH)', valor: 22.0, unidade: 'ng/mL', refMin: 30, refMax: 60, referencia: '30 a 60 ng/mL', status: 'BAIXO', observacao: 'Insuficiente; ajustar dose de Vitamina D3' },
+          { id: 'EX-040', data: '2025-09-02', categoria: 'Vitaminas/Hormônios', biomarcador: 'Vitamina B12', valor: 540, unidade: 'pg/mL', refMin: 211, refMax: 911, referencia: '211 a 911 pg/mL', status: 'NORMAL', observacao: 'Nível adequado' },
+          { id: 'EX-041', data: '2025-09-02', categoria: 'Vitaminas/Hormônios', biomarcador: 'TSH Ultra Sensível', valor: 2.14, unidade: 'µUI/mL', refMin: 0.40, refMax: 4.50, referencia: '0,40 a 4,50 µUI/mL', status: 'NORMAL', observacao: 'Função tireoidiana normal' },
+          { id: 'EX-042', data: '2025-09-02', categoria: 'Vitaminas/Hormônios', biomarcador: 'T4 Livre', valor: 1.18, unidade: 'ng/dL', refMin: 0.93, refMax: 1.70, referencia: '0,93 a 1,70 ng/dL', status: 'NORMAL', observacao: 'Normal' },
+          { id: 'EX-043', data: '2025-09-02', categoria: 'Vitaminas/Hormônios', biomarcador: 'Testosterona Total', valor: 512, unidade: 'ng/dL', refMin: 249, refMax: 836, referencia: '249 a 836 ng/dL', status: 'NORMAL', observacao: 'Faixa fisiológica preservada' },
+          { id: 'EX-044', data: '2025-09-02', categoria: 'Vitaminas/Hormônios', biomarcador: 'PSA Total', valor: 0.78, unidade: 'ng/mL', refMin: null, refMax: 4.00, referencia: '< 4,00 ng/mL', status: 'NORMAL', observacao: 'Rastreamento prostático normal' }
+        ],
+        consultas: [
+          {
+            id: 'CON-001',
+            data: '2025-01-10',
+            especialidade: 'Cardiologia',
+            medico: 'Dr. Roberto Albuquerque',
+            retorno: '2025-04-10',
+            status: 'Agendada',
+            conduta: 'Liberado para treinos aeróbicos zona 2. Evitar picos extenuantes até realizar ECG + Teste Ergométrico Computadorizado e Ecocardiograma. Manter Atorvastatina 20 mg/noite.'
+          },
+          {
+            id: 'CON-002',
+            data: '2025-01-18',
+            especialidade: 'Ortopedia',
+            medico: 'Dra. Camila Vasconcelos',
+            retorno: '2025-04-18',
+            status: 'Agendada',
+            conduta: 'Coluna fraturada consolidada e joelho operado sem sequela. PROIBIDO impacto articular (corrida em asfalto/saltos) e agachamento profundo >90° com carga axial livre. Priorizar core, glúteos e quadríceps em cadeia cinética fechada.'
+          },
+          {
+            id: 'CON-003',
+            data: '2025-01-25',
+            especialidade: 'Endocrinologia',
+            medico: 'Dr. Marcelo Mendonça',
+            retorno: '2025-04-25',
+            status: 'Agendada',
+            conduta: 'Meta intermediária -10 kg em 3 meses (rumo aos 90,0 kg). Déficit calórico estruturado, evitar treinos intensos em jejum prolongado, hidratação mínima 3,5 L/dia e suplementação de Vitamina D3, Creatina 5g, Complexo B e Magnésio 350mg.'
+          }
+        ]
+      };
+    }
+
+    let appState = getDefaultState();
+    const uiFilters = {
+      activeTab: 'resumo',
+      perStatus: 'Todos',
+      perSearch: '',
+      labStatus: 'Todos',
+      labCategory: 'Todas',
+      labDate: 'Todas',
+      labSearch: ''
+    };
+
+    let pendingConfirmCallback = null;
+
+    // ==================== UTILITÁRIOS DE DATA & FORMATAÇÃO ====================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr) return '—';
+      if (isoStr.includes('/')) return isoStr;
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addMonthsISO(isoStr, months) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      if (!y || !m || !d) return isoStr;
+      const dt = new Date(y, m - 1 + Number(months || 0), d);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      const nd = String(dt.getDate()).padStart(2, '0');
+      return `${ny}-${nm}-${nd}`;
+    }
+
+    function diffDaysFromToday(isoStr) {
+      if (!isoStr) return 999;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const [y, m, d] = isoStr.split('-').map(Number);
+      if (!y || !m || !d) return 999;
+      const target = new Date(y, m - 1, d);
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getPeriodicStatusInfo(item) {
+      const days = diffDaysFromToday(item.proxima);
+      if (item.prioridade === 'Urgente' || days < 0) {
+        return {
+          group: 'Urgente / Vencido',
+          label: days < 0 ? `Vencido (${Math.abs(days)}d)` : 'Urgente',
+          badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+          urgencyScore: 1
+        };
+      }
+      if (days <= 60) {
+        return {
+          group: 'A Agendar / Próximo',
+          label: `Em ${days}d`,
+          badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+          urgencyScore: 2
+        };
+      }
+      return {
+        group: 'Em dia',
+        label: 'Em dia',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        urgencyScore: 3
+      };
+    }
+
+    function calculateLabStatus(valor, refMin, refMax) {
+      const num = Number(valor);
+      if (Number.isNaN(num)) return 'NORMAL';
+      if (refMin !== null && refMin !== '' && !Number.isNaN(Number(refMin)) && num < Number(refMin)) {
+        return 'BAIXO';
+      }
+      if (refMax !== null && refMax !== '' && !Number.isNaN(Number(refMax)) && num > Number(refMax)) {
+        return 'ALTO';
+      }
+      return 'NORMAL';
+    }
+
+    // ==================== PERSISTÊNCIA & SINCRONIZAÇÃO CROSS-APP ====================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_MEDICO);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = getDefaultState();
+          appState = {
+            sheetsUrl: parsed.sheetsUrl || '',
+            perfil: Array.isArray(parsed.perfil) && parsed.perfil.length ? parsed.perfil : def.perfil,
+            medicacoes: Array.isArray(parsed.medicacoes) && parsed.medicacoes.length ? parsed.medicacoes : def.medicacoes,
+            periodicos: Array.isArray(parsed.periodicos) && parsed.periodicos.length ? parsed.periodicos : def.periodicos,
+            laboratoriais: Array.isArray(parsed.laboratoriais) && parsed.laboratoriais.length ? parsed.laboratoriais : def.laboratoriais,
+            consultas: Array.isArray(parsed.consultas) && parsed.consultas.length ? parsed.consultas : def.consultas
+          };
+        }
+      } catch (err) {
+        console.warn('Erro ao ler localStorage médico, usando base padrão:', err);
+        appState = getDefaultState();
+      }
+
+      // Sincroniza peso e suplementação com o painel principal (saude90kg_v1) se existir
+      syncFromMainAppStorage(false);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_MEDICO, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Não foi possível salvar no armazenamento local.', 'warn');
+      }
+    }
+
+    function syncFromMainAppStorage(notifyUser = false) {
+      try {
+        const rawMain = localStorage.getItem(STORAGE_KEY_MAIN_APP);
+        if (!rawMain) {
+          if (notifyUser) showToast('Nenhum dado de saude90kg_v1 encontrado neste domínio.', 'info');
+          return;
+        }
+        const mainData = JSON.parse(rawMain);
+        let updatedSomething = false;
+
+        // Tenta ler o peso mais recente do array de registros de peso ou campo currentWeight
+        let latestWeight = null;
+        if (typeof mainData.currentWeight === 'number' && mainData.currentWeight > 0) {
+          latestWeight = mainData.currentWeight;
+        } else if (Array.isArray(mainData.weights) && mainData.weights.length > 0) {
+          const sorted = [...mainData.weights].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          const wVal = Number(sorted[0].weight ?? sorted[0].peso);
+          if (!Number.isNaN(wVal) && wVal > 0) latestWeight = wVal;
+        } else if (Array.isArray(mainData.pesos) && mainData.pesos.length > 0) {
+          const last = mainData.pesos[mainData.pesos.length - 1];
+          const wVal = Number(last.peso ?? last.weight);
+          if (!Number.isNaN(wVal) && wVal > 0) latestWeight = wVal;
+        }
+
+        if (latestWeight !== null) {
+          const formattedWeight = `${latestWeight.toFixed(1).replace('.', ',')} kg`;
+          const pesoParam = appState.perfil.find(p => p.parametro.toLowerCase().includes('peso atual'));
+          if (pesoParam && pesoParam.valor !== formattedWeight) {
+            pesoParam.valor = formattedWeight;
+            pesoParam.obs = 'Sincronizado automaticamente de saude90kg_v1';
+            updatedSomething = true;
+          }
+        }
+
+        // Sincroniza suplementação ativa se existir no painel principal
+        const supList = mainData.supplements || mainData.suplementos;
+        if (Array.isArray(supList) && supList.length > 0) {
+          supList.forEach((sup, idx) => {
+            const supName = String(sup.name || sup.nome || '').trim();
+            if (!supName) return;
+            const exists = appState.medicacoes.some(m => m.nome.toLowerCase() === supName.toLowerCase());
+            if (!exists) {
+              appState.medicacoes.push({
+                id: `M-SYNC-${idx + 1}`,
+                nome: supName,
+                categoria: 'Suplemento (Painel)',
+                dose: sup.dose || 'Conforme protocolo',
+                horario: sup.time || sup.horario || 'Diário',
+                objetivo: sup.goal || sup.objetivo || 'Sincronizado do painel principal',
+                status: sup.active === false ? 'Pausado' : 'Ativo'
+              });
+              updatedSomething = true;
+            }
+          });
+        }
+
+        if (updatedSomething) {
+          saveState();
+          renderAll();
+          document.getElementById('sync-status-pill').textContent = '🔗 Sincronizado com saude90kg_v1';
+          if (notifyUser) showToast('Peso atual e suplementação sincronizados com o painel principal!', 'success');
+        } else if (notifyUser) {
+          showToast('Prontuário já está atualizado com saude90kg_v1.', 'info');
+        }
+      } catch (err) {
+        if (notifyUser) showToast('Erro ao ler dados de saude90kg_v1.', 'warn');
+      }
+    }
+
+    // ==================== TOASTS & MODAIS ====================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const palette = {
+        info: 'bg-slate-800 border-slate-600 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl transition-opacity duration-300 ${palette[type] || palette.info}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-msg').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function confirmRestoreDefaults() {
+      openConfirmModal(
+        'Restaurar Dados Base da Planilha',
+        'Isso substituirá alterações manuais pelos dados auditados originais (9 exames periódicos, 44 biomarcadores e 3 consultas). Deseja continuar?',
+        () => {
+          const keepUrl = appState.sheetsUrl;
+          appState = getDefaultState();
+          appState.sheetsUrl = keepUrl;
+          syncFromMainAppStorage(false);
+          saveState();
+          renderAll();
+          showToast('Base clínica restaurada com sucesso.', 'success');
+        }
+      );
+    }
+
+    function openSheetsModal() {
+      document.getElementById('sheets-url-input').value = appState.sheetsUrl || '';
+      document.getElementById('sheets-modal').classList.remove('hidden');
+    }
+
+    function closeSheetsModal() {
+      document.getElementById('sheets-modal').classList.add('hidden');
+    }
+
+    function saveSheetsConfigOnly() {
+      appState.sheetsUrl = document.getElementById('sheets-url-input').value.trim();
+      saveState();
+      closeSheetsModal();
+      showToast('URL de integração salva.', 'success');
+    }
+
+    async function executeRemoteSync() {
+      const url = document.getElementById('sheets-url-input').value.trim();
+      appState.sheetsUrl = url;
+      saveState();
+
+      if (!url) {
+        closeSheetsModal();
+        showToast('Informe uma URL válida ou utilize os dados locais offline.', 'warn');
+        return;
+      }
+
+      try {
+        showToast('Sincronizando com Google Sheets / Apps Script...', 'info');
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const contentType = response.headers.get('content-type') || '';
+        const text = await response.text();
+
+        if (contentType.includes('application/json') || text.trim().startsWith('{')) {
+          const json = JSON.parse(text);
+          if (Array.isArray(json.laboratoriais)) appState.laboratoriais = json.laboratoriais;
+          if (Array.isArray(json.periodicos)) appState.periodicos = json.periodicos;
+          if (Array.isArray(json.consultas)) appState.consultas = json.consultas;
+          if (Array.isArray(json.perfil)) appState.perfil = json.perfil;
+          if (Array.isArray(json.medicacoes)) appState.medicacoes = json.medicacoes;
+        } else {
+          const imported = parseLabCsvText(text);
+          if (imported.length > 0) {
+            appState.laboratoriais = imported;
+          } else {
+            throw new Error('Nenhuma linha válida encontrada no CSV remoto.');
+          }
+        }
+
+        saveState();
+        renderAll();
+        closeSheetsModal();
+        document.getElementById('sync-status-pill').textContent = '☁️ Planilha Sincronizada';
+        showToast('Sincronização remota concluída com sucesso!', 'success');
+      } catch (err) {
+        closeSheetsModal();
+        showToast(`Falha na rede/CORS (${err.message}). Fallback offline mantido.`, 'warn');
+      }
+    }
+
+    // ==================== NAVEGAÇÃO DE ABAS & IMPRESSÃO ISOLADA ====================
+    function switchTab(tabKey) {
+      const valid = ['resumo', 'perfil', 'periodicos', 'laboratoriais', 'consultas'];
+      const target = valid.includes(tabKey) ? tabKey : 'resumo';
+      uiFilters.activeTab = target;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === target;
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.className = isActive
+          ? 'tab-btn whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow'
+          : 'tab-btn whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-[#273549] hover:text-white';
+      });
+
+      document.querySelectorAll('.panel').forEach(panel => {
+        if (panel.id === `panel-${target}`) {
+          panel.classList.remove('hidden');
+        } else {
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function openPrintFallbackModal() {
+      document.getElementById('print-fallback-modal').classList.remove('hidden');
+    }
+
+    function closePrintFallbackModal() {
+      document.getElementById('print-fallback-modal').classList.add('hidden');
+    }
+
+    function copyCurrentUrl() {
+      const href = window.location.href;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(href).catch(() => {});
+        }
+        const ta = document.createElement('textarea');
+        ta.value = href;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('URL copiada para a área de transferência.', 'success');
+      } catch (e) {
+        showToast('Copie o link pela barra de endereços.', 'warn');
+      }
+    }
+
+    function printPanelIsolated(panelId) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+
+      const tabKey = panelId.replace('panel-', '');
+      if (uiFilters.activeTab !== tabKey) {
+        switchTab(tabKey);
+      }
+
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('is-printing'));
+      panel.classList.add('is-printing');
+
+      let finished = false;
+      const cleanup = () => {
+        finished = true;
+        panel.classList.remove('is-printing');
+        window.removeEventListener('afterprint', cleanup);
+      };
+
+      window.addEventListener('afterprint', cleanup);
+
+      if (typeof window.print !== 'function') {
+        cleanup();
+        openPrintFallbackModal();
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        try {
+          window.print();
+        } catch (err) {
+          cleanup();
+          openPrintFallbackModal();
+          return;
+        }
+
+        setTimeout(() => {
+          if (!finished && document.hasFocus()) {
+            cleanup();
+            openPrintFallbackModal();
+          } else {
+            setTimeout(() => {
+              if (!finished) cleanup();
+            }, 1500);
+          }
+        }, 900);
+      });
+    }
+
+    // ==================== RENDERIZAÇÃO DE KPIs ====================
+    function renderTopKpis() {
+      const pesoInicialObj = appState.perfil.find(p => p.parametro.toLowerCase().includes('peso inicial'));
+      const pesoAtualObj = appState.perfil.find(p => p.parametro.toLowerCase().includes('peso atual'));
+      const metaFinalObj = appState.perfil.find(p => p.parametro.toLowerCase().includes('meta final'));
+
+      const parseKg = (str, fallback) => {
+        if (!str) return fallback;
+        const m = String(str).replace(',', '.').match(/(\d+(\.\d+)?)/);
+        return m ? Number(m[1]) : fallback;
+      };
+
+      const pIni = parseKg(pesoInicialObj?.valor, 107.0);
+      const pAtu = parseKg(pesoAtualObj?.valor, 104.4);
+      const pMet = parseKg(metaFinalObj?.valor, 90.0);
+
+      const totalToLose = Math.max(0.1, pIni - pMet);
+      const lostSoFar = Math.max(0, pIni - pAtu);
+      const pct = Math.min(100, Math.max(0, (lostSoFar / totalToLose) * 100));
+
+      const fIni = `${pIni.toFixed(1).replace('.', ',')} kg`;
+      const fAtu = `${pAtu.toFixed(1).replace('.', ',')} kg`;
+      const fMet = `${pMet.toFixed(1).replace('.', ',')} kg`;
+
+      document.getElementById('header-weight-badge').textContent = `🎯 Meta: ${fMet} (Atual: ${fAtu})`;
+      document.getElementById('kpi-weight-main').textContent = `${fAtu} → ${fMet}`;
+      document.getElementById('kpi-weight-sub').textContent = `Inicial: ${fIni} • Meta interm.: -10 kg em 3m`;
+      document.getElementById('kpi-weight-pct').textContent = `${pct.toFixed(1).replace('.', ',')}%`;
+      document.getElementById('kpi-weight-bar').style.width = `${pct.toFixed(1)}%`;
+
+      // KPI Periódicos
+      const totalPer = appState.periodicos.length;
+      const urgentesCount = appState.periodicos.filter(p => getPeriodicStatusInfo(p).group === 'Urgente / Vencido').length;
+      const emDiaCount = appState.periodicos.filter(p => getPeriodicStatusInfo(p).group === 'Em dia').length;
+      document.getElementById('kpi-per-main').textContent = `${totalPer} protocolos`;
+      document.getElementById('kpi-per-sub').textContent = `${urgentesCount} urgente(s)/vencido(s) • ${emDiaCount} em dia`;
+
+      // KPI Laboratoriais
+      const totalLab = appState.laboratoriais.length;
+      const alteradosCount = appState.laboratoriais.filter(l => l.status === 'ALTO' || l.status === 'BAIXO').length;
+      const normaisCount = totalLab - alteradosCount;
+      document.getElementById('kpi-lab-main').textContent = `${totalLab} biomarcadores`;
+      document.getElementById('kpi-lab-sub').textContent = `${alteradosCount} alterado(s) • ${normaisCount} normais`;
+
+      // KPI Consultas
+      const totalCon = appState.consultas.length;
+      const agendadas = appState.consultas
+        .filter(c => c.status === 'Agendada' && c.retorno)
+        .sort((a, b) => String(a.retorno).localeCompare(String(b.retorno)));
+      const proxRetorno = agendadas.length ? formatDateBR(agendadas[0].retorno) : 'Sem pendentes';
+      document.getElementById('kpi-con-main').textContent = `${totalCon} consultas`;
+      document.getElementById('kpi-con-sub').textContent = `Próx. retorno: ${proxRetorno} • 3 diretrizes ativas`;
+    }
+
+    // ==================== RENDERIZAÇÃO ABA 1: RESUMO & AÇÕES CLÍNICAS ====================
+    function renderResumoTab() {
+      const alertsContainer = document.getElementById('resumo-alerts-container');
+      const urgentesPer = appState.periodicos.filter(p => getPeriodicStatusInfo(p).group === 'Urgente / Vencido');
+
+      alertsContainer.innerHTML = `
+        <div class="rounded-xl bg-rose-500/10 border border-rose-500/40 p-4 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-300">Exames Periódicos Vencidos</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">${urgentesPer.length} pendente(s)</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <strong>ECG + Teste Ergométrico Computadorizado</strong> (Urgente, vencido em 20/01/2025) e <strong>Ecocardiograma Transtorácico</strong> aguardam realização para liberação de treinos de maior intensidade.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/40 p-4 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Biomarcadores Alterados (02/09/2025)</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">Atenção Metabólica</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <strong>Lipidograma:</strong> Colesterol Total 198, LDL 124, Triglicerídeos 208, Não-HDL 157 mg/dL. <strong>HbA1c</strong> limítrofe (5,7%), <strong>Ácido Úrico</strong> 8,2 mg/dL e <strong>Vitamina D</strong> baixa (22,0 ng/mL; era 28 ng/mL).
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-sky-500/10 border border-sky-500/40 p-4 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Restrições Clínicas Ativas</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300">Segurança</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <strong>Ortopedia:</strong> Proibido impacto articular (corrida/saltos) e agachamento profundo &gt;90° com carga axial livre. <strong>Cardio:</strong> Aeróbico Zona 2. <strong>Endócrino:</strong> Hidratação ≥ 3,5L/dia.
+          </p>
+        </div>
+      `;
+
+      // Ficha Clínica Essencial
+      const fichaEl = document.getElementById('ficha-clinica-essencial');
+      const getVal = key => {
+        const found = appState.perfil.find(p => p.parametro.toLowerCase().includes(key));
+        return found ? found.valor : '—';
+      };
+
+      const itensFicha = [
+        { k: 'Idade / Perfil', v: `${getVal('idade')} • Masculino` },
+        { k: 'Evolução de Peso', v: `Inicial ${getVal('peso inicial')} → Atual ${getVal('peso atual')} → Meta ${getVal('meta final')}` },
+        { k: 'Meta Intermediária', v: `${getVal('meta intermediária')} (3 meses)` },
+        { k: 'Histórico Ortopédico', v: getVal('histórico ortopédico') },
+        { k: 'Medicação Contínua', v: getVal('medicação contínua') },
+        { k: 'Suplementação Ativa', v: appState.medicacoes.filter(m => m.categoria.includes('Suplemento') && m.status === 'Ativo').map(m => `${m.nome} (${m.dose})`).join(', ') }
+      ];
+
+      fichaEl.innerHTML = itensFicha.map(row => `
+        <div class="p-2.5 rounded-xl bg-[#0f172a]/70 border border-slate-700/80">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">${escapeHtml(row.k)}</div>
+          <div class="font-semibold text-slate-100 mt-0.5">${escapeHtml(row.v)}</div>
+        </div>
+      `).join('');
+
+      // Próximas Ações Prioritárias (exames + retornos ordenados por urgência/data)
+      const acoes = [];
+      appState.periodicos.forEach(p => {
+        const st = getPeriodicStatusInfo(p);
+        acoes.push({
+          tipo: 'Exame Periódico',
+          titulo: p.exame,
+          sub: `${p.especialidade} • Previsão: ${formatDateBR(p.proxima)}`,
+          badge: st.label,
+          badgeClass: st.badgeClass,
+          score: st.urgencyScore,
+          dateSort: p.proxima || '9999-12-31'
+        });
+      });
+
+      appState.consultas
+        .filter(c => c.status === 'Agendada' && c.retorno)
+        .forEach(c => {
+          acoes.push({
+            tipo: 'Retorno Médico',
+            titulo: `Retorno ${c.especialidade} (${c.medico})`,
+            sub: `Data agendada: ${formatDateBR(c.retorno)}`,
+            badge: 'Consulta Agendada',
+            badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+            score: 2,
+            dateSort: c.retorno
+          });
+        });
+
+      acoes.sort((a, b) => a.score - b.score || a.dateSort.localeCompare(b.dateSort));
+
+      const acoesEl = document.getElementById('proximas-acoes-list');
+      acoesEl.innerHTML = acoes.slice(0, 7).map(item => `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-xl bg-[#0f172a]/70 border border-slate-700/80">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(item.titulo)}</div>
+            <div class="text-xs text-[#94a3b8]">${escapeHtml(item.tipo)} • ${escapeHtml(item.sub)}</div>
+          </div>
+          <span class="self-start sm:self-center whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold border ${item.badgeClass}">
+            ${escapeHtml(item.badge)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // ==================== RENDERIZAÇÃO ABA 2: PERFIL CLÍNICO & MEDICAÇÕES ====================
+    function renderPerfilTab() {
+      const paramsTbody = document.getElementById('perfil-params-tbody');
+      paramsTbody.innerHTML = appState.perfil.map(item => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-2.5 px-3 font-semibold text-white">${escapeHtml(item.parametro)}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-300">${escapeHtml(item.valor)}</td>
+          <td class="py-2.5 px-3 text-slate-300 text-xs">${escapeHtml(item.obs || '—')}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap no-print">
+            <button
+              type="button"
+              onclick="fillParamFormForEdit('${escapeHtml(item.id)}')"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 text-xs font-semibold transition"
+            >
+              Editar
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      const medTbody = document.getElementById('medicacoes-tbody');
+      medTbody.innerHTML = appState.medicacoes.map(m => {
+        const isAtivo = m.status === 'Ativo';
+        const badgeClass = isAtivo
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : 'bg-slate-700/50 text-slate-400 border-slate-600';
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(m.nome)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(m.categoria)}</td>
+            <td class="py-2.5 px-3 font-semibold text-sky-300 whitespace-nowrap">${escapeHtml(m.dose)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(m.horario)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-200">${escapeHtml(m.objetivo)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">${escapeHtml(m.status)}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap no-print space-x-1">
+              <button
+                type="button"
+                onclick="toggleMedicacaoStatus('${escapeHtml(m.id)}')"
+                class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition"
+              >
+                ${isAtivo ? 'Pausar' : 'Ativar'}
+              </button>
+              <button
+                type="button"
+                onclick="deleteMedicacao('${escapeHtml(m.id)}')"
+                class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-xs font-semibold transition"
+              >
+                Excluir
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function fillParamFormForEdit(id) {
+      const found = appState.perfil.find(p => p.id === id);
+      if (!found) return;
+      document.getElementById('param-chave').value = found.parametro;
+      document.getElementById('param-valor').value = found.valor;
+      document.getElementById('param-obs').value = found.obs || '';
+      document.getElementById('param-valor').focus();
+      showToast(`Editando "${found.parametro}". Altere e clique em Salvar.`, 'info');
+    }
+
+    function toggleMedicacaoStatus(id) {
+      const found = appState.medicacoes.find(m => m.id === id);
+      if (!found) return;
+      found.status = found.status === 'Ativo' ? 'Pausado' : 'Ativo';
+      saveState();
+      renderAll();
+      showToast(`Status de ${found.nome} alterado para ${found.status}.`, 'info');
+    }
+
+    function deleteMedicacao(id) {
+      appState.medicacoes = appState.medicacoes.filter(m => m.id !== id);
+      saveState();
+      renderAll();
+      showToast('Item removido da lista.', 'info');
+    }
+
+    // ==================== RENDERIZAÇÃO ABA 3: EXAMES PERIÓDICOS ====================
+    function renderPeriodicosTab() {
+      const tbody = document.getElementById('periodicos-tbody');
+      const search = uiFilters.perSearch.trim().toLowerCase();
+
+      const filtered = appState.periodicos.filter(item => {
+        const info = getPeriodicStatusInfo(item);
+        const okGroup = uiFilters.perStatus === 'Todos' || info.group === uiFilters.perStatus;
+        const okText =
+          !search ||
+          item.exame.toLowerCase().includes(search) ||
+          item.especialidade.toLowerCase().includes(search);
+        return okGroup && okText;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 px-4 text-center text-slate-400">Nenhum exame periódico encontrado para o filtro selecionado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const info = getPeriodicStatusInfo(item);
+        const prioBadge =
+          item.prioridade === 'Urgente'
+            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+            : item.prioridade === 'Alta'
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-3 font-semibold text-white">${escapeHtml(item.exame)}</td>
+            <td class="py-3 px-3 text-xs text-slate-300">${escapeHtml(item.especialidade)}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-300">${escapeHtml(item.meses)}m</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-300">${formatDateBR(item.ultima)}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs font-bold text-slate-100">${formatDateBR(item.proxima)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${prioBadge}">${escapeHtml(item.prioridade)}</span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${info.badgeClass}">${escapeHtml(info.label)}</span>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap no-print">
+              <button
+                type="button"
+                onclick="markPeriodicDoneToday('${escapeHtml(item.id)}')"
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-semibold transition"
+              >
+                ✓ Marcar Realizado Hoje
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function markPeriodicDoneToday(id) {
+      const item = appState.periodicos.find(p => p.id === id);
+      if (!item) return;
+      const today = getTodayISO();
+      item.ultima = today;
+      item.proxima = addMonthsISO(today, item.meses);
+      if (item.prioridade === 'Urgente') item.prioridade = 'Alta';
+      saveState();
+      renderAll();
+      showToast(`"${item.exame}" atualizado para ${formatDateBR(today)}. Próximo previsto: ${formatDateBR(item.proxima)}.`, 'success');
+    }
+
+    // ==================== RENDERIZAÇÃO ABA 4: EXAMES LABORATORIAIS + GRÁFICO SVG ====================
+    function renderLabEvolutionSvg() {
+      const container = document.getElementById('lab-evolution-svg-container');
+      const series = [
+        { label: 'Colesterol Total', jan: 198, set: 198, unit: 'mg/dL', maxRef: 250 },
+        { label: 'LDL-Colesterol', jan: 118, set: 124, unit: 'mg/dL', maxRef: 180 },
+        { label: 'HDL-Colesterol', jan: 38, set: 42, unit: 'mg/dL', maxRef: 80 },
+        { label: 'Triglicerídeos', jan: 165, set: 208, unit: 'mg/dL', maxRef: 250 },
+        { label: 'HbA1c (%)', jan: 5.6, set: 5.7, unit: '%', maxRef: 8.0 },
+        { label: 'Glicemia Jejum', jan: 94, set: 95, unit: 'mg/dL', maxRef: 140 }
+      ];
+
+      const width = 820;
+      const height = 225;
+      const chartBottom = 175;
+      const chartTop = 28;
+      const chartHeight = chartBottom - chartTop;
+      const groupWidth = width / series.length;
+
+      const barsSvg = series.map((s, idx) => {
+        const cx = idx * groupWidth + groupWidth / 2;
+        const hJan = Math.max(8, Math.round((s.jan / s.maxRef) * chartHeight));
+        const hSet = Math.max(8, Math.round((s.set / s.maxRef) * chartHeight));
+        const yJan = chartBottom - hJan;
+        const ySet = chartBottom - hSet;
+
+        return `
+          <g>
+            <rect x="${cx - 26}" y="${yJan}" width="22" height="${hJan}" rx="4" fill="#38bdf8" opacity="0.9" />
+            <text x="${cx - 15}" y="${yJan - 5}" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="700">${s.jan}</text>
+
+            <rect x="${cx + 4}" y="${ySet}" width="22" height="${hSet}" rx="4" fill="#10b981" opacity="0.95" />
+            <text x="${cx + 15}" y="${ySet - 5}" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="700">${s.set}</text>
+
+            <text x="${cx}" y="${chartBottom + 16}" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="600">${escapeHtml(s.label)}</text>
+            <text x="${cx}" y="${chartBottom + 30}" text-anchor="middle" fill="#94a3b8" font-size="9.5">(${escapeHtml(s.unit)})</text>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[640px] h-auto" role="img" aria-label="Gráfico comparativo de evolução laboratorial">
+          <line x1="16" y1="${chartBottom}" x2="${width - 16}" y2="${chartBottom}" stroke="#334155" stroke-width="1.5" />
+          <line x1="16" y1="${chartTop + chartHeight * 0.5}" x2="${width - 16}" y2="${chartTop + chartHeight * 0.5}" stroke="#334155" stroke-dasharray="4 4" stroke-width="1" />
+          ${barsSvg}
+        </svg>
+      `;
+    }
+
+    function syncLabDateOptions() {
+      const dateSelect = document.getElementById('lab-date-select');
+      const dates = Array.from(new Set(appState.laboratoriais.map(l => l.data))).sort((a, b) => b.localeCompare(a));
+      dateSelect.innerHTML =
+        `<option value="Todas">Todas as Datas de Coleta</option>` +
+        dates.map(d => `<option value="${escapeHtml(d)}">${formatDateBR(d)}</option>`).join('');
+      if (dates.includes(uiFilters.labDate) || uiFilters.labDate === 'Todas') {
+        dateSelect.value = uiFilters.labDate;
+      } else {
+        uiFilters.labDate = 'Todas';
+        dateSelect.value = 'Todas';
+      }
+    }
+
+    function renderLabTab() {
+      renderLabEvolutionSvg();
+      syncLabDateOptions();
+
+      const tbody = document.getElementById('lab-results-tbody');
+      const q = uiFilters.labSearch.trim().toLowerCase();
+
+      const filtered = appState.laboratoriais.filter(row => {
+        const okStatus =
+          uiFilters.labStatus === 'Todos' ||
+          (uiFilters.labStatus === 'Alterados' && (row.status === 'ALTO' || row.status === 'BAIXO')) ||
+          row.status === uiFilters.labStatus;
+        const okCat = uiFilters.labCategory === 'Todas' || row.categoria === uiFilters.labCategory;
+        const okDate = uiFilters.labDate === 'Todas' || row.data === uiFilters.labDate;
+        const okSearch =
+          !q ||
+          row.biomarcador.toLowerCase().includes(q) ||
+          row.id.toLowerCase().includes(q) ||
+          row.categoria.toLowerCase().includes(q) ||
+          String(row.observacao || '').toLowerCase().includes(q);
+        return okStatus && okCat && okDate && okSearch;
+      });
+
+      document.getElementById('lab-filtered-counter').textContent = `Exibindo ${filtered.length} de ${appState.laboratoriais.length} biomarcadores`;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 px-4 text-center text-slate-400">Nenhum biomarcador encontrado para os filtros aplicados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        let statusBadge = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        let valClass = 'text-white font-bold';
+        if (row.status === 'ALTO') {
+          statusBadge = 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+          valClass = 'text-amber-300 font-extrabold';
+        } else if (row.status === 'BAIXO') {
+          statusBadge = 'bg-rose-500/15 text-rose-300 border-rose-500/40';
+          valClass = 'text-rose-300 font-extrabold';
+        }
+
+        const displayVal = typeof row.valor === 'number' ? String(row.valor).replace('.', ',') : row.valor;
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 whitespace-nowrap text-xs font-mono text-slate-400">${escapeHtml(row.id)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-300">${formatDateBR(row.data)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-xs text-slate-200">${escapeHtml(row.categoria)}</span>
+            </td>
+            <td class="py-2.5 px-3 font-semibold text-white">${escapeHtml(row.biomarcador)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap ${valClass}">${escapeHtml(displayVal)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-400">${escapeHtml(row.unidade)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-300">${escapeHtml(row.referencia)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge}">${escapeHtml(row.status)}</span>
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-300">${escapeHtml(row.observacao || '—')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetLabFilters() {
+      uiFilters.labStatus = 'Todos';
+      uiFilters.labCategory = 'Todas';
+      uiFilters.labDate = 'Todas';
+      uiFilters.labSearch = '';
+      document.getElementById('lab-cat-select').value = 'Todas';
+      document.getElementById('lab-date-select').value = 'Todas';
+      document.getElementById('lab-search-input').value = '';
+      syncLabStatusButtonStyles();
+      renderLabTab();
+    }
+
+    // ==================== RENDERIZAÇÃO ABA 5: CONSULTAS MÉDICAS ====================
+    function renderConsultasTab() {
+      const container = document.getElementById('consultas-cards-list');
+      const sorted = [...appState.consultas].sort((a, b) => String(b.data).localeCompare(String(a.data)));
+
+      container.innerHTML = sorted.map(c => {
+        const isConcluida = c.status === 'Concluída';
+        const statusClass = isConcluida
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+          : 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+
+        return `
+          <article class="card-alt-surface rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-xs font-mono text-slate-400">${escapeHtml(c.id)}</span>
+                <h4 class="text-sm sm:text-base font-bold text-white">${escapeHtml(c.especialidade)} — ${escapeHtml(c.medico)}</h4>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-300">Atendimento: <strong>${formatDateBR(c.data)}</strong></span>
+                ${c.retorno ? `<span class="text-xs text-sky-300">• Retorno: <strong>${formatDateBR(c.retorno)}</strong></span>` : ''}
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusClass}">${escapeHtml(c.status)}</span>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#0f172a]/70 border border-slate-700/80 rounded-xl p-3">
+              ${escapeHtml(c.conduta)}
+            </p>
+
+            <div class="flex items-center justify-end gap-2 pt-1 no-print">
+              <button
+                type="button"
+                onclick="toggleConsultaStatus('${escapeHtml(c.id)}')"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition"
+              >
+                Alternar Status (${isConcluida ? 'Marcar Agendada' : 'Marcar Concluída'})
+              </button>
+              <button
+                type="button"
+                onclick="deleteConsulta('${escapeHtml(c.id)}')"
+                class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-xs font-semibold transition"
+              >
+                Excluir
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleConsultaStatus(id) {
+      const item = appState.consultas.find(c => c.id === id);
+      if (!item) return;
+      item.status = item.status === 'Agendada' ? 'Concluída' : 'Agendada';
+      saveState();
+      renderAll();
+      showToast(`Consulta ${item.id} marcada como ${item.status}.`, 'info');
+    }
+
+    function deleteConsulta(id) {
+      appState.consultas = appState.consultas.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+      showToast(`Consulta ${id} removida.`, 'info');
+    }
+
+    // ==================== IMPORTAÇÃO / EXPORTAÇÃO CSV & BACKUP JSON ====================
+    function exportLabCsv() {
+      const headers = ['ID', 'Data', 'Categoria', 'Biomarcador', 'Valor', 'Unidade', 'Ref_Min', 'Ref_Max', 'Referencia', 'Status', 'Observacao'];
+      const escapeCsv = val => {
+        const s = String(val ?? '');
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
+      const rows = appState.laboratoriais.map(r => [
+        r.id,
+        r.data,
+        r.categoria,
+        r.biomarcador,
+        r.valor,
+        r.unidade,
+        r.refMin ?? '',
+        r.refMax ?? '',
+        r.referencia,
+        r.status,
+        r.observacao ?? ''
+      ].map(escapeCsv).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `saude90kg_exames_laboratoriais_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Arquivo CSV de exames laboratoriais exportado.', 'success');
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseLabCsvText(csvText) {
+      const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+      const idx = name => headers.findIndex(h => h.includes(name));
+
+      const iId = idx('id');
+      const iData = idx('data');
+      const iCat = idx('categoria');
+      const iBio = idx('biomarcador');
+      const iVal = idx('valor');
+      const iUni = idx('unidade');
+      const iMin = idx('ref_min');
+      const iMax = idx('ref_max');
+      const iRef = idx('referencia');
+      const iSta = idx('status');
+      const iObs = idx('observacao');
+
+      const parsed = [];
+      for (let r = 1; r < lines.length; r++) {
+        const cols = parseCsvLine(lines[r]);
+        const biomarcador = cols[iBio >= 0 ? iBio : 3];
+        if (!biomarcador) continue;
+        const rawVal = String(cols[iVal >= 0 ? iVal : 4] || '').replace(',', '.');
+        const numVal = Number(rawVal);
+        const refMin = iMin >= 0 && cols[iMin] !== '' ? Number(cols[iMin].replace(',', '.')) : null;
+        const refMax = iMax >= 0 && cols[iMax] !== '' ? Number(cols[iMax].replace(',', '.')) : null;
+        const rawStatus = (cols[iSta >= 0 ? iSta : 9] || '').toUpperCase();
+        const status = ['NORMAL', 'ALTO', 'BAIXO'].includes(rawStatus)
+          ? rawStatus
+          : calculateLabStatus(numVal, refMin, refMax);
+
+        parsed.push({
+          id: cols[iId >= 0 ? iId : 0] || `EX-${String(r).padStart(3, '0')}`,
+          data: cols[iData >= 0 ? iData : 1] || getTodayISO(),
+          categoria: cols[iCat >= 0 ? iCat : 2] || 'Geral',
+          biomarcador,
+          valor: Number.isNaN(numVal) ? rawVal : numVal,
+          unidade: cols[iUni >= 0 ? iUni : 5] || '',
+          refMin,
+          refMax,
+          referencia: cols[iRef >= 0 ? iRef : 8] || '—',
+          status,
+          observacao: cols[iObs >= 0 ? iObs : 10] || ''
+        });
+      }
+      return parsed;
+    }
+
+    function exportJsonBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        schema: STORAGE_KEY_MEDICO,
+        data: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `saude90kg_prontuario_medico_backup_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON completo baixado.', 'success');
+    }
+
+    // ==================== SINCRONIZAÇÃO DE BOTÕES & RENDER GERAL ====================
+    function syncPerFilterButtonStyles() {
+      document.querySelectorAll('.per-filter-btn').forEach(btn => {
+        const active = btn.dataset.perFilter === uiFilters.perStatus;
+        btn.className = active
+          ? 'per-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
+          : 'per-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+    }
+
+    function syncLabStatusButtonStyles() {
+      document.querySelectorAll('.lab-status-btn').forEach(btn => {
+        const active = btn.dataset.labStatus === uiFilters.labStatus;
+        btn.className = active
+          ? 'lab-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
+          : 'lab-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+    }
+
+    function renderAll() {
+      renderTopKpis();
+      renderResumoTab();
+      renderPerfilTab();
+      renderPeriodicosTab();
+      renderLabTab();
+      renderConsultasTab();
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.addEventListener('click', event => {
+      // Botões de impressão dentro de cada aba
+      const printBtn = event.target.closest('.btn-print-tab');
+      if (printBtn) {
+        event.preventDefault();
+        event.stopPropagation();
+        printPanelIsolated(printBtn.getAttribute('data-print-panel'));
+        return;
+      }
+
+      // Navegação de abas
+      const tabBtn = event.target.closest('.tab-btn');
+      if (tabBtn) {
+        event.preventDefault();
+        switchTab(tabBtn.getAttribute('data-tab'));
+        return;
+      }
+
+      // Filtros de periódicos
+      const perBtn = event.target.closest('.per-filter-btn');
+      if (perBtn) {
+        event.preventDefault();
+        uiFilters.perStatus = perBtn.getAttribute('data-per-filter') || 'Todos';
+        syncPerFilterButtonStyles();
+        renderPeriodicosTab();
+        return;
+      }
+
+      // Filtros de status laboratorial
+      const labStatusBtn = event.target.closest('.lab-status-btn');
+      if (labStatusBtn) {
+        event.preventDefault();
+        uiFilters.labStatus = labStatusBtn.getAttribute('data-lab-status') || 'Todos';
+        syncLabStatusButtonStyles();
+        renderLabTab();
+      }
+    });
+
+    window.addEventListener('afterprint', () => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('is-printing'));
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      switchTab(uiFilters.activeTab);
+
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        if (typeof pendingConfirmCallback === 'function') {
+          pendingConfirmCallback();
+        }
+        closeConfirmModal();
+      });
+
+      // Form Parâmetro Clínico
+      document.getElementById('form-perfil-param').addEventListener('submit', e => {
+        e.preventDefault();
+        const chave = document.getElementById('param-chave').value.trim();
+        const valor = document.getElementById('param-valor').value.trim();
+        const obs = document.getElementById('param-obs').value.trim();
+        if (!chave || !valor) return;
+
+        const existing = appState.perfil.find(p => p.parametro.toLowerCase() === chave.toLowerCase());
+        if (existing) {
+          existing.valor = valor;
+          existing.obs = obs;
+          showToast(`Parâmetro "${chave}" atualizado.`, 'success');
+        } else {
+          appState.perfil.push({
+            id: `P-${String(appState.perfil.length + 1).padStart(2, '0')}`,
+            parametro: chave,
+            valor,
+            obs
+          });
+          showToast(`Parâmetro "${chave}" adicionado.`, 'success');
+        }
+        e.target.reset();
+        saveState();
+        renderAll();
+      });
+
+      // Form Medicação / Suplemento
+      document.getElementById('form-medicacao').addEventListener('submit', e => {
+        e.preventDefault();
+        const nome = document.getElementById('med-nome').value.trim();
+        const dose = document.getElementById('med-dose').value.trim();
+        const horario = document.getElementById('med-horario').value.trim();
+        const objetivo = document.getElementById('med-objetivo').value.trim();
+        if (!nome || !dose) return;
+
+        appState.medicacoes.push({
+          id: `M-${Date.now().toString().slice(-4)}`,
+          nome,
+          categoria: 'Medicação / Suplemento',
+          dose,
+          horario,
+          objetivo,
+          status: 'Ativo'
+        });
+        e.target.reset();
+        saveState();
+        renderAll();
+        showToast(`"${nome}" adicionado ao protocolo ativo.`, 'success');
+      });
+
+      // Form Exame Periódico
+      document.getElementById('form-periodico').addEventListener('submit', e => {
+        e.preventDefault();
+        const exame = document.getElementById('per-nome').value.trim();
+        const especialidade = document.getElementById('per-esp').value.trim();
+        const meses = Number(document.getElementById('per-meses').value) || 6;
+        const ultima = document.getElementById('per-ultima').value;
+        const prioridade = document.getElementById('per-prioridade').value;
+        if (!exame || !ultima) return;
+
+        const proxima = addMonthsISO(ultima, meses);
+        const existing = appState.periodicos.find(p => p.exame.toLowerCase() === exame.toLowerCase());
+        if (existing) {
+          existing.especialidade = especialidade;
+          existing.meses = meses;
+          existing.ultima = ultima;
+          existing.proxima = proxima;
+          existing.prioridade = prioridade;
+          showToast(`Exame periódico "${exame}" atualizado.`, 'success');
+        } else {
+          appState.periodicos.push({
+            id: `PER-${String(appState.periodicos.length + 1).padStart(2, '0')}`,
+            exame,
+            especialidade,
+            meses,
+            ultima,
+            proxima,
+            prioridade
+          });
+          showToast(`Novo exame periódico "${exame}" cadastrado.`, 'success');
+        }
+        e.target.reset();
+        saveState();
+        renderAll();
+      });
+
+      // Busca Periódicos
+      document.getElementById('per-search-input').addEventListener('input', e => {
+        uiFilters.perSearch = e.target.value;
+        renderPeriodicosTab();
+      });
+
+      // Form Novo Resultado Laboratorial
+      document.getElementById('form-novo-lab').addEventListener('submit', e => {
+        e.preventDefault();
+        const data = document.getElementById('new-lab-data').value;
+        const categoria = document.getElementById('new-lab-cat').value;
+        const biomarcador = document.getElementById('new-lab-nome').value.trim();
+        const valor = Number(document.getElementById('new-lab-valor').value);
+        const unidade = document.getElementById('new-lab-unidade').value.trim();
+        const minRaw = document.getElementById('new-lab-min').value;
+        const maxRaw = document.getElementById('new-lab-max').value;
+        const refMin = minRaw !== '' ? Number(minRaw) : null;
+        const refMax = maxRaw !== '' ? Number(maxRaw) : null;
+        const referencia = document.getElementById('new-lab-ref-text').value.trim();
+        const observacao = document.getElementById('new-lab-obs').value.trim();
+
+        const status = calculateLabStatus(valor, refMin, refMax);
+        const nextNum = appState.laboratoriais.length + 1;
+        const id = `EX-${String(nextNum).padStart(3, '0')}`;
+
+        appState.laboratoriais.unshift({
+          id,
+          data,
+          categoria,
+          biomarcador,
+          valor,
+          unidade,
+          refMin,
+          refMax,
+          referencia,
+          status,
+          observacao
+        });
+
+        e.target.reset();
+        saveState();
+        renderAll();
+        showToast(`${biomarcador} registrado (${status}).`, 'success');
+      });
+
+      // Filtros Laboratoriais
+      document.getElementById('lab-cat-select').addEventListener('change', e => {
+        uiFilters.labCategory = e.target.value;
+        renderLabTab();
+      });
+      document.getElementById('lab-date-select').addEventListener('change', e => {
+        uiFilters.labDate = e.target.value;
+        renderLabTab();
+      });
+      document.getElementById('lab-search-input').addEventListener('input', e => {
+        uiFilters.labSearch = e.target.value;
+        renderLabTab();
+      });
+
+      // Form Nova Consulta
+      document.getElementById('form-consulta').addEventListener('submit', e => {
+        e.preventDefault();
+        const data = document.getElementById('con-data').value;
+        const especialidade = document.getElementById('con-esp').value.trim();
+        const medico = document.getElementById('con-medico').value.trim();
+        const retorno = document.getElementById('con-retorno').value;
+        const status = document.getElementById('con-status').value;
+        const conduta = document.getElementById('con-conduta').value.trim();
+
+        const nextId = `CON-${String(appState.consultas.length + 1).padStart(3, '0')}`;
+        appState.consultas.unshift({
+          id: nextId,
+          data,
+          especialidade,
+          medico,
+          retorno,
+          status,
+          conduta
+        });
+
+        e.target.reset();
+        saveState();
+        renderAll();
+        showToast(`Consulta ${nextId} (${especialidade}) registrada.`, 'success');
+      });
+
+      // Importação CSV local
+      document.getElementById('csv-import-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const imported = parseLabCsvText(String(ev.target?.result || ''));
+          if (!imported.length) {
+            showToast('Nenhum registro válido encontrado no arquivo CSV.', 'warn');
+            return;
+          }
+          appState.laboratoriais = imported;
+          saveState();
+          renderAll();
+          showToast(`${imported.length} biomarcadores importados do CSV!`, 'success');
+        };
+        reader.readAsText(file, 'UTF-8');
+        e.target.value = '';
+      });
+    });
+  </script>
+</body>
+</html>
