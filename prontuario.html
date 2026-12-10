@@ -138,10 +138,10 @@
   </style>
 </head>
 <body class="min-h-screen bg-[#0f172a] text-[#f8fafc] antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <!-- Toast / Message Box (substitui alert/confirm) -->
+  <!-- Toast / Message Box -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full px-3 sm:px-0 pointer-events-none"></div>
 
-  <!-- Modal de Confirmação / Restauração (sem confirm()) -->
+  <!-- Modal de Confirmação / Restauração -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-surface rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -186,9 +186,9 @@
         </div>
         <div class="card-alt-surface rounded-xl p-3 text-xs text-slate-300 space-y-1">
           <p class="font-semibold text-emerald-300">Formato suportado:</p>
-          <p>• <strong>Apps Script JSON:</strong> retorna objeto contendo <code class="text-sky-300">{ perfil, medicacoes, periodicos, laboratoriais, consultas }</code>.</p>
+          <p>• <strong>Apps Script JSON:</strong> retorna objeto contendo <code class="text-sky-300">{ perfil, medicacoes, periodicos, laboratoriais, consultas, biometry }</code>.</p>
           <p>• <strong>CSV Público (Exames Laboratoriais):</strong> cabeçalhos <code class="text-sky-300">ID,Data,Categoria,Biomarcador,Valor,Unidade,Ref_Min,Ref_Max,Referencia,Status,Observacao</code>.</p>
-          <p>• Se a rede estiver indisponível ou sem URL configurada, o prontuário utiliza imediatamente os dados completos em <code class="text-emerald-300">localStorage</code>.</p>
+          <p>• O peso atual é sincronizado automaticamente com <code class="text-emerald-300">saude90kg_v1</code> (biometria do painel principal).</p>
         </div>
       </div>
 
@@ -208,7 +208,7 @@
     </div>
   </div>
 
-  <!-- Banner Fallback de Impressão para WebViews -->
+  <!-- Banner Fallback de Impressão -->
   <div id="print-fallback-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-surface border-amber-500/50 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -231,21 +231,34 @@
 
   <!-- Container Principal -->
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
-    <!-- 1. HEADER & NAVEGAÇÃO INTEGRADA -->
+    <!-- 1. MENU PRINCIPAL + HEADER -->
+    <nav aria-label="Menu Principal" class="flex flex-wrap items-center gap-2">
+      <a
+        href="index.html"
+        class="px-3.5 py-2 rounded-xl bg-[#1e293b] hover:bg-[#273549] text-slate-300 hover:text-white border border-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+      >
+        <span>🎯 Saúde &amp; Emagrecimento 90kg</span>
+      </a>
+      <a
+        href="gastronomia.html"
+        class="px-3.5 py-2 rounded-xl bg-[#1e293b] hover:bg-[#273549] text-slate-300 hover:text-white border border-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+      >
+        <span>🍳 Gastronomia</span>
+      </a>
+      <a
+        href="prontuario.html"
+        class="px-3.5 py-2 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+      >
+        <span>🩺 Medicina &amp; Exames</span>
+      </a>
+    </nav>
+
     <header class="card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
       <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
-            <a
-              href="index.html"
-              id="back-to-dashboard-link"
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#273549] hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition"
-              title="Voltar ao Painel Principal (index.html / Projeto Saúde e Emagrecimento 90kg — Sistema.html)"
-            >
-              <span>← Voltar ao Painel</span>
-            </a>
             <span id="header-weight-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
-              🎯 Meta: 90,0 kg (Atual: 104,4 kg)
+              🎯 Meta: 90,0 kg (Atual: 103,8 kg)
             </span>
             <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-[11px] font-medium">
               💾 LocalStorage Sincronizado
@@ -314,17 +327,17 @@
         <div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-[#94a3b8]">Peso Atual / Meta</span>
-            <span class="text-xs font-bold text-emerald-400" id="kpi-weight-pct">15,3%</span>
+            <span class="text-xs font-bold text-emerald-400" id="kpi-weight-pct">18,8%</span>
           </div>
           <div id="kpi-weight-main" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">
-            104,4 kg → 90,0 kg
+            103,8 kg → 90,0 kg
           </div>
           <p id="kpi-weight-sub" class="mt-1 text-xs text-[#94a3b8]">
             Inicial: 107,0 kg • Meta interm.: -10 kg em 3m
           </p>
         </div>
         <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-700">
-          <div id="kpi-weight-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 15.3%"></div>
+          <div id="kpi-weight-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 18.8%"></div>
         </div>
       </div>
 
@@ -374,7 +387,7 @@
       </button>
     </section>
 
-    <!-- 3. SISTEMA DE ABAS (.tabs) — SEM BOTÃO DE IMPRIMIR AO LADO DAS ABAS -->
+    <!-- 3. SISTEMA DE ABAS (.tabs) -->
     <nav aria-label="Abas do prontuário médico" class="tabs card-surface rounded-2xl p-2 shadow-lg">
       <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
         <button
@@ -432,9 +445,7 @@
 
     <!-- PAINÉIS DAS 5 ABAS (.panel) -->
     <main class="space-y-6">
-      <!-- ================================================================= -->
-      <!-- ABA 1: RESUMO & AÇÕES CLÍNICAS                                    -->
-      <!-- ================================================================= -->
+      <!-- ABA 1: RESUMO & AÇÕES CLÍNICAS -->
       <section id="panel-resumo" role="tabpanel" class="panel card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
           <div>
@@ -455,7 +466,6 @@
           </button>
         </div>
 
-        <!-- Alertas Clínicos Dinâmicos (.alerts) -->
         <div class="space-y-3">
           <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
             <span>🚨 Alertas Clínicos Ativos</span>
@@ -463,7 +473,6 @@
           <div id="resumo-alerts-container" class="alerts grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
         </div>
 
-        <!-- Ficha Clínica Essencial + Próximas Ações Prioritárias -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 card-alt-surface rounded-2xl p-4 sm:p-5 space-y-3">
             <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -481,9 +490,7 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- ABA 2: PERFIL CLÍNICO & MEDICAÇÕES                                -->
-      <!-- ================================================================= -->
+      <!-- ABA 2: PERFIL CLÍNICO & MEDICAÇÕES -->
       <section id="panel-perfil" role="tabpanel" class="panel hidden card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
           <div>
@@ -504,7 +511,6 @@
           </button>
         </div>
 
-        <!-- Alerta de Interação Clínica -->
         <div class="rounded-xl bg-amber-500/10 border border-amber-500/40 p-3.5 sm:p-4 text-xs sm:text-sm text-amber-200 flex items-start gap-3">
           <span class="text-lg">⚠️</span>
           <div>
@@ -515,7 +521,6 @@
           </div>
         </div>
 
-        <!-- Bloco 1: Parâmetros Clínicos Editáveis -->
         <div class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <h3 class="text-sm sm:text-base font-bold text-white">📋 Parâmetros Clínicos do Paciente</h3>
@@ -528,7 +533,7 @@
             </div>
             <div>
               <label for="param-valor" class="block text-xs font-semibold text-slate-300 mb-1">Valor / Descrição</label>
-              <input id="param-valor" type="text" required placeholder="Ex: 104,4 kg" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input id="param-valor" type="text" required placeholder="Ex: 103,8 kg" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
               <label for="param-obs" class="block text-xs font-semibold text-slate-300 mb-1">Observação Clínica</label>
@@ -556,7 +561,6 @@
           </div>
         </div>
 
-        <!-- Bloco 2: Medicações & Suplementos Ativos -->
         <div class="space-y-4 pt-2 border-t border-slate-700">
           <h3 class="text-sm sm:text-base font-bold text-white">💊 Medicações Contínuas &amp; Suplementação Ativa</h3>
 
@@ -603,9 +607,7 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- ABA 3: EXAMES PERIÓDICOS                                          -->
-      <!-- ================================================================= -->
+      <!-- ABA 3: EXAMES PERIÓDICOS -->
       <section id="panel-periodicos" role="tabpanel" class="panel hidden card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
           <div>
@@ -626,7 +628,6 @@
           </button>
         </div>
 
-        <!-- Filtros Rápidos e Busca -->
         <div class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar periódicos por situação">
             <button type="button" data-per-filter="Todos" class="per-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">Todos</button>
@@ -644,7 +645,6 @@
           </div>
         </div>
 
-        <!-- Formulário Cadastrar / Atualizar Exame Periódico -->
         <details class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4">
           <summary class="cursor-pointer text-xs sm:text-sm font-bold text-emerald-300 select-none">
             ➕ Cadastrar Novo Exame Periódico ou Atualizar Data de Realização
@@ -682,7 +682,6 @@
           </form>
         </details>
 
-        <!-- Tabela de Exames Periódicos -->
         <div class="overflow-x-auto rounded-xl border border-slate-700">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -702,9 +701,7 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- ABA 4: EXAMES LABORATORIAIS                                       -->
-      <!-- ================================================================= -->
+      <!-- ABA 4: EXAMES LABORATORIAIS -->
       <section id="panel-laboratoriais" role="tabpanel" class="panel hidden card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
           <div>
@@ -725,7 +722,6 @@
           </button>
         </div>
 
-        <!-- Gráfico SVG Comparativo de Evolução (15/01/2025 -> 02/09/2025) -->
         <div class="card-alt-surface rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
@@ -744,7 +740,6 @@
           <div id="lab-evolution-svg-container" class="w-full overflow-x-auto"></div>
         </div>
 
-        <!-- Formulário Lançar Novo Resultado Laboratorial -->
         <details class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4">
           <summary class="cursor-pointer text-xs sm:text-sm font-bold text-emerald-300 select-none">
             ➕ Lançar Novo Resultado Laboratorial (com cálculo automático de Status)
@@ -805,7 +800,6 @@
           </form>
         </details>
 
-        <!-- Filtros Laboratoriais -->
         <div class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4 space-y-3">
           <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por status">
             <span class="text-xs font-semibold text-slate-400 mr-1">Status:</span>
@@ -856,7 +850,6 @@
           </div>
         </div>
 
-        <!-- Tabela Completa de Biomarcadores -->
         <div class="overflow-x-auto rounded-xl border border-slate-700">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -877,9 +870,7 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- ABA 5: CONSULTAS MÉDICAS                                          -->
-      <!-- ================================================================= -->
+      <!-- ABA 5: CONSULTAS MÉDICAS -->
       <section id="panel-consultas" role="tabpanel" class="panel hidden card-surface rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700 pb-4">
           <div>
@@ -900,7 +891,6 @@
           </button>
         </div>
 
-        <!-- Cards de Restrições & Diretrizes Médicas Ativas -->
         <div class="space-y-3">
           <h3 class="text-sm sm:text-base font-bold text-white">🛡️ Restrições &amp; Diretrizes Médicas Ativas</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -927,7 +917,7 @@
             <article class="card-alt-surface border-l-4 border-l-emerald-400 rounded-xl p-4 space-y-2">
               <div class="flex items-center justify-between">
                 <h4 class="text-sm font-bold text-emerald-300">⚗️ Endocrinologia</h4>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ATIVA</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border-emerald-500/30">ATIVA</span>
               </div>
               <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 Déficit calórico estruturado, evitar treinos intensos em jejum prolongado e manter <strong>hidratação mínima de 3,5 L/dia</strong> (controle de ácido úrico e função renal).
@@ -936,7 +926,6 @@
           </div>
         </div>
 
-        <!-- Formulário Registrar Nova Consulta -->
         <details class="no-print card-alt-surface rounded-xl p-3.5 sm:p-4">
           <summary class="cursor-pointer text-xs sm:text-sm font-bold text-emerald-300 select-none">
             ➕ Registrar Nova Consulta Médica ou Retorno
@@ -977,7 +966,6 @@
           </form>
         </details>
 
-        <!-- Lista / Tabela de Consultas -->
         <div id="consultas-cards-list" class="space-y-3"></div>
       </section>
     </main>
@@ -987,9 +975,6 @@
     const STORAGE_KEY_MEDICO = 'saude90kg_medico_v1';
     const STORAGE_KEY_MAIN_APP = 'saude90kg_v1';
 
-    /**
-     * Dados base auditados do Projeto Saúde 90kg
-     */
     function getDefaultState() {
       return {
         sheetsUrl: '',
@@ -997,7 +982,7 @@
           { id: 'P-01', parametro: 'Idade', valor: '53 anos', obs: 'Sexo masculino' },
           { id: 'P-02', parametro: 'Altura', valor: '1,76 m', obs: 'Referência cálculo IMC' },
           { id: 'P-03', parametro: 'Peso Inicial', valor: '107,0 kg', obs: 'Início do protocolo Projeto Saúde 90kg' },
-          { id: 'P-04', parametro: 'Peso Atual', valor: '104,4 kg', obs: 'Sincronizado com painel principal' },
+          { id: 'P-04', parametro: 'Peso Atual', valor: '103,8 kg', obs: 'Sincronizado com painel principal (07/12/2026)' },
           { id: 'P-05', parametro: 'Meta Intermediária', valor: 'Perder 10 kg (97,0 kg)', obs: 'Horizonte de 3 meses' },
           { id: 'P-06', parametro: 'Meta Final', valor: '90,0 kg', obs: 'Peso alvo sustentável' },
           { id: 'P-07', parametro: 'Histórico Ortopédico', valor: 'Coluna fraturada consolidada e joelho operado sem sequela', obs: 'Sem impacto articular; carga axial controlada' },
@@ -1024,7 +1009,6 @@
           { id: 'PER-09', exame: 'Check-up Urológico e Abdominal - PSA Total/Livre + USG Abdômen Total e Vias Urinárias', especialidade: 'Urologia / Radiologia', meses: 12, ultima: '2025-09-27', proxima: '2026-09-27', prioridade: 'Média' }
         ],
         laboratoriais: [
-          // Coleta 15/01/2025 (EX-001 a EX-010)
           { id: 'EX-001', data: '2025-01-15', categoria: 'Lipidograma', biomarcador: 'Colesterol Total', valor: 198, unidade: 'mg/dL', refMin: null, refMax: 190, referencia: '< 190 mg/dL', status: 'ALTO', observacao: 'Discretamente acima do desejável' },
           { id: 'EX-002', data: '2025-01-15', categoria: 'Lipidograma', biomarcador: 'LDL-Colesterol', valor: 118, unidade: 'mg/dL', refMin: null, refMax: 100, referencia: '< 100 mg/dL', status: 'ALTO', observacao: 'Acima da meta de < 100 mg/dL' },
           { id: 'EX-003', data: '2025-01-15', categoria: 'Lipidograma', biomarcador: 'HDL-Colesterol', valor: 38, unidade: 'mg/dL', refMin: 40, refMax: null, referencia: '> 40 mg/dL', status: 'BAIXO', observacao: 'Abaixo do mínimo protetor (> 40 mg/dL)' },
@@ -1035,8 +1019,6 @@
           { id: 'EX-008', data: '2025-01-15', categoria: 'Hepático', biomarcador: 'TGP (ALT)', valor: 34, unidade: 'U/L', refMin: null, refMax: 41, referencia: '≤ 41 U/L', status: 'NORMAL', observacao: 'Dentro da referência' },
           { id: 'EX-009', data: '2025-01-15', categoria: 'Renal', biomarcador: 'Creatinina Sérica', valor: 1.04, unidade: 'mg/dL', refMin: 0.70, refMax: 1.20, referencia: '0,70 a 1,20 mg/dL', status: 'NORMAL', observacao: 'Função renal normal' },
           { id: 'EX-010', data: '2025-01-15', categoria: 'Vitaminas/Hormônios', biomarcador: 'Vitamina D (25-OH)', valor: 28, unidade: 'ng/mL', refMin: 30, refMax: 60, referencia: '30 a 60 ng/mL', status: 'BAIXO', observacao: 'Insuficiência leve; iniciada suplementação D3' },
-
-          // Coleta 02/09/2025 (EX-011 a EX-044)
           { id: 'EX-011', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'Colesterol Total', valor: 198, unidade: 'mg/dL', refMin: null, refMax: 190, referencia: '< 190 mg/dL', status: 'ALTO', observacao: 'Mantido em 198 mg/dL; avaliar resposta à estatina' },
           { id: 'EX-012', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'LDL-Colesterol', valor: 124, unidade: 'mg/dL', refMin: null, refMax: 100, referencia: '< 100 mg/dL', status: 'ALTO', observacao: 'Acima da meta (< 100 mg/dL)' },
           { id: 'EX-013', data: '2025-09-02', categoria: 'Lipidograma', biomarcador: 'HDL-Colesterol', valor: 42, unidade: 'mg/dL', refMin: 40, refMax: null, referencia: '> 40 mg/dL', status: 'NORMAL', observacao: 'Melhora em relação a 38 mg/dL (jan/25)' },
@@ -1117,7 +1099,6 @@
 
     let pendingConfirmCallback = null;
 
-    // ==================== UTILITÁRIOS DE DATA & FORMATAÇÃO ====================
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1201,7 +1182,6 @@
       return 'NORMAL';
     }
 
-    // ==================== PERSISTÊNCIA & SINCRONIZAÇÃO CROSS-APP ====================
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_MEDICO);
@@ -1222,7 +1202,6 @@
         appState = getDefaultState();
       }
 
-      // Sincroniza peso e suplementação com o painel principal (saude90kg_v1) se existir
       syncFromMainAppStorage(false);
     }
 
@@ -1238,37 +1217,45 @@
       try {
         const rawMain = localStorage.getItem(STORAGE_KEY_MAIN_APP);
         if (!rawMain) {
-          if (notifyUser) showToast('Nenhum dado de saude90kg_v1 encontrado neste domínio.', 'info');
+          if (notifyUser) showToast('Nenhum dado de saude90kg_v1 encontrado neste navegador.', 'info');
           return;
         }
         const mainData = JSON.parse(rawMain);
         let updatedSomething = false;
 
-        // Tenta ler o peso mais recente do array de registros de peso ou campo currentWeight
         let latestWeight = null;
-        if (typeof mainData.currentWeight === 'number' && mainData.currentWeight > 0) {
+        let latestWeightDate = null;
+
+        if (Array.isArray(mainData.biometry) && mainData.biometry.length > 0) {
+          const validBio = mainData.biometry
+            .filter(b => b && b.weight !== null && b.weight !== undefined && !Number.isNaN(Number(b.weight)) && Number(b.weight) > 0)
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          if (validBio.length > 0) {
+            latestWeight = Number(validBio[0].weight);
+            latestWeightDate = validBio[0].date || null;
+          }
+        } else if (typeof mainData.currentWeight === 'number' && mainData.currentWeight > 0) {
           latestWeight = mainData.currentWeight;
         } else if (Array.isArray(mainData.weights) && mainData.weights.length > 0) {
           const sorted = [...mainData.weights].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
           const wVal = Number(sorted[0].weight ?? sorted[0].peso);
-          if (!Number.isNaN(wVal) && wVal > 0) latestWeight = wVal;
-        } else if (Array.isArray(mainData.pesos) && mainData.pesos.length > 0) {
-          const last = mainData.pesos[mainData.pesos.length - 1];
-          const wVal = Number(last.peso ?? last.weight);
-          if (!Number.isNaN(wVal) && wVal > 0) latestWeight = wVal;
+          if (!Number.isNaN(wVal) && wVal > 0) {
+            latestWeight = wVal;
+            latestWeightDate = sorted[0].date || null;
+          }
         }
 
         if (latestWeight !== null) {
           const formattedWeight = `${latestWeight.toFixed(1).replace('.', ',')} kg`;
+          const dateSuffix = latestWeightDate ? ` (${formatDateBR(latestWeightDate)})` : '';
           const pesoParam = appState.perfil.find(p => p.parametro.toLowerCase().includes('peso atual'));
           if (pesoParam && pesoParam.valor !== formattedWeight) {
             pesoParam.valor = formattedWeight;
-            pesoParam.obs = 'Sincronizado automaticamente de saude90kg_v1';
+            pesoParam.obs = `Sincronizado automaticamente de saude90kg_v1${dateSuffix}`;
             updatedSomething = true;
           }
         }
 
-        // Sincroniza suplementação ativa se existir no painel principal
         const supList = mainData.supplements || mainData.suplementos;
         if (Array.isArray(supList) && supList.length > 0) {
           supList.forEach((sup, idx) => {
@@ -1294,7 +1281,7 @@
           saveState();
           renderAll();
           document.getElementById('sync-status-pill').textContent = '🔗 Sincronizado com saude90kg_v1';
-          if (notifyUser) showToast('Peso atual e suplementação sincronizados com o painel principal!', 'success');
+          if (notifyUser) showToast(`Peso atual (${latestWeight.toFixed(1).replace('.', ',')} kg) sincronizado com o painel principal!`, 'success');
         } else if (notifyUser) {
           showToast('Prontuário já está atualizado com saude90kg_v1.', 'info');
         }
@@ -1303,7 +1290,6 @@
       }
     }
 
-    // ==================== TOASTS & MODAIS ====================
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
       const palette = {
@@ -1390,6 +1376,20 @@
           if (Array.isArray(json.consultas)) appState.consultas = json.consultas;
           if (Array.isArray(json.perfil)) appState.perfil = json.perfil;
           if (Array.isArray(json.medicacoes)) appState.medicacoes = json.medicacoes;
+
+          if (Array.isArray(json.biometry) && json.biometry.length > 0) {
+            const validBio = json.biometry
+              .filter(b => b && b.weight && !Number.isNaN(Number(b.weight)))
+              .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+            if (validBio.length > 0) {
+              const latestW = Number(validBio[0].weight);
+              const pesoParam = appState.perfil.find(p => p.parametro.toLowerCase().includes('peso atual'));
+              if (pesoParam) {
+                pesoParam.valor = `${latestW.toFixed(1).replace('.', ',')} kg`;
+                pesoParam.obs = `Sincronizado da planilha (${formatDateBR(validBio[0].date)})`;
+              }
+            }
+          }
         } else {
           const imported = parseLabCsvText(text);
           if (imported.length > 0) {
@@ -1410,7 +1410,6 @@
       }
     }
 
-    // ==================== NAVEGAÇÃO DE ABAS & IMPRESSÃO ISOLADA ====================
     function switchTab(tabKey) {
       const valid = ['resumo', 'perfil', 'periodicos', 'laboratoriais', 'consultas'];
       const target = valid.includes(tabKey) ? tabKey : 'resumo';
@@ -1508,7 +1507,6 @@
       });
     }
 
-    // ==================== RENDERIZAÇÃO DE KPIs ====================
     function renderTopKpis() {
       const pesoInicialObj = appState.perfil.find(p => p.parametro.toLowerCase().includes('peso inicial'));
       const pesoAtualObj = appState.perfil.find(p => p.parametro.toLowerCase().includes('peso atual'));
@@ -1521,7 +1519,7 @@
       };
 
       const pIni = parseKg(pesoInicialObj?.valor, 107.0);
-      const pAtu = parseKg(pesoAtualObj?.valor, 104.4);
+      const pAtu = parseKg(pesoAtualObj?.valor, 103.8);
       const pMet = parseKg(metaFinalObj?.valor, 90.0);
 
       const totalToLose = Math.max(0.1, pIni - pMet);
@@ -1538,21 +1536,18 @@
       document.getElementById('kpi-weight-pct').textContent = `${pct.toFixed(1).replace('.', ',')}%`;
       document.getElementById('kpi-weight-bar').style.width = `${pct.toFixed(1)}%`;
 
-      // KPI Periódicos
       const totalPer = appState.periodicos.length;
       const urgentesCount = appState.periodicos.filter(p => getPeriodicStatusInfo(p).group === 'Urgente / Vencido').length;
       const emDiaCount = appState.periodicos.filter(p => getPeriodicStatusInfo(p).group === 'Em dia').length;
       document.getElementById('kpi-per-main').textContent = `${totalPer} protocolos`;
       document.getElementById('kpi-per-sub').textContent = `${urgentesCount} urgente(s)/vencido(s) • ${emDiaCount} em dia`;
 
-      // KPI Laboratoriais
       const totalLab = appState.laboratoriais.length;
       const alteradosCount = appState.laboratoriais.filter(l => l.status === 'ALTO' || l.status === 'BAIXO').length;
       const normaisCount = totalLab - alteradosCount;
       document.getElementById('kpi-lab-main').textContent = `${totalLab} biomarcadores`;
       document.getElementById('kpi-lab-sub').textContent = `${alteradosCount} alterado(s) • ${normaisCount} normais`;
 
-      // KPI Consultas
       const totalCon = appState.consultas.length;
       const agendadas = appState.consultas
         .filter(c => c.status === 'Agendada' && c.retorno)
@@ -1562,7 +1557,6 @@
       document.getElementById('kpi-con-sub').textContent = `Próx. retorno: ${proxRetorno} • 3 diretrizes ativas`;
     }
 
-    // ==================== RENDERIZAÇÃO ABA 1: RESUMO & AÇÕES CLÍNICAS ====================
     function renderResumoTab() {
       const alertsContainer = document.getElementById('resumo-alerts-container');
       const urgentesPer = appState.periodicos.filter(p => getPeriodicStatusInfo(p).group === 'Urgente / Vencido');
@@ -1599,7 +1593,6 @@
         </div>
       `;
 
-      // Ficha Clínica Essencial
       const fichaEl = document.getElementById('ficha-clinica-essencial');
       const getVal = key => {
         const found = appState.perfil.find(p => p.parametro.toLowerCase().includes(key));
@@ -1622,7 +1615,6 @@
         </div>
       `).join('');
 
-      // Próximas Ações Prioritárias (exames + retornos ordenados por urgência/data)
       const acoes = [];
       appState.periodicos.forEach(p => {
         const st = getPeriodicStatusInfo(p);
@@ -1667,7 +1659,6 @@
       `).join('');
     }
 
-    // ==================== RENDERIZAÇÃO ABA 2: PERFIL CLÍNICO & MEDICAÇÕES ====================
     function renderPerfilTab() {
       const paramsTbody = document.getElementById('perfil-params-tbody');
       paramsTbody.innerHTML = appState.perfil.map(item => `
@@ -1751,7 +1742,6 @@
       showToast('Item removido da lista.', 'info');
     }
 
-    // ==================== RENDERIZAÇÃO ABA 3: EXAMES PERIÓDICOS ====================
     function renderPeriodicosTab() {
       const tbody = document.getElementById('periodicos-tbody');
       const search = uiFilters.perSearch.trim().toLowerCase();
@@ -1819,7 +1809,6 @@
       showToast(`"${item.exame}" atualizado para ${formatDateBR(today)}. Próximo previsto: ${formatDateBR(item.proxima)}.`, 'success');
     }
 
-    // ==================== RENDERIZAÇÃO ABA 4: EXAMES LABORATORIAIS + GRÁFICO SVG ====================
     function renderLabEvolutionSvg() {
       const container = document.getElementById('lab-evolution-svg-container');
       const series = [
@@ -1957,7 +1946,6 @@
       renderLabTab();
     }
 
-    // ==================== RENDERIZAÇÃO ABA 5: CONSULTAS MÉDICAS ====================
     function renderConsultasTab() {
       const container = document.getElementById('consultas-cards-list');
       const sorted = [...appState.consultas].sort((a, b) => String(b.data).localeCompare(String(a.data)));
@@ -2023,7 +2011,6 @@
       showToast(`Consulta ${id} removida.`, 'info');
     }
 
-    // ==================== IMPORTAÇÃO / EXPORTAÇÃO CSV & BACKUP JSON ====================
     function exportLabCsv() {
       const headers = ['ID', 'Data', 'Categoria', 'Biomarcador', 'Valor', 'Unidade', 'Ref_Min', 'Ref_Max', 'Referencia', 'Status', 'Observacao'];
       const escapeCsv = val => {
@@ -2148,7 +2135,6 @@
       showToast('Backup JSON completo baixado.', 'success');
     }
 
-    // ==================== SINCRONIZAÇÃO DE BOTÕES & RENDER GERAL ====================
     function syncPerFilterButtonStyles() {
       document.querySelectorAll('.per-filter-btn').forEach(btn => {
         const active = btn.dataset.perFilter === uiFilters.perStatus;
@@ -2176,9 +2162,7 @@
       renderConsultasTab();
     }
 
-    // ==================== EVENT LISTENERS ====================
     document.addEventListener('click', event => {
-      // Botões de impressão dentro de cada aba
       const printBtn = event.target.closest('.btn-print-tab');
       if (printBtn) {
         event.preventDefault();
@@ -2187,7 +2171,6 @@
         return;
       }
 
-      // Navegação de abas
       const tabBtn = event.target.closest('.tab-btn');
       if (tabBtn) {
         event.preventDefault();
@@ -2195,7 +2178,6 @@
         return;
       }
 
-      // Filtros de periódicos
       const perBtn = event.target.closest('.per-filter-btn');
       if (perBtn) {
         event.preventDefault();
@@ -2205,7 +2187,6 @@
         return;
       }
 
-      // Filtros de status laboratorial
       const labStatusBtn = event.target.closest('.lab-status-btn');
       if (labStatusBtn) {
         event.preventDefault();
@@ -2217,6 +2198,12 @@
 
     window.addEventListener('afterprint', () => {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('is-printing'));
+    });
+
+    window.addEventListener('storage', e => {
+      if (e.key === STORAGE_KEY_MAIN_APP) {
+        syncFromMainAppStorage(false);
+      }
     });
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -2231,7 +2218,6 @@
         closeConfirmModal();
       });
 
-      // Form Parâmetro Clínico
       document.getElementById('form-perfil-param').addEventListener('submit', e => {
         e.preventDefault();
         const chave = document.getElementById('param-chave').value.trim();
@@ -2258,7 +2244,6 @@
         renderAll();
       });
 
-      // Form Medicação / Suplemento
       document.getElementById('form-medicacao').addEventListener('submit', e => {
         e.preventDefault();
         const nome = document.getElementById('med-nome').value.trim();
@@ -2282,7 +2267,6 @@
         showToast(`"${nome}" adicionado ao protocolo ativo.`, 'success');
       });
 
-      // Form Exame Periódico
       document.getElementById('form-periodico').addEventListener('submit', e => {
         e.preventDefault();
         const exame = document.getElementById('per-nome').value.trim();
@@ -2318,13 +2302,11 @@
         renderAll();
       });
 
-      // Busca Periódicos
       document.getElementById('per-search-input').addEventListener('input', e => {
         uiFilters.perSearch = e.target.value;
         renderPeriodicosTab();
       });
 
-      // Form Novo Resultado Laboratorial
       document.getElementById('form-novo-lab').addEventListener('submit', e => {
         e.preventDefault();
         const data = document.getElementById('new-lab-data').value;
@@ -2363,7 +2345,6 @@
         showToast(`${biomarcador} registrado (${status}).`, 'success');
       });
 
-      // Filtros Laboratoriais
       document.getElementById('lab-cat-select').addEventListener('change', e => {
         uiFilters.labCategory = e.target.value;
         renderLabTab();
@@ -2377,7 +2358,6 @@
         renderLabTab();
       });
 
-      // Form Nova Consulta
       document.getElementById('form-consulta').addEventListener('submit', e => {
         e.preventDefault();
         const data = document.getElementById('con-data').value;
@@ -2404,7 +2384,6 @@
         showToast(`Consulta ${nextId} (${especialidade}) registrada.`, 'success');
       });
 
-      // Importação CSV local
       document.getElementById('csv-import-input').addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
