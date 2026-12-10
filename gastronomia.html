@@ -143,3 +143,968 @@
       columns: 2;
       column-gap: 24px;
     }
+    .print-checklist li {
+      break-inside: avoid;
+      padding: 4px 0;
+      border-bottom: 1px dotted #e2e8f0;
+      font-size: 10.5pt;
+    }
+    .print-box-check {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid #334155;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .print-list {
+      padding-left: 20px;
+    }
+    .print-list li {
+      margin-bottom: 5px;
+    }
+    .print-dishes-summary {
+      font-size: 9.5pt;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <nav class="top-nav" aria-label="Menu Principal">
+    <a class="tab" href="index.html">🎯 Saúde &amp; Emagrecimento 90kg</a>
+    <a class="tab active" href="gastronomia.html">🍳 Gastronomia</a>
+    <a class="tab" href="prontuario.html">🩺 Medicina &amp; Exames</a>
+  </nav>
+
+  <header>
+    <div>
+      <h1>👨‍🍳 Receitas, Grade Semanal &amp; Drinks <span id="headerWeightBadge" class="badge-goal">Meta: 90,0 kg (Atual: 103,8 kg)</span></h1>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;">
+        <span id="weekLabel" style="font-size:0.82rem;color:var(--muted);">Sincronizando cardápio...</span>
+        <span id="macroTargetPill" class="sync-pill">Meta: Compensação (1.680 kcal • 150g Prot)</span>
+        <span id="gastroSyncPill" class="sync-pill">Nuvem: aguardando</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btnSyncGastro" class="btn-sync" type="button">🔄 Sincronizar</button>
+    </div>
+  </header>
+
+  <div class="tabs" id="gastroTabs">
+    <button class="tab active" type="button" data-gastro-tab="rotina">📅 Rotina (Seg–Sex)</button>
+    <button class="tab" type="button" data-gastro-tab="eventos">🏆 Top 10 Eventos</button>
+    <button class="tab" type="button" data-gastro-tab="drinks">🍹 Drinks</button>
+  </div>
+
+  <div id="subFiltersBar" class="sub-filters" style="display:none;"></div>
+
+  <div class="section" id="mainGastroSection">
+    <div class="section-top">
+      <h2 id="sectionHeading">Grade Semanal de Rotina (Seg–Sex)</h2>
+      <div class="section-actions">
+        <button id="btnPrintRotina" class="btn-secondary" type="button" title="Imprimir lista consolidada de ingredientes" aria-label="Imprimir lista consolidada de ingredientes">🖨️</button>
+        <button id="btnNextWeek" class="btn-primary" type="button">+ Gerar Próxima Semana</button>
+      </div>
+    </div>
+    <div id="gastroContent">
+      <div class="empty-state">Carregando receitas e drinks da planilha...</div>
+    </div>
+  </div>
+</div>
+
+<div id="prepModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-top">
+      <div>
+        <div id="modalTag" class="tag-turno" style="display:inline-block;margin-bottom:6px;">RECEITA</div>
+        <h2 id="modalTitle">Título</h2>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button id="btnPrintModalRecipe" class="btn-secondary" type="button" style="padding:6px 10px;font-size:0.82rem;" title="Imprimir receita" aria-label="Imprimir receita">🖨️</button>
+        <button id="btnCloseModal" type="button">✕</button>
+      </div>
+    </div>
+    <div id="modalMacros" class="macros-box"></div>
+    <div class="modal-sec">Ingredientes</div>
+    <ul id="modalIng" class="modal-list"></ul>
+    <div class="modal-sec">Modo de Preparo</div>
+    <ol id="modalPrep" class="modal-list"></ol>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+const GASTRO_API_URL = "https://script.google.com/macros/s/AKfycbw9CvItjtBhGW6owCsgAUltCmtaScBn_a9xlpmf2KPdsMckdtmQ7bWfrSjSF8cYf3zrPg/exec";
+const GASTRO_CACHE_KEY = "saude90kg_gastronomia_cache_v1";
+const MAIN_APP_STORAGE_KEY = "saude90kg_v1";
+
+const WEEKDAYS_ORDER = [
+  { key: "SEGUNDA", label: "Segunda-feira", offset: 0 },
+  { key: "TERCA", label: "Terça-feira", offset: 1 },
+  { key: "QUARTA", label: "Quarta-feira", offset: 2 },
+  { key: "QUINTA", label: "Quinta-feira", offset: 3 },
+  { key: "SEXTA", label: "Sexta-feira", offset: 4 }
+];
+
+let gastroState = {
+  tab: "rotina",
+  filter: "ALL",
+  payload: null,
+  modalRecipeId: null,
+  mainContext: {
+    weight: 103.8,
+    weightDate: "2026-12-07",
+    mode: "compensacao",
+    targets: { kcal: 1680, prot: 150, carb: 140, fat: 40, fib: 30, water: 3650 }
+  }
+};
+
+function syncFromMainAppStorage() {
+  try {
+    const raw = localStorage.getItem(MAIN_APP_STORAGE_KEY);
+    if (raw) {
+      const mainData = JSON.parse(raw);
+      const mode = mainData.mode === "padrao" ? "padrao" : "compensacao";
+      const targets = mode === "compensacao"
+        ? { kcal: 1680, prot: 150, carb: 140, fat: 40, fib: 30, water: 3650 }
+        : { kcal: 1850, prot: 150, carb: 160, fat: 50, fib: 30, water: 3650 };
+
+      let latestWeight = 103.8;
+      let latestWeightDate = "2026-12-07";
+
+      if (Array.isArray(mainData.biometry) && mainData.biometry.length > 0) {
+        const validBio = mainData.biometry
+          .filter(function(b) { return b && b.weight !== null && b.weight !== undefined && !isNaN(Number(b.weight)) && Number(b.weight) > 0; })
+          .sort(function(a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+        if (validBio.length > 0) {
+          latestWeight = Number(validBio[0].weight);
+          latestWeightDate = validBio[0].date || latestWeightDate;
+        }
+      }
+
+      gastroState.mainContext = {
+        weight: latestWeight,
+        weightDate: latestWeightDate,
+        mode: mode,
+        targets: targets
+      };
+    }
+  } catch (e) {}
+
+  renderHeaderContext();
+}
+
+function renderHeaderContext() {
+  const ctx = gastroState.mainContext;
+  const badge = document.getElementById("headerWeightBadge");
+  if (badge) {
+    badge.textContent = "Meta: 90,0 kg (Atual: " + ctx.weight.toFixed(1).replace(".", ",") + " kg)";
+  }
+  const targetPill = document.getElementById("macroTargetPill");
+  if (targetPill) {
+    const modeLabel = ctx.mode === "compensacao" ? "Compensação" : "Padrão";
+    targetPill.textContent = "Meta: " + modeLabel + " (" + ctx.targets.kcal.toLocaleString("pt-BR") + " kcal • " + ctx.targets.prot + "g Prot)";
+  }
+}
+
+function setGastroStatus(msg, cls) {
+  const pill = document.getElementById("gastroSyncPill");
+  if (!pill) return;
+  pill.textContent = msg;
+  pill.className = "sync-pill " + (cls || "");
+}
+
+function saveGastroCache() {
+  try {
+    if (gastroState.payload) {
+      localStorage.setItem(GASTRO_CACHE_KEY, JSON.stringify(gastroState.payload));
+    }
+  } catch (e) {}
+}
+
+function normalizeWeekdayKey(rawDay, rawDate) {
+  const txt = String(rawDay || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
+
+  if (txt.indexOf("SEG") !== -1) return "SEGUNDA";
+  if (txt.indexOf("TER") !== -1) return "TERCA";
+  if (txt.indexOf("QUA") !== -1) return "QUARTA";
+  if (txt.indexOf("QUI") !== -1) return "QUINTA";
+  if (txt.indexOf("SEX") !== -1) return "SEXTA";
+
+  if (rawDate) {
+    const iso = String(rawDate).substring(0, 10);
+    const parts = iso.split("-").map(Number);
+    if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      const wd = dt.getDay();
+      if (wd === 1) return "SEGUNDA";
+      if (wd === 2) return "TERCA";
+      if (wd === 3) return "QUARTA";
+      if (wd === 4) return "QUINTA";
+      if (wd === 5) return "SEXTA";
+    }
+  }
+  return "";
+}
+
+function findRecipeById(catalog, id) {
+  if (!id || !Array.isArray(catalog)) return null;
+  return catalog.find(function(r) { return String(r.id) === String(id); }) || null;
+}
+
+function ensureCompleteWeekGrade(payload) {
+  if (!payload || typeof payload !== "object") return [];
+  const catalog = Array.isArray(payload.catalogoCompleto) ? payload.catalogoCompleto : [];
+  const rawGrade = Array.isArray(payload.gradeSemana) ? payload.gradeSemana : [];
+
+  const validRotina = catalog.filter(function(r) {
+    return r.tipo === "RECEITA_ROTINA" && r.avaliacao !== "NAO_GOSTEI";
+  });
+  const favs = validRotina.filter(function(r) { return r.avaliacao === "GOSTEI"; });
+  const rotinaPool = favs.concat(validRotina).length ? favs.concat(validRotina) : catalog;
+  const drinksPool = (Array.isArray(payload.drinksZero) && payload.drinksZero.length)
+    ? payload.drinksZero
+    : (rotinaPool.length ? [rotinaPool[0]] : []);
+
+  let mondayDate = null;
+  for (let i = 0; i < rawGrade.length; i++) {
+    const iso = String(rawGrade[i].data || "").substring(0, 10);
+    const parts = iso.split("-").map(Number);
+    if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      const dayOfWeek = dt.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      mondayDate = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + diffToMonday);
+      break;
+    }
+  }
+
+  if (!mondayDate) {
+    const now = new Date();
+    const dow = now.getDay();
+    const diff = dow === 0 ? 1 : 1 - dow;
+    mondayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+  }
+
+  const semRef = payload.semana_ref || ("2026-W" + String(mondayDate.getDate()).padStart(2, "0"));
+
+  const enrichedExisting = rawGrade.map(function(slot) {
+    const dayKey = normalizeWeekdayKey(slot.dia_semana, slot.data);
+    const recId = slot.id_receita || (slot.detalhes && slot.detalhes.id);
+    const catMatch = findRecipeById(catalog, recId);
+    const details = slot.detalhes || catMatch || null;
+
+    return Object.assign({}, slot, {
+      _dayKey: dayKey,
+      id_receita: recId || (details && details.id) || "",
+      detalhes: details
+    });
+  }).filter(function(slot) {
+    return slot.detalhes && slot._dayKey;
+  });
+
+  const byDay = {
+    SEGUNDA: [],
+    TERCA: [],
+    QUARTA: [],
+    QUINTA: [],
+    SEXTA: []
+  };
+
+  enrichedExisting.forEach(function(slot) {
+    if (byDay[slot._dayKey]) {
+      byDay[slot._dayKey].push(slot);
+    }
+  });
+
+  let rIdx = 0;
+  let dIdx = 0;
+  const finalGrade = [];
+
+  WEEKDAYS_ORDER.forEach(function(wdInfo, idx) {
+    const dt = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + wdInfo.offset);
+    const isoDate = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    const dayItems = byDay[wdInfo.key];
+
+    if (dayItems && dayItems.length > 0) {
+      dayItems.forEach(function(it) {
+        finalGrade.push(Object.assign({}, it, {
+          semana_ref: it.semana_ref || semRef,
+          data: it.data ? String(it.data).substring(0, 10) : isoDate,
+          dia_semana: it.dia_semana || wdInfo.label
+        }));
+      });
+    } else if (rotinaPool.length > 0) {
+      const almoco = rotinaPool[(idx * 2 + rIdx++) % rotinaPool.length];
+      const jantar = rotinaPool[(idx * 2 + 1 + rIdx++) % rotinaPool.length];
+      const drink = drinksPool.length ? drinksPool[dIdx++ % drinksPool.length] : null;
+
+      finalGrade.push({
+        semana_ref: semRef,
+        data: isoDate,
+        dia_semana: wdInfo.label,
+        turno: "ALMOCO",
+        id_receita: almoco.id,
+        status_execucao: "PENDENTE",
+        _autoFilled: true,
+        detalhes: almoco
+      });
+      finalGrade.push({
+        semana_ref: semRef,
+        data: isoDate,
+        dia_semana: wdInfo.label,
+        turno: "JANTAR",
+        id_receita: jantar.id,
+        status_execucao: "PENDENTE",
+        _autoFilled: true,
+        detalhes: jantar
+      });
+      if (drink) {
+        finalGrade.push({
+          semana_ref: semRef,
+          data: isoDate,
+          dia_semana: wdInfo.label,
+          turno: "DRINK_DIA",
+          id_receita: drink.id,
+          status_execucao: "PENDENTE",
+          _autoFilled: true,
+          detalhes: drink
+        });
+      }
+    }
+  });
+
+  payload.semana_ref = semRef;
+  return finalGrade;
+}
+
+function loadGastroCache() {
+  try {
+    const raw = localStorage.getItem(GASTRO_CACHE_KEY);
+    if (raw) {
+      gastroState.payload = JSON.parse(raw);
+      if (gastroState.payload) {
+        gastroState.payload.gradeSemana = ensureCompleteWeekGrade(gastroState.payload);
+        if (gastroState.payload.semana_ref) {
+          document.getElementById("weekLabel").textContent = "Semana " + gastroState.payload.semana_ref + " • Cardápio Ativo";
+        }
+      }
+      renderGastro();
+    }
+  } catch (e) {}
+}
+
+async function fetchGastronomia(showAlertOnError) {
+  const btn = document.getElementById("btnSyncGastro");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ Sincronizando...";
+  }
+  setGastroStatus("Lendo planilha...", "");
+
+  try {
+    const res = await fetch(GASTRO_API_URL + "?action=getDashboardGastronomia&t=" + Date.now(), {
+      method: "GET",
+      cache: "no-store",
+      redirect: "follow"
+    });
+    const rawText = await res.text();
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch (e) {
+      throw new Error("Resposta não-JSON do Web App (verifique acesso 'Qualquer pessoa')");
+    }
+    if (data.status !== "success") throw new Error(data.message || "Falha na API");
+
+    data.gradeSemana = ensureCompleteWeekGrade(data);
+    gastroState.payload = data;
+    saveGastroCache();
+    document.getElementById("weekLabel").textContent = "Semana " + data.semana_ref + " • Cardápio Ativo";
+    setGastroStatus("Sincronizado", "ok");
+    renderGastro();
+  } catch (err) {
+    setGastroStatus("Erro: " + err.message, "err");
+    if (showAlertOnError) {
+      alert("Erro ao sincronizar Gastronomia: " + err.message);
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "🔄 Sincronizar";
+    }
+  }
+}
+
+function switchGastroTab(tabName, btnEl) {
+  gastroState.tab = tabName;
+  document.querySelectorAll("#gastroTabs .tab[data-gastro-tab]").forEach(function(b) {
+    b.classList.remove("active");
+  });
+  if (btnEl) btnEl.classList.add("active");
+
+  const subBar = document.getElementById("subFiltersBar");
+  const nextWeekBtn = document.getElementById("btnNextWeek");
+  const printRotinaBtn = document.getElementById("btnPrintRotina");
+
+  if (tabName === "rotina") {
+    gastroState.filter = "ALL";
+    subBar.style.display = "none";
+    nextWeekBtn.style.display = "inline-flex";
+    printRotinaBtn.style.display = "inline-flex";
+    document.getElementById("sectionHeading").textContent = "Grade Semanal de Rotina (Seg–Sex)";
+  } else if (tabName === "eventos") {
+    gastroState.filter = "ALL";
+    nextWeekBtn.style.display = "none";
+    printRotinaBtn.style.display = "none";
+    subBar.style.display = "flex";
+    document.getElementById("sectionHeading").textContent = "Top 10 Receitas para Eventos";
+    subBar.innerHTML = [
+      ["ALL", "Todos Top 10"],
+      ["CHURRASCO", "🔥 Churrasco"],
+      ["ALMOCO_FDS", "🍽️ Almoço FDS"],
+      ["ALMOCO_DIA_A_DIA", "🥗 Almoço Dia a Dia"],
+      ["EVENTO_CASEIRO", "🏡 Evento Caseiro"]
+    ].map(function(pair, idx) {
+      return '<button type="button" class="pill ' + (idx === 0 ? "active" : "") + '" data-subfilter="' + pair[0] + '">' + pair[1] + '</button>';
+    }).join("");
+  } else {
+    gastroState.filter = "ZERO";
+    nextWeekBtn.style.display = "none";
+    printRotinaBtn.style.display = "none";
+    subBar.style.display = "flex";
+    document.getElementById("sectionHeading").textContent = "Drinks & Mixologia";
+    subBar.innerHTML = [
+      ["ZERO", "🌿 Dia a Dia (Zero Álcool)"],
+      ["ALCOOLICO", "🍸 Eventos (Alcoólicos)"]
+    ].map(function(pair, idx) {
+      return '<button type="button" class="pill ' + (idx === 0 ? "active" : "") + '" data-subfilter="' + pair[0] + '">' + pair[1] + '</button>';
+    }).join("");
+  }
+
+  renderGastro();
+}
+
+function renderGastro() {
+  const container = document.getElementById("gastroContent");
+  const p = gastroState.payload;
+  if (!p) {
+    container.innerHTML = '<div class="empty-state">Nenhum dado carregado ainda. Clique em 🔄 Sincronizar.</div>';
+    return;
+  }
+
+  if (gastroState.tab === "rotina") {
+    p.gradeSemana = ensureCompleteWeekGrade(p);
+    renderRotina(container, p.gradeSemana || []);
+  } else if (gastroState.tab === "eventos") {
+    let list = (p.eventosTop10 || []).slice(0, 10);
+    if (gastroState.filter !== "ALL") {
+      list = list.filter(function(r) { return r.categoria === gastroState.filter; }).slice(0, 10);
+    }
+    renderCatalogCards(container, list, "evento");
+  } else {
+    const list = gastroState.filter === "ZERO" ? (p.drinksZero || []) : (p.drinksAlcoolicos || []);
+    renderCatalogCards(container, list, gastroState.filter === "ZERO" ? "zero" : "alc");
+  }
+}
+
+function renderRotina(container, grade) {
+  if (!grade.length) {
+    container.innerHTML = '<div class="empty-state">Nenhuma refeição na grade da semana.</div>';
+    return;
+  }
+
+  const diasMap = {
+    SEGUNDA: [],
+    TERCA: [],
+    QUARTA: [],
+    QUINTA: [],
+    SEXTA: []
+  };
+
+  grade.forEach(function(item) {
+    const dk = normalizeWeekdayKey(item.dia_semana, item.data);
+    if (dk && diasMap[dk]) {
+      diasMap[dk].push(item);
+    }
+  });
+
+  const targetKcal = gastroState.mainContext.targets.kcal;
+  const targetProt = gastroState.mainContext.targets.prot;
+
+  container.innerHTML = WEEKDAYS_ORDER.map(function(wd) {
+    const items = diasMap[wd.key] || [];
+    if (!items.length) return "";
+    const dataFmt = String(items[0].data || "").split("-").reverse().slice(0, 2).join("/");
+    let kcalDay = 0;
+    let protDay = 0;
+    items.forEach(function(slot) {
+      if (slot.detalhes) {
+        kcalDay += Number(slot.detalhes.calorias || 0);
+        protDay += Number(slot.detalhes.proteinas_g || 0);
+      }
+    });
+
+    const kcalSaldo = targetKcal - Math.round(kcalDay);
+    const protSaldo = Math.round(targetProt - protDay);
+    const saldoText = kcalSaldo >= 0
+      ? "Saldo p/ café/lanches: " + kcalSaldo + " kcal"
+      : "Excede meta em " + Math.abs(kcalSaldo) + " kcal";
+    const saldoClass = kcalSaldo >= 0 ? "ok" : "warn";
+
+    const cardsHtml = items.map(function(slot) {
+      const r = slot.detalhes;
+      if (!r) return "";
+      const done = slot.status_execucao === "CONCLUIDO";
+      const av = r.avaliacao || "PENDENTE";
+      const turnoLabel = slot.turno === "DRINK_DIA" ? "DRINK ZERO DO DIA" : slot.turno;
+
+      return '<div class="item-card ' + (done ? "done" : "") + '">' +
+        '<div>' +
+          '<div class="item-badges">' +
+            '<span class="tag-turno">' + turnoLabel + '</span>' +
+            '<span>⏱️ ' + (r.tempo_preparo_min || 15) + ' min</span>' +
+          '</div>' +
+          '<div class="item-title" style="margin-top:8px;">' + escapeHtml(r.titulo) + '</div>' +
+          '<div class="macros-box" style="margin-top:8px;">' +
+            '<span><strong>' + r.calorias + '</strong> kcal</span>' +
+            '<span class="prot"><strong>' + r.proteinas_g + 'g</strong> Prot</span>' +
+            '<span><strong>' + r.carboidratos_g + 'g</strong> Carb</span>' +
+            '<span><strong>' + r.gorduras_g + 'g</strong> Gord</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<div class="rate-group">' +
+            '<button type="button" class="rate-btn ' + (av === "GOSTEI" ? "active-gostei" : "") + '" data-rate="' + r.id + '" data-val="GOSTEI">👍</button>' +
+            '<button type="button" class="rate-btn ' + (av === "MAIS_OU_MENOS" ? "active-medio" : "") + '" data-rate="' + r.id + '" data-val="MAIS_OU_MENOS">😐</button>' +
+            '<button type="button" class="rate-btn ' + (av === "NAO_GOSTEI" ? "active-nao" : "") + '" data-rate="' + r.id + '" data-val="NAO_GOSTEI">👎</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" class="rate-btn ' + (done ? "active-gostei" : "") + '" data-check-date="' + slot.data + '" data-check-turno="' + slot.turno + '" data-check-id="' + r.id + '">' + (done ? "✓ Feito" : "Concluir") + '</button>' +
+            '<button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.8rem;" data-open-modal="' + r.id + '">Preparo</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    return '<div class="day-group">' +
+      '<div class="day-header">' +
+        '<span class="day-title">' + wd.label + (dataFmt ? " (" + dataFmt + ")" : "") + '</span>' +
+        '<span class="day-meta"><span>Grade: <strong>' + Math.round(kcalDay) + ' kcal</strong> • <strong>' + Math.round(protDay) + 'g Prot</strong></span><span>•</span><span class="' + saldoClass + '">' + saldoText + (protSaldo > 0 ? " (" + protSaldo + "g prot rest.)" : "") + '</span></span>' +
+      '</div>' +
+      '<div class="cards-grid">' + cardsHtml + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function renderCatalogCards(container, list, badgeKind) {
+  if (!list.length) {
+    container.innerHTML = '<div class="empty-state">Nenhum item encontrado para este filtro.</div>';
+    return;
+  }
+
+  const badgeClass = badgeKind === "evento" ? "tag-evento" : (badgeKind === "zero" ? "tag-zero" : "tag-alc");
+
+  container.innerHTML = '<div class="cards-grid">' + list.map(function(r, idx) {
+    const av = r.avaliacao || "PENDENTE";
+    const tagText = badgeKind === "evento"
+      ? "#" + (r.rank_categoria || idx + 1) + " • " + String(r.categoria || "EVENTO").replace(/_/g, " ")
+      : (badgeKind === "zero" ? "ZERO ÁLCOOL" : "ALCOÓLICO");
+
+    const printRecipeBtn = badgeKind === "evento"
+      ? '<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.8rem;" data-print-recipe="' + r.id + '" title="Imprimir receita" aria-label="Imprimir receita">🖨️</button>'
+      : '';
+
+    return '<div class="item-card">' +
+      '<div>' +
+        '<div class="item-badges">' +
+          '<span class="' + badgeClass + '">' + tagText + '</span>' +
+          '<span>⏱️ ' + (r.tempo_preparo_min || 10) + ' min</span>' +
+        '</div>' +
+        '<div class="item-title" style="margin-top:8px;">' + escapeHtml(r.titulo) + '</div>' +
+        '<div class="macros-box" style="margin-top:8px;">' +
+          '<span><strong>' + r.calorias + '</strong> kcal</span>' +
+          '<span class="prot"><strong>' + r.proteinas_g + 'g</strong> Prot</span>' +
+          '<span><strong>' + r.carboidratos_g + 'g</strong> Carb</span>' +
+          '<span><strong>' + r.gorduras_g + 'g</strong> Gord</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="item-actions">' +
+        '<div class="rate-group">' +
+          '<button type="button" class="rate-btn ' + (av === "GOSTEI" ? "active-gostei" : "") + '" data-rate="' + r.id + '" data-val="GOSTEI">👍</button>' +
+          '<button type="button" class="rate-btn ' + (av === "MAIS_OU_MENOS" ? "active-medio" : "") + '" data-rate="' + r.id + '" data-val="MAIS_OU_MENOS">😐</button>' +
+          '<button type="button" class="rate-btn ' + (av === "NAO_GOSTEI" ? "active-nao" : "") + '" data-rate="' + r.id + '" data-val="NAO_GOSTEI">👎</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          printRecipeBtn +
+          '<button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.8rem;" data-open-modal="' + r.id + '">Preparo</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("") + '</div>';
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function parseIngredientLine(raw) {
+  const clean = String(raw || "").trim();
+  const match = clean.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|unid(?:ade)?s?|fatias?|col(?:heres?)?(?:\s+de\s+(?:sopa|chá))?|xíc(?:aras?)?|dentes?|ramos?|folhas?|lata?s?|potes?|scoops?)?\s*(?:de\s+)?(.+)$/i);
+  if (match) {
+    const qty = parseFloat(match[1].replace(",", "."));
+    const unitRaw = (match[2] || "un").toLowerCase().trim();
+    const itemName = match[3].trim();
+    return {
+      key: itemName.toLowerCase() + "|" + unitRaw,
+      name: itemName,
+      unit: unitRaw,
+      qty: isNaN(qty) ? null : qty,
+      raw: clean
+    };
+  }
+  return {
+    key: clean.toLowerCase() + "|raw",
+    name: clean,
+    unit: "",
+    qty: null,
+    raw: clean
+  };
+}
+
+function consolidateWeeklyIngredients(grade) {
+  const map = {};
+  const dishesSet = new Set();
+
+  (grade || []).forEach(function(slot) {
+    const r = slot.detalhes;
+    if (!r) return;
+    dishesSet.add(r.titulo);
+    (r.ingredientes || []).forEach(function(ing) {
+      const parsed = parseIngredientLine(ing);
+      if (!map[parsed.key]) {
+        map[parsed.key] = {
+          name: parsed.name,
+          unit: parsed.unit,
+          totalQty: parsed.qty,
+          count: 1,
+          samples: [parsed.raw]
+        };
+      } else {
+        map[parsed.key].count += 1;
+        if (parsed.qty !== null && map[parsed.key].totalQty !== null) {
+          map[parsed.key].totalQty = Number((map[parsed.key].totalQty + parsed.qty).toFixed(2));
+        } else {
+          map[parsed.key].totalQty = null;
+          if (map[parsed.key].samples.indexOf(parsed.raw) === -1) {
+            map[parsed.key].samples.push(parsed.raw);
+          }
+        }
+      }
+    });
+  });
+
+  const consolidated = Object.values(map).map(function(entry) {
+    if (entry.totalQty !== null) {
+      const qtyFmt = String(entry.totalQty).replace(".", ",");
+      const unitDisp = entry.unit === "un" ? (entry.totalQty > 1 ? "unids." : "unid.") : entry.unit;
+      return qtyFmt + " " + unitDisp + " de " + entry.name;
+    }
+    if (entry.count > 1 && entry.samples.length === 1) {
+      return entry.samples[0] + " (" + entry.count + "x na semana)";
+    }
+    return entry.samples.join(" + ");
+  });
+
+  consolidated.sort(function(a, b) {
+    return a.localeCompare(b, "pt-BR", { sensitivity: "base" });
+  });
+
+  return {
+    ingredients: consolidated,
+    dishes: Array.from(dishesSet)
+  };
+}
+
+function printRotinaShoppingList() {
+  const p = gastroState.payload;
+  const grade = ensureCompleteWeekGrade(p || {});
+  if (!grade.length) {
+    alert("Nenhuma receita carregada na grade semanal para gerar a lista de compras.");
+    return;
+  }
+
+  const result = consolidateWeeklyIngredients(grade);
+  const semanaRef = (p && p.semana_ref) ? p.semana_ref : "Atual";
+  const hojeFmt = new Date().toLocaleDateString("pt-BR");
+
+  const dishesHtml = result.dishes.map(function(d) {
+    return "<span>• " + escapeHtml(d) + "</span>";
+  }).join(" &nbsp; ");
+
+  const listHtml = result.ingredients.map(function(item) {
+    return '<li><span class="print-box-check"></span>' + escapeHtml(item) + '</li>';
+  }).join("");
+
+  const printArea = document.getElementById("printArea");
+  printArea.innerHTML =
+    '<div class="print-header">' +
+      '<h1>🛒 Lista de Compras Consolidada — Rotina Semanal</h1>' +
+      '<div class="print-meta">Projeto Saúde &amp; Emagrecimento 90kg • Semana: <strong>' + escapeHtml(semanaRef) + '</strong> • Gerado em ' + escapeHtml(hojeFmt) + '</div>' +
+    '</div>' +
+    '<div class="print-dishes-summary"><strong>Cardápio contemplado (' + result.dishes.length + ' preparos):</strong><br>' + dishesHtml + '</div>' +
+    '<div class="print-sec-title">Ingredientes Consolidados (' + result.ingredients.length + ' itens)</div>' +
+    '<ul class="print-checklist">' + listHtml + '</ul>';
+
+  window.print();
+}
+
+function printSingleRecipe(id) {
+  const cat = (gastroState.payload && gastroState.payload.catalogoCompleto) || [];
+  const item = cat.find(function(r) { return String(r.id) === String(id); });
+  if (!item) {
+    alert("Receita não encontrada para impressão.");
+    return;
+  }
+
+  const catLabel = String(item.categoria || "RECEITA").replace(/_/g, " ");
+  const ingHtml = (item.ingredientes || []).map(function(x) {
+    return '<li><span class="print-box-check"></span>' + escapeHtml(x) + '</li>';
+  }).join("");
+  const prepHtml = (item.preparo || []).map(function(x) {
+    return '<li>' + escapeHtml(x) + '</li>';
+  }).join("");
+
+  const printArea = document.getElementById("printArea");
+  printArea.innerHTML =
+    '<div class="print-header">' +
+      '<h1>👨‍🍳 ' + escapeHtml(item.titulo) + '</h1>' +
+      '<div class="print-meta">Projeto Saúde 90kg • Categoria: <strong>' + escapeHtml(catLabel) + '</strong> • Tempo de preparo: <strong>' + (item.tempo_preparo_min || 15) + ' min</strong></div>' +
+    '</div>' +
+    '<div class="print-macros">' +
+      '<span><strong>Calorias:</strong> ' + item.calorias + ' kcal</span>' +
+      '<span><strong>Proteínas:</strong> ' + item.proteinas_g + ' g</span>' +
+      '<span><strong>Carboidratos:</strong> ' + item.carboidratos_g + ' g</span>' +
+      '<span><strong>Gorduras:</strong> ' + item.gorduras_g + ' g</span>' +
+    '</div>' +
+    '<div class="print-sec-title">Ingredientes</div>' +
+    '<ul class="print-checklist">' + ingHtml + '</ul>' +
+    '<div class="print-sec-title">Modo de Preparo</div>' +
+    '<ol class="print-list">' + prepHtml + '</ol>';
+
+  window.print();
+}
+
+function openPrepModal(id) {
+  const cat = (gastroState.payload && gastroState.payload.catalogoCompleto) || [];
+  const item = cat.find(function(r) { return String(r.id) === String(id); });
+  if (!item) return;
+
+  gastroState.modalRecipeId = item.id;
+  document.getElementById("modalTag").textContent = String(item.categoria || "RECEITA").replace(/_/g, " ") + " • " + (item.tempo_preparo_min || 10) + " MIN";
+  document.getElementById("modalTitle").textContent = item.titulo;
+  document.getElementById("modalMacros").innerHTML =
+    '<span><strong>' + item.calorias + '</strong> kcal</span>' +
+    '<span class="prot"><strong>' + item.proteinas_g + 'g</strong> Prot</span>' +
+    '<span><strong>' + item.carboidratos_g + 'g</strong> Carb</span>' +
+    '<span><strong>' + item.gorduras_g + 'g</strong> Gord</span>';
+
+  document.getElementById("modalIng").innerHTML = (item.ingredientes || []).map(function(x) { return "<li>" + escapeHtml(x) + "</li>"; }).join("");
+  document.getElementById("modalPrep").innerHTML = (item.preparo || []).map(function(x) { return "<li>" + escapeHtml(x) + "</li>"; }).join("");
+  document.getElementById("prepModal").classList.add("open");
+}
+
+function closePrepModal() {
+  document.getElementById("prepModal").classList.remove("open");
+}
+
+async function sendRating(idReceita, avaliacao) {
+  if (gastroState.payload && Array.isArray(gastroState.payload.catalogoCompleto)) {
+    const found = gastroState.payload.catalogoCompleto.find(function(r) { return String(r.id) === String(idReceita); });
+    if (found) found.avaliacao = avaliacao;
+    saveGastroCache();
+    renderGastro();
+  }
+
+  try {
+    await fetch(GASTRO_API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "avaliarReceita", id_receita: idReceita, avaliacao: avaliacao, incrementar_uso: false })
+    });
+  } catch (e) {}
+}
+
+async function sendMealDone(dataStr, turnoStr, idReceita) {
+  if (gastroState.payload && Array.isArray(gastroState.payload.gradeSemana)) {
+    gastroState.payload.gradeSemana.forEach(function(g) {
+      if (String(g.data).substring(0, 10) === String(dataStr) && String(g.turno) === String(turnoStr)) {
+        g.status_execucao = "CONCLUIDO";
+      }
+    });
+    saveGastroCache();
+    renderGastro();
+  }
+
+  try {
+    await fetch(GASTRO_API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "concluirRefeicaoGrade", data: dataStr, turno: turnoStr, id_receita: idReceita })
+    });
+  } catch (e) {}
+}
+
+async function createNextWeekGrade() {
+  const p = gastroState.payload;
+  if (!p || !Array.isArray(p.catalogoCompleto)) {
+    alert("Sincronize os dados antes de gerar a próxima semana.");
+    return;
+  }
+
+  const validRotina = p.catalogoCompleto.filter(function(r) {
+    return r.tipo === "RECEITA_ROTINA" && r.avaliacao !== "NAO_GOSTEI";
+  });
+  const favs = validRotina.filter(function(r) { return r.avaliacao === "GOSTEI"; });
+  const pool = favs.concat(validRotina);
+  const drinks = (p.drinksZero && p.drinksZero.length) ? p.drinksZero : [{ id: "DRK-001" }];
+
+  if (!pool.length) {
+    alert("Nenhuma receita de rotina disponível.");
+    return;
+  }
+
+  let startMonday = new Date();
+  const gradeAtual = p.gradeSemana || [];
+  if (gradeAtual.length) {
+    const lastIso = String(gradeAtual[gradeAtual.length - 1].data).substring(0, 10);
+    const parts = lastIso.split("-").map(Number);
+    if (parts.length === 3) {
+      startMonday = new Date(parts[0], parts[1] - 1, parts[2] + 3);
+    }
+  } else {
+    const wd = startMonday.getDay();
+    startMonday.setDate(startMonday.getDate() + (wd === 0 ? 1 : 8 - wd));
+  }
+
+  const diasNomes = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira"];
+  const semRef = "2026-W" + String(startMonday.getDate()).padStart(2, "0");
+  const itens = [];
+  let rIdx = 0;
+  let dIdx = 0;
+
+  for (let i = 0; i < 5; i++) {
+    const dt = new Date(startMonday.getFullYear(), startMonday.getMonth(), startMonday.getDate() + i);
+    const iso = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    const almoco = pool[rIdx++ % pool.length];
+    const jantar = pool[rIdx++ % pool.length];
+    const drink = drinks[dIdx++ % drinks.length];
+
+    itens.push({ semana_ref: semRef, data: iso, dia_semana: diasNomes[i], turno: "ALMOCO", id_receita: almoco.id });
+    itens.push({ semana_ref: semRef, data: iso, dia_semana: diasNomes[i], turno: "JANTAR", id_receita: jantar.id });
+    itens.push({ semana_ref: semRef, data: iso, dia_semana: diasNomes[i], turno: "DRINK_DIA", id_receita: drink.id });
+  }
+
+  try {
+    const res = await fetch(GASTRO_API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "salvarNovaGradeSemanal", itens: itens })
+    });
+    const out = await res.json();
+    if (out.status === "success") {
+      await fetchGastronomia(false);
+      alert("Próxima semana (" + semRef + ") gerada e salva na planilha!");
+    } else {
+      alert("Erro ao salvar grade: " + (out.message || ""));
+    }
+  } catch (e) {
+    alert("Falha de comunicação ao gerar próxima semana.");
+  }
+}
+
+window.addEventListener("storage", function(e) {
+  if (e.key === MAIN_APP_STORAGE_KEY) {
+    syncFromMainAppStorage();
+    renderGastro();
+  }
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+  syncFromMainAppStorage();
+  loadGastroCache();
+  fetchGastronomia(false);
+
+  document.getElementById("btnSyncGastro").addEventListener("click", function() {
+    syncFromMainAppStorage();
+    fetchGastronomia(true);
+  });
+  document.getElementById("btnPrintRotina").addEventListener("click", printRotinaShoppingList);
+  document.getElementById("btnNextWeek").addEventListener("click", createNextWeekGrade);
+  document.getElementById("btnPrintModalRecipe").addEventListener("click", function() {
+    if (gastroState.modalRecipeId) printSingleRecipe(gastroState.modalRecipeId);
+  });
+  document.getElementById("btnCloseModal").addEventListener("click", closePrepModal);
+  document.getElementById("prepModal").addEventListener("click", function(e) {
+    if (e.target === this) closePrepModal();
+  });
+
+  document.getElementById("gastroTabs").addEventListener("click", function(e) {
+    const btn = e.target.closest("[data-gastro-tab]");
+    if (btn) switchGastroTab(btn.dataset.gastroTab, btn);
+  });
+
+  document.getElementById("subFiltersBar").addEventListener("click", function(e) {
+    const pill = e.target.closest("[data-subfilter]");
+    if (!pill) return;
+    document.querySelectorAll("#subFiltersBar .pill").forEach(function(p) { p.classList.remove("active"); });
+    pill.classList.add("active");
+    gastroState.filter = pill.dataset.subfilter;
+    renderGastro();
+  });
+
+  document.body.addEventListener("click", function(e) {
+    const printBtn = e.target.closest("[data-print-recipe]");
+    if (printBtn) {
+      printSingleRecipe(printBtn.dataset.printRecipe);
+      return;
+    }
+    const openBtn = e.target.closest("[data-open-modal]");
+    if (openBtn) {
+      openPrepModal(openBtn.dataset.openModal);
+      return;
+    }
+    const rateBtn = e.target.closest("[data-rate]");
+    if (rateBtn) {
+      sendRating(rateBtn.dataset.rate, rateBtn.dataset.val);
+      return;
+    }
+    const chkBtn = e.target.closest("[data-check-date]");
+    if (chkBtn) {
+      sendMealDone(chkBtn.dataset.checkDate, chkBtn.dataset.checkTurno, chkBtn.dataset.checkId);
+    }
+  });
+});
+</script>
+</body>
+</html>
