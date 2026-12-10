@@ -930,8 +930,7 @@ function exportCSV() {
       rows.push(`"${dt}","${m.meal}","${m.desc.replace(/"/g, '""')}",${m.kcal},${m.prot},${m.carb},${m.fat},${m.fib},${d.water || 0}`);
     });
   });
-  downloadFile("projeto_saude_90kg_export.csv", rows.join("
-"), "text/csv;charset=utf-8;");
+  downloadFile("projeto_saude_90kg_export.csv", rows.join("\n"), "text/csv;charset=utf-8;");
 }
 
 function exportJSON() {
