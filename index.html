@@ -164,7 +164,7 @@
     </div>
 
     <div class="section">
-      <h2>⚡ Lançamento Rápido (Itens do Seu Protocolo)</h2>
+      <h2>⚡ Lançamento Rápido (Top 5 Mais Usados • Exceto Almoço/Jantar)</h2>
       <div class="quick-grid" id="quickGrid"></div>
 
       <h2 style="margin-top:16px;">➕ Novo Registro Manual</h2>
@@ -337,17 +337,108 @@ function getTodayISO() {
 }
 
 const PRESETS = [
-  { meal: "Café da Manhã", desc: "300g Iogurte Natural Integral Itambé + 1 scoop Soy Protein + 10g aveia + 10g psyllium", kcal: 342, prot: 37.6, carb: 20.9, fat: 10.8, fib: 11.2 },
-  { meal: "Café da Manhã", desc: "Café padrão (2 fatias pão integral + 3 ovos + café preto + mamão c/ aveia e psyllium)", kcal: 465, prot: 25.5, carb: 48.0, fat: 17.5, fib: 9.8 },
-  { meal: "Café da Manhã", desc: "Suco verde prensado a frio no Kuvings (500 mL puro)", kcal: 319, prot: 7.6, carb: 79.9, fat: 0.9, fib: 2.0 },
-  { meal: "Lanche da Tarde", desc: "Shake Pré-Evento / Saciedade (1,5 scoop Soy Protein + 7g psyllium c/ água)", kcal: 195, prot: 39.6, carb: 2.1, fat: 1.2, fib: 6.2 },
-  { meal: "Lanche da Tarde", desc: "YoPRO Morango 250g (15g proteína)", kcal: 148, prot: 15.0, carb: 16.0, fat: 2.5, fib: 0.0 },
-  { meal: "Almoço", desc: "Almoço Limpo (130g carne/peixe + 1 concha feijão + legumes refogados)", kcal: 434, prot: 36.8, carb: 34.8, fat: 15.6, fib: 5.7 },
-  { meal: "Jantar", desc: "Sanduíche natural integral com 2 col. cheias de pasta de atum", kcal: 212, prot: 21.3, carb: 23.0, fat: 3.3, fib: 3.4 },
-  { meal: "Lanche da Tarde", desc: "Biscoito de Milho Ruschel (1 unidade = 20g)", kcal: 89, prot: 1.7, carb: 15.8, fat: 2.2, fib: 0.4 },
-  { meal: "Lanche da Tarde", desc: "Mate caseiro c/ demerara (copo 300 mL - padrão 5 col/1,5L)", kcal: 48, prot: 0.0, carb: 12.0, fat: 0.0, fib: 0.0 },
-  { meal: "Jantar", desc: "Guaraná Antarctica Zero (350 mL)", kcal: 0, prot: 0.0, carb: 0.0, fat: 0.0, fib: 0.0 }
+  { meal: "Café da Manhã", desc: "300g Iogurte Natural Integral Itambé + 1 scoop Soy Protein + 10g aveia + 10g psyllium", kcal: 342, prot: 37.6, carb: 20.9, fat: 10.8, fib: 11.2, baseCount: 12 },
+  { meal: "Café da Manhã", desc: "Café padrão (2 fatias pão integral + 3 ovos + café preto + mamão c/ aveia e psyllium)", kcal: 465, prot: 25.5, carb: 48.0, fat: 17.5, fib: 9.8, baseCount: 10 },
+  { meal: "Café da Manhã", desc: "Suco verde prensado a frio no Kuvings (500 mL puro)", kcal: 319, prot: 7.6, carb: 79.9, fat: 0.9, fib: 2.0, baseCount: 8 },
+  { meal: "Lanche da Tarde", desc: "Shake Proteico (1,5 scoop Soy Protein + 7g psyllium c/ água)", kcal: 195, prot: 39.6, carb: 2.1, fat: 1.2, fib: 6.2, baseCount: 7 },
+  { meal: "Lanche da Tarde", desc: "Mate caseiro c/ demerara (copo 300 mL - padrão 5 col/1,5L)", kcal: 48, prot: 0.0, carb: 12.0, fat: 0.0, fib: 0.0, baseCount: 6 },
+  { meal: "Lanche da Tarde", desc: "Biscoito de Milho Ruschel (1 unidade = 20g)", kcal: 89, prot: 1.7, carb: 15.8, fat: 2.2, fib: 0.4, baseCount: 4 },
+  { meal: "Lanche da Tarde", desc: "Guaraná Antarctica Zero (350 mL)", kcal: 0, prot: 0.0, carb: 0.0, fat: 0.0, fib: 0.0, baseCount: 3 },
+  { meal: "Lanche da Tarde", desc: "YoPRO Morango 250g (15g proteína)", kcal: 148, prot: 15.0, carb: 16.0, fat: 2.5, fib: 0.0, baseCount: 1 }
 ];
+
+let currentTopQuickItems = [];
+
+function getTop5QuickItems() {
+  const excludedMeals = ["almoço", "almoco", "jantar", "janta", "consolidado"];
+  const map = new Map();
+
+  PRESETS.forEach(p => {
+    const mNorm = (p.meal || "").trim().toLowerCase();
+    if (excludedMeals.includes(mNorm)) return;
+    const key = p.desc.trim().toLowerCase();
+    map.set(key, {
+      meal: p.meal,
+      desc: p.desc,
+      kcal: p.kcal,
+      prot: p.prot,
+      carb: p.carb,
+      fat: p.fat,
+      fib: p.fib,
+      count: p.baseCount || 1
+    });
+  });
+
+  Object.values(state.days || {}).forEach(dayObj => {
+    if (!dayObj || !Array.isArray(dayObj.meals)) return;
+    dayObj.meals.forEach(m => {
+      const mNorm = (m.meal || "").trim().toLowerCase();
+      if (excludedMeals.includes(mNorm)) return;
+      const descClean = (m.desc || "").trim();
+      if (!descClean) return;
+      const descNorm = descClean.toLowerCase();
+      if (descNorm.includes("true magnésio") || descNorm.includes("fechamento")) return;
+
+      if (map.has(descNorm)) {
+        map.get(descNorm).count += 1;
+      } else {
+        // Match partial preset keys if similar
+        let matchedKey = null;
+        if (descNorm.includes("iogurte natural integral itambé") && descNorm.includes("soy")) {
+          matchedKey = PRESETS[0].desc.toLowerCase();
+        } else if (descNorm.includes("pão integral") && descNorm.includes("ovo")) {
+          matchedKey = PRESETS[1].desc.toLowerCase();
+        } else if (descNorm.includes("kuvings") || descNorm.includes("suco verde")) {
+          matchedKey = PRESETS[2].desc.toLowerCase();
+        } else if (descNorm.includes("soy protein") && !descNorm.includes("iogurte")) {
+          matchedKey = PRESETS[3].desc.toLowerCase();
+        } else if (descNorm.includes("mate")) {
+          matchedKey = PRESETS[4].desc.toLowerCase();
+        } else if (descNorm.includes("ruschel")) {
+          matchedKey = PRESETS[5].desc.toLowerCase();
+        } else if (descNorm.includes("yopro")) {
+          matchedKey = PRESETS[7].desc.toLowerCase();
+        }
+
+        if (matchedKey && map.has(matchedKey)) {
+          map.get(matchedKey).count += 1;
+        } else {
+          map.set(descNorm, {
+            meal: m.meal || "Lanche da Tarde",
+            desc: descClean,
+            kcal: Number(m.kcal) || 0,
+            prot: Number(m.prot) || 0,
+            carb: Number(m.carb) || 0,
+            fat: Number(m.fat) || 0,
+            fib: Number(m.fib) || 0,
+            count: 2
+          });
+        }
+      }
+    });
+  });
+
+  return Array.from(map.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+}
+
+function addTopQuick(idx) {
+  const item = currentTopQuickItems[idx];
+  if (!item) return;
+  const d = getDay(document.getElementById("datePicker").value);
+  d.meals.push({
+    meal: item.meal,
+    desc: item.desc,
+    kcal: item.kcal,
+    prot: item.prot,
+    carb: item.carb,
+    fat: item.fat,
+    fib: item.fib
+  });
+  saveState();
+  renderAll();
+}
 
 const SUPPLEMENTS = [
   { id: "motilex", name: "Motilex HA", dose: "1 cápsula (07:00)", mg: 0, vitc: 0, zn: 0, b: false, kcal: 0, carb: 0 },
@@ -771,10 +862,11 @@ function renderAll() {
 
   document.getElementById("alertsBox").innerHTML = alerts.map(a => `<div class="alert ${a.type}">${a.msg}</div>`).join("");
 
-  document.getElementById("quickGrid").innerHTML = PRESETS.map((p, i) => `
-    <button class="quick-btn" onclick="addPreset(${i})">
+  currentTopQuickItems = getTop5QuickItems();
+  document.getElementById("quickGrid").innerHTML = currentTopQuickItems.map((p, i) => `
+    <button class="quick-btn" onclick="addTopQuick(${i})">
       <strong>+ ${p.desc.split("(")[0].trim()}</strong>
-      <span>${p.kcal} kcal • ${p.prot}g P • ${p.carb}g C • ${p.fat}g G</span>
+      <span>${p.kcal} kcal • ${p.prot.toFixed(1)}g P • ${p.carb.toFixed(1)}g C • ${p.fat.toFixed(1)}g G</span>
     </button>
   `).join("");
 
