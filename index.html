@@ -35,11 +35,15 @@
   .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
   .btn-mode-active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
   .sync-status { font-size: 0.78rem; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+  .top-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .nav-link { background: var(--card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+  .nav-link:hover { background: var(--card-alt); color: var(--text); }
+  .nav-link.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .nav-link.nav-med { border-color: rgba(56, 189, 248, 0.4); color: var(--info); }
+  .nav-link.nav-med:hover { background: var(--info-soft); }
   .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
   .tab { background: var(--card); border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; color: var(--muted); white-space: nowrap; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
   .tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  .tab.tab-med { border-color: rgba(56, 189, 248, 0.4); color: var(--info); }
-  .tab.tab-med:hover { background: var(--info-soft); }
   .panel { display: none; }
   .panel.active { display: block; }
   .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 20px; }
@@ -84,6 +88,12 @@
 </head>
 <body>
 <div class="container">
+  <nav class="top-nav" aria-label="Menu Principal">
+    <a class="nav-link active" href="index.html">🎯 Saúde &amp; Emagrecimento 90kg</a>
+    <a class="nav-link" href="gastronomia.html">🍳 Gastronomia</a>
+    <a class="nav-link nav-med" href="acompanhamento-medico-exames.html">🩺 Medicina &amp; Exames</a>
+  </nav>
+
   <header>
     <div>
       <h1>🎯 Projeto Saúde & Emagrecimento <span id="headerWeightBadge" class="badge-goal">Meta: 90,0 kg (Atual: 103,8 kg)</span></h1>
@@ -111,8 +121,6 @@
     <button class="tab" onclick="switchTab('suplementos', this)">💊 Suplementos & Micronutrientes</button>
     <button class="tab" onclick="switchTab('biometria', this)">📉 Biometria & Evolução 90kg</button>
     <button class="tab" onclick="switchTab('catalogo', this)">📋 Base de Alimentos & Rótulos</button>
-    <a class="tab" href="gastronomia.html">🍳 Gastronomia</a>
-    <a class="tab tab-med" href="acompanhamento-medico-exames.html">🩺 Medicina</a>
   </div>
 
   <!-- TAB 1: DIARIO -->
